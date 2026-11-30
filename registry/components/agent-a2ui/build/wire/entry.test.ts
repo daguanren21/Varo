@@ -4,9 +4,48 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { compileWire, wireCompilerContract } from './entry.mjs'
+import { compileWire, wireCompilerContract } from './entry.ts'
 
-function resolveCoreRoot() {
+type IssuePath = Array<string | number>
+
+interface ValidationIssue {
+  code: string
+  path: IssuePath
+  received?: unknown
+  unionErrors?: ValidationError[]
+}
+
+interface ValidationError {
+  issues: ValidationIssue[]
+}
+
+type ParseResult
+  = | { success: true, data: unknown }
+    | { success: false, error: ValidationError }
+
+interface WireSchema {
+  safeParse: (value: unknown) => ParseResult
+}
+
+interface GeneratedWireModule {
+  StateMessageSchema: WireSchema
+}
+
+interface FullCoreWireModule {
+  AgentToRendererMessageSchema: WireSchema
+}
+
+function expectSuccess(result: ParseResult): unknown {
+  assert.equal(result.success, true)
+  return result.data
+}
+
+function expectFailure(result: ParseResult): ValidationError {
+  assert.equal(result.success, false)
+  return result.error
+}
+
+function resolveCoreRoot(): string {
   if (process.env.A2UI_CORE_ROOT) { return resolve(process.env.A2UI_CORE_ROOT) }
   try {
     return resolve(dirname(fileURLToPath(import.meta.resolve('@a2ui/web_core'))), '..')
@@ -19,10 +58,12 @@ function resolveCoreRoot() {
 const coreRoot = resolveCoreRoot()
 const generatedSource = await compileWire({ coreRoot })
 assert(!/from\s+['"](?:zod|@a2ui)|node:/.test(generatedSource))
-const generated = await import(`data:text/javascript;base64,${Buffer.from(generatedSource).toString('base64')}`)
+const generated = await import(
+  `data:text/javascript;base64,${Buffer.from(generatedSource).toString('base64')}`,
+) as unknown as GeneratedWireModule
 const { AgentToRendererMessageSchema } = await import(
   pathToFileURL(resolve(coreRoot, wireCompilerContract.schemaPath)).href,
-)
+) as unknown as FullCoreWireModule
 
 const valid = [
   { version: '1.0', createSurface: { surfaceId: 'surface' } },
@@ -48,7 +89,7 @@ const valid = [
   { version: '1.0', deleteSurface: { surfaceId: 'surface' } },
 ]
 
-const sparseComponents = []
+const sparseComponents: unknown[] = []
 sparseComponents.length = 1
 const invalid = [
   null,
@@ -69,11 +110,11 @@ const invalid = [
   { version: '1.0', createSurface: { surfaceId: 'surface' }, deleteSurface: { surfaceId: 'surface' } },
 ]
 
-function flattenIssues(issues) {
+function flattenIssues(issues: ValidationIssue[]): ValidationIssue[] {
   return issues.flatMap(issue => [issue, ...flattenIssues(issue.unionErrors?.flatMap(error => error.issues) ?? [])])
 }
 
-function issueKey(issue) {
+function issueKey(issue: ValidationIssue): string {
   return `${issue.code}:${JSON.stringify(issue.path)}`
 }
 
@@ -107,7 +148,7 @@ const identityInput = {
     metadata: { extensions: { vendor: nestedExtensionValue } },
   },
 }
-const identityOutput = generated.StateMessageSchema.safeParse(identityInput).data
+const identityOutput = expectSuccess(generated.StateMessageSchema.safeParse(identityInput)) as typeof identityInput
 assert.notEqual(identityOutput, identityInput)
 assert.notEqual(identityOutput.createSurface, identityInput.createSurface)
 assert.notEqual(identityOutput.createSurface.components, identityInput.createSurface.components)
@@ -121,12 +162,17 @@ assert.equal(identityOutput.createSurface.metadata.extensions.vendor, nestedExte
 const protoInput = JSON.parse('{"version":"1.0","updateComponents":{"surfaceId":"surface","components":[{"id":"root","component":"Text","__proto__":{"polluted":true},"constructor":{"safe":true}}]}}')
 const protoActual = generated.StateMessageSchema.safeParse(protoInput)
 assert.deepEqual(protoActual, AgentToRendererMessageSchema.safeParse(protoInput))
-assert.equal(Object.hasOwn(protoActual.data.updateComponents.components[0], '__proto__'), false)
+const protoData = expectSuccess(protoActual) as {
+  updateComponents: { components: Array<Record<string, unknown>> }
+}
+assert.equal(Object.hasOwn(protoData.updateComponents.components[0]!, '__proto__'), false)
 
 const invalidVersion = generated.StateMessageSchema.safeParse({ version: '0.9', deleteSurface: { surfaceId: 'surface' } })
-assert.equal(invalidVersion.error.issues[0].received, '0.9')
+assert.equal(expectFailure(invalidVersion).issues[0]?.received, '0.9')
 const missingAction = generated.StateMessageSchema.safeParse({ version: '1.0' })
-for (const branch of missingAction.error.issues[0].unionErrors) {
+const missingActionIssue = expectFailure(missingAction).issues[0]
+assert(missingActionIssue?.unionErrors)
+for (const branch of missingActionIssue.unionErrors) {
   assert.equal(branch.issues.filter(issue => issue.code === 'invalid_type' && issue.received === 'undefined').length, 1)
 }
 

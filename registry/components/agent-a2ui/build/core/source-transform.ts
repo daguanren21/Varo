@@ -1,3 +1,4 @@
+import type { PreparedA2uiRuntime } from './plugin.ts'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { relative, sep } from 'node:path'
@@ -5,16 +6,16 @@ import { relative, sep } from 'node:path'
 const A2UI_PROJECTION_SHA256 = '36c33faa9fbd67e21cc99b985440acde691ce6dc9211960bb825a45324eb9dd5'
 const A2UI_SESSION_SHA256 = '57a28da141e8d0f7449231a7e8fe9230b67b90ce3a659c557cb881aeea7d50cb'
 
-function normalizedRelative(root, id) {
+function normalizedRelative(root: string, id: string): string {
   return relative(root, id.split('?')[0]).split(sep).join('/')
 }
 
-function replace(code, before, after, label = before.slice(0, 100)) {
+function replace(code: string, before: string, after: string, label = before.slice(0, 100)): string {
   assert(code.includes(before), `Pinned source changed near ${label}`)
   return code.replace(before, after)
 }
 
-function removeMethod(code, signature) {
+function removeMethod(code: string, signature: string): string {
   const start = code.indexOf(signature)
   assert(start >= 0, `Pinned method changed: ${signature}`)
   // Start after the full guarded signature. Some signatures contain braces in
@@ -34,7 +35,7 @@ function removeMethod(code, signature) {
   throw new Error(`Unclosed pinned method: ${signature}`)
 }
 
-function pruneProcessor(code) {
+function pruneProcessor(code: string): string {
   for (const line of [
     'import { zodToJsonSchema } from \'zod-to-json-schema\';\n',
     'import { exclusiveUnionOverride } from \'../catalog/exclusive_union.js\';\n',
@@ -85,7 +86,7 @@ function pruneProcessor(code) {
   return code
 }
 
-function pruneCatalogTypes(code) {
+function pruneCatalogTypes(code: string): string {
   code = replace(code, 'import { generateValidationSchema } from \'./schema_generator.js\';\n', '')
   code = replace(code, 'import { deepCopyJson, frozenJson, retainedDefs, serializeCatalogDocument, } from \'./schema_serializer.js\';', 'import { frozenJson } from \'@varo/a2ui-precompiled/runtime-json\';')
   code = replace(code, 'import { V08_CHILD_REF_OPTIONS } from \'../v0_8/standard_defs.js\';\n', '')
@@ -99,7 +100,7 @@ function pruneCatalogTypes(code) {
   return replace(code, `            const options = isAtLeastVersion(this.protocolVersion, '1.0')\n                ? V10_CHILD_REF_OPTIONS\n                : isAtLeastVersion(this.protocolVersion, '0.9')\n                    ? V09_CHILD_REF_OPTIONS\n                    : V08_CHILD_REF_OPTIONS;`, '            const options = V10_CHILD_REF_OPTIONS;')
 }
 
-function pruneFactory(code) {
+function pruneFactory(code: string): string {
   code = replace(code, 'import { V0Point8Adapter } from \'./v0_8.js\';\n', '')
   code = replace(code, 'import { V0Point9Adapter } from \'./v0_9.js\';\n', '')
   code = replace(code, '            [\'0.8\', new V0Point8Adapter()],\n', '')
@@ -108,7 +109,7 @@ function pruneFactory(code) {
   return replace(code, `            if ('beginRendering' in item ||\n                'surfaceUpdate' in item ||\n                'dataModelUpdate' in item ||\n                'deleteSurface' in item) {\n                return this.getAdapter('v0.8');\n            }\n`, '')
 }
 
-function transformV1Adapter(code) {
+function transformV1Adapter(code: string): string {
   code = replace(code, 'import { AgentToRendererMessageSchema } from \'../../v1_0/schema/agent-to-renderer.js\';', 'import { StateMessageSchema } from \'@varo/a2ui-precompiled/wire\';')
   const helperStart = code.indexOf('function assertObjectArgs(')
   const classStart = code.indexOf('/**\n * Protocol version adapter', helperStart)
@@ -133,7 +134,7 @@ function transformV1Adapter(code) {
   return code
 }
 
-export function transformCoreSource(code, id, { coreRoot }) {
+export function transformCoreSource(code: string, id: string, { coreRoot }: Pick<PreparedA2uiRuntime, 'coreRoot'>): string | null {
   const name = normalizedRelative(coreRoot, id)
   if (name === 'src/processing/message-processor.js') { return pruneProcessor(code) }
   if (name === 'src/processing/index.js') { return replace(code, 'STRICT_VALIDATION, RELAXED_VALIDATION, A2uiRpcError, RpcErrorCode, formatZodIssue, MessageProcessor,', 'STRICT_VALIDATION, RELAXED_VALIDATION, formatZodIssue, MessageProcessor,') }
@@ -204,11 +205,11 @@ ${code.slice(end)}`
   return null
 }
 
-function sha256(code) {
+function sha256(code: string): string {
   return createHash('sha256').update(code).digest('hex')
 }
 
-export function transformA2uiSource(code, id, { a2uiRoot }) {
+export function transformA2uiSource(code: string, id: string, { a2uiRoot }: Pick<PreparedA2uiRuntime, 'a2uiRoot'>): string | null {
   const name = normalizedRelative(a2uiRoot, id)
   if (name === 'dist/projection.mjs') {
     assert.equal(sha256(code), A2UI_PROJECTION_SHA256, 'Pinned @wevu/a2ui projection source changed')

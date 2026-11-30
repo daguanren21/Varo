@@ -23,7 +23,7 @@ pnpm dlx @varo-ui/cli add --target weapp components/agent-a2ui
 ```ts
 import { resolve } from 'node:path'
 import { defineConfig } from 'weapp-vite/config'
-import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.mjs'
+import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.ts'
 
 const a2ui = await defineVaroA2ui({
   catalogs: [resolve(import.meta.dirname, 'src/components/agent-a2ui/catalog.json')],
@@ -46,9 +46,11 @@ export default defineConfig({
 
 将配置合并到现有 weapp-vite 配置，并在应用清单注册对应分包。从该分包页面导入 A2UI 会话与渲染器。构建会为已注册的 catalog 生成校验器和绑定描述，小程序收到消息时校验协议、组件属性和节点关系。修改 catalog 后重新构建，并将同一文件提供给服务端。
 
+Registry 安装 TypeScript 构建源码。校验器以 ESM 文件生成在 `.varo/a2ui/` 下。
+
 自定义渲染器可以只安装 `utils/agent-a2ui-build` 和实际使用的 Varo 组件。注册 A2UI 1.0 Basic Catalog 或其兼容子集，使用上游 `@wevu/a2ui` 会话，将通用节点映射到静态导入的 Wevu 组件。向服务端声明渲染器实际支持的条目。
 
-渲染器可以从 `src/lib/varo-a2ui/entry.mjs` 导入 `VaroA2uiSurfaceView` 和 `VaroA2uiNode` 类型。编译后的会话会在节点上附带 `writableBindings`，用它判断属性是否可编辑。
+渲染器可以从 `src/lib/varo-a2ui/entry.ts` 导入 `VaroA2uiSurfaceView` 和 `VaroA2uiNode` 类型。编译后的会话会在节点上附带 `writableBindings`，用它判断属性是否可编辑。
 
 ## 渲染和交互
 

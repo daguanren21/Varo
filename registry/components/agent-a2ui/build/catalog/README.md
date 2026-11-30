@@ -13,19 +13,20 @@ keywords and unsupported Zod node types fail compilation.
 ## API
 
 ```js
-import { compileCatalog, createCompiledCatalog } from './entry.mjs'
+import { compileCatalog, createCompiledCatalog } from './entry.ts'
 
 const data = await compileCatalog(catalogObject, { coreRoot })
 const catalog = createCompiledCatalog(data, precompiledStandards)
 ```
 
-`entry.mjs` is build-facing and imports Node modules. Generated native runtime
-code must import `runtime.mjs` directly.
+`entry.ts` is build-facing and imports Node modules. Generated native runtime
+code must import `runtime.ts` directly. The scripts use explicit `.ts`
+relative imports and run through Node's type stripping.
 
 ## Differential test
 
 ```sh
-node test.mjs \
+node test.ts \
   /path/to/@a2ui/web_core \
   /path/to/basic/catalog.json \
   /path/to/basic/examples

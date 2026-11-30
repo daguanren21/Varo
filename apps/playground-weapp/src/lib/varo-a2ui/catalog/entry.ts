@@ -4,9 +4,10 @@ export {
   compileSchemaMetadata,
   compileValidatorSchema,
   writeCompiledCatalog,
-} from './compiler.mjs'
+} from './compiler.ts'
 export {
   createCompiledCatalog,
   createCompiledValidator,
   hydrateSchemaMetadata,
-} from './runtime.mjs'
+} from './runtime.ts'
+export type * from './types.ts'

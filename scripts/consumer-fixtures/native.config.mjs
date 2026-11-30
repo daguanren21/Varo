@@ -5,9 +5,9 @@ import { consumerIsolation } from './isolation.mjs'
 
 const root = import.meta.dirname
 const sourceInstall = process.env.VARO_CONSUMER_DELIVERY === 'source'
-const a2uiPath = resolve(root, 'src/lib/varo-a2ui/entry.mjs')
+const a2uiPath = resolve(root, 'src/lib/varo-a2ui/entry.ts')
 const a2ui = existsSync(a2uiPath)
-  ? await (await import('./src/lib/varo-a2ui/entry.mjs')).defineVaroA2ui({
+  ? await (await import('./src/lib/varo-a2ui/entry.ts')).defineVaroA2ui({
       catalogs: [resolve(root, 'src/components/agent-a2ui/catalog.json')],
       subpackageRoot: 'pages/a2ui',
       configFile: import.meta.url,

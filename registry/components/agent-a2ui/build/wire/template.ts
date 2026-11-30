@@ -12,7 +12,7 @@
 
 const actions = ['createSurface', 'updateComponents', 'updateDataModel', 'deleteSurface']
 
-export function renderWireModule() {
+export function renderWireModule(): string {
   return `/*
  * Copyright 2024 Google LLC
  * Licensed under the Apache License, Version 2.0.

@@ -1,51 +1,90 @@
+import type { A2uiNode, A2uiSurfaceView } from '@wevu/a2ui'
+import type { CompiledCatalogData, JsonObject } from './catalog/entry.ts'
+import type { VaroA2uiChunkGroup, VitePlugin } from './core/plugin.ts'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compileCatalog } from './catalog/entry.mjs'
-import { catalogKey } from './core/catalog-key.mjs'
-import { compileStandardSchemas } from './core/compile-standards.mjs'
-import { a2uiChunkGroup, createVaroA2uiPlugin } from './core/plugin.mjs'
-import { resolveA2uiPackages } from './core/resolve.mjs'
-import { compileWire } from './wire/entry.mjs'
+import { compileCatalog } from './catalog/entry.ts'
+import { catalogKey } from './core/catalog-key.ts'
+import { compileStandardSchemas } from './core/compile-standards.ts'
+import { a2uiChunkGroup, createVaroA2uiPlugin } from './core/plugin.ts'
+import { resolveA2uiPackages } from './core/resolve.ts'
+import { compileWire } from './wire/entry.ts'
+
+export interface VaroA2uiOptions {
+  catalogs: string[]
+  subpackageRoot: string
+  configFile: string | URL
+  artifactsDir?: string
+}
+
+export type { VaroA2uiChunkGroup } from './core/plugin.ts'
+
+export interface VaroA2uiDefinition {
+  plugin: VitePlugin
+  plugins: VitePlugin[]
+  chunkGroup: VaroA2uiChunkGroup
+  artifactsDir: string
+  manifest: string
+  isRuntimeModule: (id: string) => boolean
+}
+
+export interface VaroA2uiNodeCapabilities {
+  readonly writableBindings: readonly string[]
+}
+
+export interface VaroA2uiNode extends A2uiNode, VaroA2uiNodeCapabilities {
+  readonly children: readonly VaroA2uiNode[]
+}
+
+export interface VaroA2uiSurfaceView extends A2uiSurfaceView {
+  readonly root: VaroA2uiNode
+}
 
 const buildRoot = dirname(fileURLToPath(import.meta.url))
 const buildCoreRoot = resolve(buildRoot, 'core')
-const catalogRuntime = resolve(buildRoot, 'catalog/runtime.mjs')
+const catalogRuntime = resolve(buildRoot, 'catalog/runtime.ts')
 const buildContract = 'varo-a2ui-precompiled-1'
 
-function configPath(value) {
+function configPath(value: unknown): string {
   if (value instanceof URL) { return fileURLToPath(value) }
-  assert.equal(typeof value, 'string', 'configFile is required')
+  assert(typeof value === 'string', 'configFile is required')
   const path = value.startsWith('file:') ? fileURLToPath(value) : value
   assert(isAbsolute(path), 'configFile must be absolute')
   return path
 }
 
-function assertOutsideSource(configDirectory, directory) {
+function assertOutsideSource(configDirectory: string, directory: string): void {
   const source = resolve(configDirectory, 'src')
   const path = relative(source, directory)
   assert(path === '..' || path.startsWith(`..${sep}`), 'A2UI build artifacts must stay outside src')
 }
 
-function normalizeSubpackageRoot(value) {
-  assert.equal(typeof value, 'string', 'subpackageRoot is required')
+function normalizeSubpackageRoot(value: unknown): string {
+  assert(typeof value === 'string', 'subpackageRoot is required')
   assert(/^[\w-]+(?:\/[\w-]+)*$/.test(value), 'subpackageRoot must be an ordinary relative mini-program package root')
   return value.replace(/\/$/, '')
 }
 
-async function readCatalogs(paths) {
+interface CatalogInput {
+  readonly path: string
+  readonly json: JsonObject
+}
+
+async function readCatalogs(paths: readonly string[]): Promise<CatalogInput[]> {
   assert(Array.isArray(paths) && paths.length > 0, 'catalogs must contain at least one absolute JSON path')
-  return Promise.all(paths.map(async (path) => {
+  return Promise.all(paths.map(async (path: string) => {
     assert(isAbsolute(path), `Catalog path must be absolute: ${path}`)
-    const json = JSON.parse(await readFile(path, 'utf8'))
-    assert.equal(json.protocolVersion?.replace(/^v/, ''), '1.0', `Catalog must target A2UI 1.0: ${path}`)
-    return { path, json }
+    const input: unknown = JSON.parse(await readFile(path, 'utf8'))
+    assert(input && typeof input === 'object' && !Array.isArray(input), `Catalog must be a JSON object: ${path}`)
+    assert('protocolVersion' in input && typeof input.protocolVersion === 'string' && input.protocolVersion.replace(/^v/, '') === '1.0', `Catalog must target A2UI 1.0: ${path}`)
+    return { path, json: input as JsonObject }
   }))
 }
 
-function catalogsModule(entries) {
+function catalogsModule(entries: ReadonlyArray<readonly [string, CompiledCatalogData]>): string {
   return `import { createCompiledCatalog } from '@varo/a2ui-precompiled/catalog-runtime'
 import { catalogKey } from '@varo/a2ui-precompiled/catalog-key'
 import { catalogStandards } from '@varo/a2ui-precompiled/standards'
@@ -68,7 +107,7 @@ export function loadCatalog(json, protocolVersion, catalogId) {
 `
 }
 
-export async function defineVaroA2ui(options) {
+export async function defineVaroA2ui(options: VaroA2uiOptions): Promise<VaroA2uiDefinition> {
   const configFile = configPath(options?.configFile)
   const configDirectory = dirname(configFile)
   const subpackageRoot = normalizeSubpackageRoot(options?.subpackageRoot)
@@ -76,8 +115,8 @@ export async function defineVaroA2ui(options) {
   assertOutsideSource(configDirectory, artifactsBase)
   const packages = await resolveA2uiPackages(configFile)
   const catalogs = await readCatalogs(options.catalogs)
-  const compiledEntries = []
-  const commonNames = new Set()
+  const compiledEntries: [string, CompiledCatalogData][] = []
+  const commonNames = new Set<string>()
   for (const { json } of catalogs) {
     const compiled = await compileCatalog(json, { coreRoot: packages.coreRoot })
     for (const key of Object.keys(compiled.definitions ?? {})) {
@@ -116,7 +155,7 @@ export async function defineVaroA2ui(options) {
       await rename(temporaryDir, artifactsDir)
     }
     catch (error) {
-      if (error?.code !== 'EEXIST' && error?.code !== 'ENOTEMPTY') { throw error }
+      if (!(error instanceof Error) || !('code' in error) || (error.code !== 'EEXIST' && error.code !== 'ENOTEMPTY')) { throw error }
       await access(resolve(artifactsDir, 'manifest.json'))
       await rm(temporaryDir, { recursive: true, force: true })
     }

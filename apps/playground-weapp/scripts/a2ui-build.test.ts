@@ -13,12 +13,12 @@ const basic = resolve(core, 'src/v1_0/schemas/catalogs/basic')
 describe('precompiled A2UI validation', () => {
   it('matches the installed Core on the complete Basic Catalog and four wire messages', () => {
     execFileSync(process.execPath, [
-      resolve(authoritative, 'catalog/test.mjs'),
+      resolve(authoritative, 'catalog/test.ts'),
       core,
       resolve(basic, 'catalog.json'),
       resolve(basic, 'examples'),
     ], { timeout: 15_000 })
-    execFileSync(process.execPath, [resolve(authoritative, 'wire/entry.test.mjs')], {
+    execFileSync(process.execPath, [resolve(authoritative, 'wire/entry.test.ts')], {
       env: { ...process.env, A2UI_CORE_ROOT: core },
       timeout: 15_000,
     })
@@ -34,7 +34,7 @@ describe('precompiled A2UI validation', () => {
         artifactsDir: directory,
       }
       const prepared = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
-        import { defineVaroA2ui } from ${JSON.stringify(new URL('../src/lib/varo-a2ui/entry.mjs', import.meta.url).href)}
+        import { defineVaroA2ui } from ${JSON.stringify(new URL('../src/lib/varo-a2ui/entry.ts', import.meta.url).href)}
         const result = await defineVaroA2ui(JSON.parse(process.argv[1]))
         console.log(JSON.stringify({ artifactsDir: result.artifactsDir, chunkGroup: result.chunkGroup }))
       `, JSON.stringify(options)], { encoding: 'utf8', cwd: playground }))

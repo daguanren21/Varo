@@ -314,6 +314,26 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
     devDependencies: { ...Object.fromEntries(tools.map(name => [name, versions[name]])), ...buildDependencies },
   }, tarballs)
   await cp(resolve(fixtures, 'native-a2ui'), resolve(root, 'src'), { recursive: true })
+  const tsc = await binary(root, 'typescript', 'tsc')
+  run(process.execPath, [
+    tsc,
+    '--ignoreConfig',
+    '--noEmit',
+    '--strict',
+    '--skipLibCheck',
+    '--allowImportingTsExtensions',
+    '--verbatimModuleSyntax',
+    '--erasableSyntaxOnly',
+    '--target',
+    'ES2022',
+    '--module',
+    'ESNext',
+    '--moduleResolution',
+    'Bundler',
+    '--types',
+    'node',
+    'src/lib/varo-a2ui/entry.ts',
+  ], root)
   const compiler = await binary(root, 'weapp-vite', 'weapp-vite')
   const selected = await buildA2uiFixture(root, compiler, 'five components')
   const basicCatalog = resolve(root, 'node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json')

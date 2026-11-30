@@ -43,7 +43,7 @@ describe('optional Weapp A2UI Registry unit', () => {
     const plan = await installRegistryItems(['utils/agent-a2ui-build'], { ...options, target: 'weapp' })
 
     expect(plan.items.map(item => item.name)).toEqual(['agent-a2ui-build'])
-    expect(existsSync(join(options.projectRoot, 'src/lib/varo-a2ui/entry.mjs'))).toBe(true)
+    expect(existsSync(join(options.projectRoot, 'src/lib/varo-a2ui/entry.ts'))).toBe(true)
     expect(existsSync(join(options.projectRoot, 'src/components'))).toBe(false)
     expect(existsSync(join(options.projectRoot, 'src/styles'))).toBe(false)
   })

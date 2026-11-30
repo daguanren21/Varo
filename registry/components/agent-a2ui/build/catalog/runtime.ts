@@ -1,29 +1,44 @@
-function isObject(value) {
+import type {
+  CompiledCatalog,
+  CompiledCatalogData,
+  CompiledStandards,
+  CompiledValidatorNode,
+  ExpandedSchemaMetadata,
+  SafeParseResult,
+  SchemaError,
+  SchemaFacade,
+  SchemaIssue,
+  SchemaParser,
+  SchemaType,
+  SerializedSchemaMetadata,
+} from './types.ts'
+
+function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function clone(value) {
+function clone<T>(value: T): T {
   return value === undefined || value === null || typeof value !== 'object'
     ? value
-    : JSON.parse(JSON.stringify(value))
+    : JSON.parse(JSON.stringify(value)) as T
 }
 
-function issue(path, code, message) {
+function issue(path: Array<string | number>, code: string, message: string): SchemaIssue {
   return { code, path, message }
 }
 
-function zodError(issues) {
-  const error = new Error(issues.map(item => item.message).join(', '))
+function zodError(issues: SchemaIssue[]): SchemaError {
+  const error = new Error(issues.map(item => item.message).join(', ')) as SchemaError
   error.name = 'ZodError'
   error.issues = issues
   error.errors = issues
   return error
 }
 
-function parser(safeParse) {
+function parser(safeParse: (value: unknown) => SafeParseResult): SchemaParser {
   return {
     safeParse,
-    parse(value) {
+    parse(value: unknown): unknown {
       const result = safeParse(value)
       if (!result.success) { throw result.error }
       return result.data
@@ -31,11 +46,11 @@ function parser(safeParse) {
   }
 }
 
-function setOwn(target, key, value) {
+function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
   Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: true })
 }
 
-function matchesType(type, value) {
+function matchesType(type: SchemaType | SchemaType[], value: unknown): boolean {
   if (Array.isArray(type)) { return type.some(item => matchesType(item, value)) }
   switch (type) {
     case 'null': return value === null
@@ -49,22 +64,28 @@ function matchesType(type, value) {
   }
 }
 
-function receivedType(value) {
+function receivedType(value: unknown): string {
   if (value === null) { return 'null' }
   if (Array.isArray(value)) { return 'array' }
   return typeof value
 }
 
-function same(left, right) {
+function same(left: unknown, right: unknown): boolean {
   return JSON.stringify(left) === JSON.stringify(right)
 }
 
-function declaredProperties(node, definitions, visited = new Set()) {
+function declaredProperties(
+  node: CompiledValidatorNode | undefined,
+  definitions: Record<string, CompiledValidatorNode>,
+  visited = new Set<CompiledValidatorNode>(),
+): Set<string> {
   if (!node || visited.has(node)) { return new Set() }
   visited.add(node)
-  if (node.kind === 'ref') { return declaredProperties(definitions[node.target], definitions, visited) }
+  if (node.kind === 'ref') {
+    return declaredProperties(node.target ? definitions[node.target] : undefined, definitions, visited)
+  }
   const names = new Set(Object.keys(node.properties ?? {}))
-  for (const keyword of ['allOf', 'anyOf', 'oneOf']) {
+  for (const keyword of ['allOf', 'anyOf', 'oneOf'] as const) {
     for (const branch of node[keyword] ?? []) {
       for (const name of declaredProperties(branch, definitions, visited)) { names.add(name) }
     }
@@ -72,16 +93,24 @@ function declaredProperties(node, definitions, visited = new Set()) {
   return names
 }
 
-function prefixIssue(item, path) {
+function prefixIssue(item: SchemaIssue, path: Array<string | number>): SchemaIssue {
   const { unionErrors, dirty, ...fields } = item
-  const prefixed = { ...fields, path: [...path, ...item.path] }
+  const prefixed: SchemaIssue = { ...fields, path: [...path, ...item.path] }
   if (unionErrors) { prefixed.unionErrors = unionErrors.map(error => zodError(error.issues.map(issue => prefixIssue(issue, path)))) }
   return prefixed
 }
 
-function validateNode(node, value, definitions, path, issues, options = {}) {
+function validateNode(
+  node: CompiledValidatorNode,
+  value: unknown,
+  definitions: Record<string, CompiledValidatorNode>,
+  path: Array<string | number>,
+  issues: SchemaIssue[],
+  options: { deferUnevaluated?: boolean } = {},
+): unknown {
   if (value === undefined && Object.hasOwn(node, 'defaultValue')) { value = clone(node.defaultValue) }
   if (node.kind === 'standard') {
+    if (!node.schema) { throw new Error('Missing precompiled standard schema') }
     const result = node.schema.safeParse(value)
     if (result.success) { return result.data }
     issues.push(...result.error.issues.map(item => prefixIssue(item, path)))
@@ -93,15 +122,16 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
     return value
   }
   if (node.kind === 'ref') {
-    if (!Object.hasOwn(definitions, node.target)) {
+    if (!node.target || !Object.hasOwn(definitions, node.target)) {
       issues.push(issue(path, 'invalid_reference', `Unknown compiled schema reference '${node.target}'`))
       return value
     }
     const target = definitions[node.target]
+    if (!target) { throw new Error(`Missing compiled definition ${node.target}`) }
     return validateNode(target, value, definitions, path, issues, options)
   }
   if (node.not) {
-    const notIssues = []
+    const notIssues: SchemaIssue[] = []
     validateNode(node.not, value, definitions, path, notIssues, options)
     if (notIssues.length === 0) {
       issues.push(issue(path, 'custom', 'Value matched prohibited "not" schema'))
@@ -130,26 +160,28 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
   let parsed = clone(value)
   if (node.allOf) {
     for (const branch of node.allOf) {
-      const branchIssues = []
+      const branchIssues: SchemaIssue[] = []
       const branchValue = validateNode(branch, parsed, definitions, path, branchIssues, { ...options, deferUnevaluated: true })
       issues.push(...branchIssues)
       if (branchIssues.length === 0 && isObject(parsed) && isObject(branchValue)) { parsed = { ...parsed, ...branchValue } }
     }
   }
-  for (const keyword of ['anyOf', 'oneOf']) {
+  for (const keyword of ['anyOf', 'oneOf'] as const) {
     if (!node[keyword]) { continue }
-    const matches = []
-    const failures = []
-    let dirty
-    for (const branch of node[keyword]) {
-      const branchIssues = []
+    const branches = node[keyword]
+    if (!branches) { continue }
+    const matches: unknown[] = []
+    const failures: SchemaError[] = []
+    let dirty: SchemaIssue[] | undefined
+    for (const branch of branches) {
+      const branchIssues: SchemaIssue[] = []
       const branchValue = validateNode(branch, value, definitions, path, branchIssues, options)
       if (branchIssues.length === 0) {
         matches.push(branchValue)
       }
       else {
         if (!dirty && branchIssues.every(item => item.dirty)) { dirty = branchIssues }
-        failures.push({ issues: branchIssues, errors: branchIssues })
+        failures.push(zodError(branchIssues))
       }
     }
     const valid = keyword === 'anyOf' ? matches.length > 0 : matches.length === 1
@@ -167,15 +199,16 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
   }
   if (node.type === 'object' && isObject(value)) {
     const objectInput = node.allOf && isObject(parsed) ? parsed : value
-    parsed = {}
+    const parsedObject: Record<string, unknown> = {}
+    parsed = parsedObject
     const properties = node.properties ?? {}
     for (const [name, schema] of Object.entries(properties)) {
       if (Object.hasOwn(objectInput, name)) {
         const optionalUndefined = objectInput[name] === undefined && !node.required?.includes(name) && !Object.hasOwn(schema, 'defaultValue')
-        setOwn(parsed, name, optionalUndefined ? undefined : validateNode(schema, objectInput[name], definitions, [...path, name], issues))
+        setOwn(parsedObject, name, optionalUndefined ? undefined : validateNode(schema, objectInput[name], definitions, [...path, name], issues))
       }
       else if (schema.defaultValue !== undefined) {
-        setOwn(parsed, name, clone(schema.defaultValue))
+        setOwn(parsedObject, name, clone(schema.defaultValue))
       }
       else if (node.required?.includes(name)) {
         const before = issues.length
@@ -192,22 +225,22 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
       if (patterns.length > 0) {
         let next = clone(item)
         for (const entry of patterns) { next = validateNode(entry.schema, next, definitions, [...path, name], issues) }
-        setOwn(parsed, name, next)
+        setOwn(parsedObject, name, next)
       }
       else if (node.additional === false) {
         unrecognizedKeys.push(name)
       }
       else if (node.additional && node.additional !== true) {
-        setOwn(parsed, name, validateNode(node.additional, item, definitions, [...path, name], issues))
+        setOwn(parsedObject, name, validateNode(node.additional, item, definitions, [...path, name], issues))
       }
       else if (node.unevaluated === false && !options.deferUnevaluated && !declaredProperties(node, definitions).has(name)) {
         unrecognizedKeys.push(name)
       }
       else if (node.unevaluated && node.unevaluated !== true && !declaredProperties(node, definitions).has(name)) {
-        setOwn(parsed, name, validateNode(node.unevaluated, item, definitions, [...path, name], issues))
+        setOwn(parsedObject, name, validateNode(node.unevaluated, item, definitions, [...path, name], issues))
       }
       else {
-        setOwn(parsed, name, clone(item))
+        setOwn(parsedObject, name, clone(item))
       }
     }
     if (unrecognizedKeys.length > 0) {
@@ -229,7 +262,8 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
   if (node.type === 'array' && Array.isArray(value)) {
     if (node.minItems !== undefined && value.length < node.minItems) { issues.push(issue(path, 'too_small', `Expected at least ${node.minItems} items`)) }
     if (node.maxItems !== undefined && value.length > node.maxItems) { issues.push(issue(path, 'too_big', `Expected at most ${node.maxItems} items`)) }
-    parsed = node.items ? value.map((item, index) => validateNode(node.items, item, definitions, [...path, index], issues)) : clone(value)
+    const items = node.items
+    parsed = items ? value.map((item, index) => validateNode(items, item, definitions, [...path, index], issues)) : clone(value)
   }
   if (typeof value === 'string') {
     if (node.minLength !== undefined && value.length < node.minLength) { issues.push(issue(path, 'too_small', `Expected at least ${node.minLength} characters`)) }
@@ -246,31 +280,38 @@ function validateNode(node, value, definitions, path, issues, options = {}) {
   return parsed
 }
 
-export function createCompiledValidator(root, definitions) {
-  return parser((value) => {
-    const issues = []
+export function createCompiledValidator(
+  root: CompiledValidatorNode,
+  definitions: Record<string, CompiledValidatorNode>,
+): SchemaParser {
+  return parser((value: unknown) => {
+    const issues: SchemaIssue[] = []
     const data = validateNode(root, value, definitions, [], issues)
     return issues.length === 0 ? { success: true, data } : { success: false, error: zodError(issues) }
   })
 }
 
-function metadataSafeParse(node, value) {
-  const issues = []
-  const visit = (current, item, path) => {
+function metadataSafeParse(node: ExpandedSchemaMetadata, value: unknown): SafeParseResult {
+  const issues: SchemaIssue[] = []
+  const visit = (
+    current: ExpandedSchemaMetadata,
+    item: unknown,
+    path: Array<string | number>,
+  ): unknown => {
     switch (current.typeName) {
       case 'ZodOptional':
-        return item === undefined ? undefined : visit(current.innerType, item, path)
+        return item === undefined ? undefined : visit(current.innerType!, item, path)
       case 'ZodNullable':
-        return item === null ? null : visit(current.innerType, item, path)
+        return item === null ? null : visit(current.innerType!, item, path)
       case 'ZodDefault':
-        return item === undefined ? clone(current.defaultValue) : visit(current.innerType, item, path)
+        return item === undefined ? clone(current.defaultValue) : visit(current.innerType!, item, path)
       case 'ZodEffects':
-        return visit(current.schema, item, path)
+        return visit(current.schema!, item, path)
       case 'ZodPipeline':
-        return visit(current.out, visit(current.in, item, path), path)
+        return visit(current.out!, visit(current.in!, item, path), path)
       case 'ZodUnion': {
-        const matches = []
-        const failures = []
+        const matches: unknown[] = []
+        const failures: SchemaIssue[][] = []
         for (const option of current.options ?? []) {
           const checkpoint = issues.length
           const parsed = visit(option, item, path)
@@ -283,8 +324,8 @@ function metadataSafeParse(node, value) {
         return matches[0]
       }
       case 'ZodIntersection': {
-        const left = visit(current.left, item, path)
-        const right = visit(current.right, item, path)
+        const left = visit(current.left!, item, path)
+        const right = visit(current.right!, item, path)
         return isObject(left) && isObject(right) ? { ...left, ...right } : right
       }
       case 'ZodObject': {
@@ -309,14 +350,14 @@ function metadataSafeParse(node, value) {
           issues.push({ code: 'invalid_type', expected: 'array', received: typeof item, path, message: 'Expected array' })
           return item
         }
-        return item.map((value, index) => visit(current.type, value, [...path, index]))
+        return item.map((value, index) => visit(current.type!, value, [...path, index]))
       case 'ZodRecord': {
         if (!isObject(item)) {
           issues.push({ code: 'invalid_type', expected: 'object', received: typeof item, path, message: 'Expected object' })
           return item
         }
         const result = {}
-        for (const [name, value] of Object.entries(item)) { setOwn(result, name, visit(current.valueType, value, [...path, name])) }
+        for (const [name, value] of Object.entries(item)) { setOwn(result, name, visit(current.valueType!, value, [...path, name])) }
         return result
       }
       case 'ZodString':
@@ -349,11 +390,19 @@ function metadataSafeParse(node, value) {
   return issues.length === 0 ? { success: true, data } : { success: false, error: zodError(issues) }
 }
 
-function hydrateNode(node, cache) {
-  if (cache.has(node)) { return cache.get(node) }
-  const schema = {}
+function hydrateNode(
+  node: ExpandedSchemaMetadata,
+  cache: Map<ExpandedSchemaMetadata, SchemaFacade>,
+): SchemaFacade {
+  const cached = cache.get(node)
+  if (cached) { return cached }
+  const schema = {} as SchemaFacade
   cache.set(node, schema)
-  const def = { typeName: node.typeName, description: node.description, a2uiChildRef: node.a2uiChildRef }
+  const def: SchemaFacade['_def'] = {
+    typeName: node.typeName,
+    description: node.description,
+    a2uiChildRef: node.a2uiChildRef,
+  }
   schema._def = def
   schema.description = node.description
   if (node.shape) {
@@ -364,12 +413,14 @@ function hydrateNode(node, cache) {
   if (node.innerType) { def.innerType = hydrateNode(node.innerType, cache) }
   if (node.schema) { def.schema = hydrateNode(node.schema, cache) }
   if (node.type) {
-    def.type = hydrateNode(node.type, cache)
-    schema.element = def.type
+    const element = hydrateNode(node.type, cache)
+    def.type = element
+    schema.element = element
   }
   if (node.valueType) {
-    def.valueType = hydrateNode(node.valueType, cache)
-    schema.valueSchema = def.valueType
+    const valueSchema = hydrateNode(node.valueType, cache)
+    def.valueType = valueSchema
+    schema.valueSchema = valueSchema
   }
   if (node.keyType) { def.keyType = hydrateNode(node.keyType, cache) }
   if (node.catchall) { def.catchall = hydrateNode(node.catchall, cache) }
@@ -392,32 +443,47 @@ function hydrateNode(node, cache) {
   return schema
 }
 
-export function hydrateSchemaMetadata(metadata, validatorRoot, definitions, metadataDefinitions) {
-  const root = typeof metadata === 'number' ? metadataDefinitions?.[metadata] : metadata
+export function hydrateSchemaMetadata(
+  metadata: number | ExpandedSchemaMetadata,
+  validatorRoot: CompiledValidatorNode,
+  definitions: Record<string, CompiledValidatorNode>,
+  metadataDefinitions?: SerializedSchemaMetadata[],
+): SchemaFacade {
+  const table = metadataDefinitions ?? []
+  const root = typeof metadata === 'number' ? table[metadata] : metadata
   if (!root) { throw new Error('Missing compiled schema metadata') }
-  const expandedCache = new Map()
-  function expand(nodeOrId) {
-    const node = typeof nodeOrId === 'number' ? metadataDefinitions[nodeOrId] : nodeOrId
-    if (expandedCache.has(node)) { return expandedCache.get(node) }
-    const expanded = { ...node }
+  const expandedCache = new Map<SerializedSchemaMetadata, ExpandedSchemaMetadata>()
+  function expand(nodeOrId: number | SerializedSchemaMetadata): ExpandedSchemaMetadata {
+    const node = typeof nodeOrId === 'number' ? table[nodeOrId] : nodeOrId
+    if (!node) { throw new Error(`Missing compiled schema metadata node ${nodeOrId}`) }
+    const cached = expandedCache.get(node)
+    if (cached) { return cached }
+    const expanded = { ...node } as unknown as ExpandedSchemaMetadata
     expandedCache.set(node, expanded)
     if (node.shape) { expanded.shape = Object.fromEntries(Object.entries(node.shape).map(([key, child]) => [key, expand(child)])) }
-    for (const key of ['innerType', 'schema', 'type', 'valueType', 'keyType', 'left', 'right', 'in', 'out', 'catchall']) {
-      if (node[key] !== undefined) { expanded[key] = expand(node[key]) }
+    const childKeys = ['innerType', 'schema', 'type', 'valueType', 'keyType', 'left', 'right', 'in', 'out', 'catchall'] as const
+    for (const key of childKeys) {
+      const child = node[key]
+      if (child !== undefined) { expanded[key] = expand(child) }
     }
     if (node.options) { expanded.options = node.options.map(expand) }
     return expanded
   }
-  const schema = hydrateNode(expand(root), new Map())
+  const expandedRoot = typeof metadata === 'number' ? expand(metadata) : metadata
+  const schema = hydrateNode(expandedRoot, new Map())
   Object.assign(schema, createCompiledValidator(validatorRoot, definitions))
   return schema
 }
 
-export function createCompiledCatalog(data, standards = {}) {
+export function createCompiledCatalog(
+  data: CompiledCatalogData,
+  standards: CompiledStandards = {},
+): CompiledCatalog {
   const definitions = Object.fromEntries(Object.entries(data.definitions).map(([key, node]) => {
     if (node.kind !== 'standard') { return [key, node] }
-    if (!Object.hasOwn(standards, node.name)) { throw new Error(`Missing precompiled standard ${node.name}`) }
-    return [key, { ...node, schema: standards[node.name] }]
+    const name = node.name
+    if (!name || !Object.hasOwn(standards, name)) { throw new Error(`Missing precompiled standard ${name ?? '(unnamed)'}`) }
+    return [key, { ...node, schema: standards[name] }]
   }))
   const components = new Map(data.components.map(component => [component.name, {
     name: component.name,

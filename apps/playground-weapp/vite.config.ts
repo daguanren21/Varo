@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { transform } from 'esbuild'
 import { defineConfig } from 'weapp-vite/config'
-import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.mjs'
+import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.ts'
 
 const root = import.meta.dirname
 const registryStyles = readdirSync(resolve(root, 'src/styles'))

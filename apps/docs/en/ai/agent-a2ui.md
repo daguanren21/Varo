@@ -23,7 +23,7 @@ Register the catalog and the ordinary WeChat subpackage that renders it. This ex
 ```ts
 import { resolve } from 'node:path'
 import { defineConfig } from 'weapp-vite/config'
-import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.mjs'
+import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.ts'
 
 const a2ui = await defineVaroA2ui({
   catalogs: [resolve(import.meta.dirname, 'src/components/agent-a2ui/catalog.json')],
@@ -46,9 +46,11 @@ export default defineConfig({
 
 Merge these options into the existing weapp-vite config and register the matching subpackage in the app manifest. Import the A2UI session and renderer from that subpackage. The build prepares validators and binding metadata for the registered catalogs. The mini program validates incoming messages, component attributes and graph relationships. After editing the catalog, rebuild and provide the matching file to the server.
 
+The Registry installs TypeScript build sources. The build emits the validators as ESM files under `.varo/a2ui/`.
+
 For a custom renderer, install `utils/agent-a2ui-build` and the Varo components you use. Register the A2UI 1.0 Basic Catalog or a compatible subset, use the upstream `@wevu/a2ui` session and map the generic nodes to statically imported Wevu components. Advertise the catalog entries your renderer supports to the server.
 
-Import the `VaroA2uiSurfaceView` and `VaroA2uiNode` types from `src/lib/varo-a2ui/entry.mjs`. The compiled session adds `writableBindings` to each node. Use this field to decide which properties users can edit.
+Import the `VaroA2uiSurfaceView` and `VaroA2uiNode` types from `src/lib/varo-a2ui/entry.ts`. The compiled session adds `writableBindings` to each node. Use this field to decide which properties users can edit.
 
 ## Render a surface and handle actions
 

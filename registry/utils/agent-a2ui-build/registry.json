@@ -12,79 +12,85 @@
   ],
   "devDependencies": [
     "@a2ui/web_core@0.16.1",
+    "@types/node",
     "weapp-vite@7.12.2"
   ],
   "registryDependencies": [],
   "files": [
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/catalog/compiler.mjs",
-      "to": "src/lib/varo-a2ui/catalog/compiler.mjs"
+      "from": "registry/components/agent-a2ui/build/catalog/compiler.ts",
+      "to": "src/lib/varo-a2ui/catalog/compiler.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/catalog/entry.mjs",
-      "to": "src/lib/varo-a2ui/catalog/entry.mjs"
+      "from": "registry/components/agent-a2ui/build/catalog/entry.ts",
+      "to": "src/lib/varo-a2ui/catalog/entry.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/catalog/runtime.mjs",
-      "to": "src/lib/varo-a2ui/catalog/runtime.mjs"
+      "from": "registry/components/agent-a2ui/build/catalog/runtime.ts",
+      "to": "src/lib/varo-a2ui/catalog/runtime.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/catalog-key.mjs",
-      "to": "src/lib/varo-a2ui/core/catalog-key.mjs"
+      "from": "registry/components/agent-a2ui/build/catalog/types.ts",
+      "to": "src/lib/varo-a2ui/catalog/types.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/compile-standards.mjs",
-      "to": "src/lib/varo-a2ui/core/compile-standards.mjs"
+      "from": "registry/components/agent-a2ui/build/core/catalog-key.ts",
+      "to": "src/lib/varo-a2ui/core/catalog-key.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/plugin.mjs",
-      "to": "src/lib/varo-a2ui/core/plugin.mjs"
+      "from": "registry/components/agent-a2ui/build/core/compile-standards.ts",
+      "to": "src/lib/varo-a2ui/core/compile-standards.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/resolve.mjs",
-      "to": "src/lib/varo-a2ui/core/resolve.mjs"
+      "from": "registry/components/agent-a2ui/build/core/plugin.ts",
+      "to": "src/lib/varo-a2ui/core/plugin.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/runtime-json.mjs",
-      "to": "src/lib/varo-a2ui/core/runtime-json.mjs"
+      "from": "registry/components/agent-a2ui/build/core/resolve.ts",
+      "to": "src/lib/varo-a2ui/core/resolve.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/schema-runtime.mjs",
-      "to": "src/lib/varo-a2ui/core/schema-runtime.mjs"
+      "from": "registry/components/agent-a2ui/build/core/runtime-json.ts",
+      "to": "src/lib/varo-a2ui/core/runtime-json.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/core/source-transform.mjs",
-      "to": "src/lib/varo-a2ui/core/source-transform.mjs"
+      "from": "registry/components/agent-a2ui/build/core/schema-runtime.ts",
+      "to": "src/lib/varo-a2ui/core/schema-runtime.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/entry.d.mts",
-      "to": "src/lib/varo-a2ui/entry.d.mts"
+      "from": "registry/components/agent-a2ui/build/core/schema-types.ts",
+      "to": "src/lib/varo-a2ui/core/schema-types.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/entry.mjs",
-      "to": "src/lib/varo-a2ui/entry.mjs"
+      "from": "registry/components/agent-a2ui/build/core/source-transform.ts",
+      "to": "src/lib/varo-a2ui/core/source-transform.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/wire/entry.mjs",
-      "to": "src/lib/varo-a2ui/wire/entry.mjs"
+      "from": "registry/components/agent-a2ui/build/entry.ts",
+      "to": "src/lib/varo-a2ui/entry.ts"
     },
     {
       "target": "weapp",
-      "from": "registry/components/agent-a2ui/build/wire/template.mjs",
-      "to": "src/lib/varo-a2ui/wire/template.mjs"
+      "from": "registry/components/agent-a2ui/build/wire/entry.ts",
+      "to": "src/lib/varo-a2ui/wire/entry.ts"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/wire/template.ts",
+      "to": "src/lib/varo-a2ui/wire/template.ts"
     }
   ],
   "docs": "/ai/agent-a2ui"

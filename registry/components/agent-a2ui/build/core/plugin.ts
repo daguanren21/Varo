@@ -1,14 +1,34 @@
+import type { UserConfig } from 'weapp-vite/config'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { transformA2uiSource, transformCoreSource } from './source-transform.mjs'
+import { transformA2uiSource, transformCoreSource } from './source-transform.ts'
 
-const aliases = {
-  '@varo/a2ui-precompiled/schema-runtime': 'schema-runtime.mjs',
-  '@varo/a2ui-precompiled/runtime-json': 'runtime-json.mjs',
+export type VitePlugin = Extract<NonNullable<UserConfig['plugins']>[number], { name: string }>
+
+export interface PreparedA2uiRuntime {
+  readonly coreRoot: string
+  readonly a2uiRoot: string
+  readonly artifactsDir: string
+  readonly buildCoreRoot: string
+  readonly catalogRuntime: string
+  readonly subpackageRoot: string
 }
 
-const coreEntries = {
+export interface VaroA2uiChunkGroup {
+  name: string
+  test: (id: string) => boolean
+  priority: number
+  minShareCount: number
+  includeDependenciesRecursively: false
+}
+
+const aliases: Readonly<Partial<Record<string, string>>> = {
+  '@varo/a2ui-precompiled/schema-runtime': 'schema-runtime.ts',
+  '@varo/a2ui-precompiled/runtime-json': 'runtime-json.ts',
+}
+
+const coreEntries: Readonly<Partial<Record<string, string>>> = {
   '@a2ui/web_core': 'src/index.js',
   '@a2ui/web_core/catalog': 'src/catalog/index.js',
   '@a2ui/web_core/state': 'src/state/index.js',
@@ -26,7 +46,7 @@ const coreEntries = {
   '@a2ui/web_core/v1_0': 'src/v1_0/index.js',
 }
 
-export function isA2uiRuntimeModule(id, prepared) {
+export function isA2uiRuntimeModule(id: string, prepared: PreparedA2uiRuntime): boolean {
   const clean = id.split('?')[0]
   return clean.startsWith(`${prepared.coreRoot}/`)
     || clean.startsWith(`${prepared.a2uiRoot}/`)
@@ -35,7 +55,7 @@ export function isA2uiRuntimeModule(id, prepared) {
     || clean === prepared.catalogRuntime
 }
 
-function coreEntry(source, coreRoot) {
+function coreEntry(source: string, coreRoot: string): string | undefined {
   const entry = coreEntries[source]
   if (entry) { return resolve(coreRoot, entry) }
   if (source.startsWith('@a2ui/web_core/')) {
@@ -44,18 +64,18 @@ function coreEntry(source, coreRoot) {
   return undefined
 }
 
-function internalAlias(source, prepared) {
+function internalAlias(source: string, prepared: PreparedA2uiRuntime): string | undefined {
   if (source === '@a2ui/web_core-precompiled/uax31') { return resolve(prepared.coreRoot, 'src/common/uax31.js') }
   if (source === '@varo/a2ui-precompiled/catalogs') { return resolve(prepared.artifactsDir, 'catalogs.mjs') }
   if (source === '@varo/a2ui-precompiled/standards') { return resolve(prepared.artifactsDir, 'standards.mjs') }
   if (source === '@varo/a2ui-precompiled/wire') { return resolve(prepared.artifactsDir, 'wire.mjs') }
   if (source === '@varo/a2ui-precompiled/catalog-runtime') { return prepared.catalogRuntime }
-  if (source === '@varo/a2ui-precompiled/catalog-key') { return resolve(prepared.buildCoreRoot, 'catalog-key.mjs') }
+  if (source === '@varo/a2ui-precompiled/catalog-key') { return resolve(prepared.buildCoreRoot, 'catalog-key.ts') }
   const coreFile = aliases[source]
   return coreFile ? resolve(prepared.buildCoreRoot, coreFile) : undefined
 }
 
-export function createVaroA2uiPlugin(prepared) {
+export function createVaroA2uiPlugin(prepared: PreparedA2uiRuntime): VitePlugin {
   return {
     name: 'varo-a2ui-precompiled-runtime',
     enforce: 'pre',
@@ -73,7 +93,8 @@ export function createVaroA2uiPlugin(prepared) {
       const path = id.split('?')[0]
       if (!path.startsWith(`${prepared.a2uiRoot}/`) || !/\/dist\/(?:session|projection)\.mjs$/.test(path)) { return null }
       const code = await readFile(path, 'utf8')
-      return { code: transformA2uiSource(code, path, prepared), map: null }
+      const transformed = transformA2uiSource(code, path, prepared)
+      return transformed === null ? null : { code: transformed, map: null }
     },
     transform(code, id) {
       if (id.split('?')[0].startsWith(`${prepared.coreRoot}/`)) {
@@ -96,7 +117,7 @@ export function createVaroA2uiPlugin(prepared) {
   }
 }
 
-export function a2uiChunkGroup(prepared) {
+export function a2uiChunkGroup(prepared: PreparedA2uiRuntime): VaroA2uiChunkGroup {
   return {
     name: `${prepared.subpackageRoot}/a2ui-runtime`,
     test: id => isA2uiRuntimeModule(id, prepared),

@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { renderWireModule } from './template.mjs'
+import { renderWireModule } from './template.ts'
+
+export interface WireCompilerOptions {
+  coreRoot: string
+}
+
+interface CorePackageJson {
+  name?: unknown
+  version?: unknown
+}
 
 export const wireCompilerContract = Object.freeze({
   packageName: '@a2ui/web_core',
@@ -11,11 +20,11 @@ export const wireCompilerContract = Object.freeze({
   schemaPath: 'src/v1_0/schema/agent-to-renderer.js',
 })
 
-function sha256(content) {
+function sha256(content: string | Uint8Array<ArrayBufferLike>): string {
   return createHash('sha256').update(content).digest('hex')
 }
 
-async function readPinnedCore(coreRoot) {
+async function readPinnedCore(coreRoot: string): Promise<void> {
   if (typeof coreRoot !== 'string' || coreRoot.trim() === '') {
     throw new TypeError('compileWire requires a nonempty coreRoot path')
   }
@@ -26,7 +35,7 @@ async function readPinnedCore(coreRoot) {
     readFile(packageJsonPath),
     readFile(schemaPath),
   ])
-  const packageJson = JSON.parse(packageJsonSource.toString('utf8'))
+  const packageJson = JSON.parse(packageJsonSource.toString('utf8')) as CorePackageJson
   if (packageJson.name !== wireCompilerContract.packageName || packageJson.version !== wireCompilerContract.version) {
     throw new Error(
       `A2UI wire compiler requires ${wireCompilerContract.packageName}@${wireCompilerContract.version}; received ${packageJson.name ?? '(unknown)'}@${packageJson.version ?? '(unknown)'}`,
@@ -40,7 +49,7 @@ async function readPinnedCore(coreRoot) {
   }
 }
 
-export async function compileWire({ coreRoot } = {}) {
+export async function compileWire({ coreRoot }: WireCompilerOptions): Promise<string> {
   await readPinnedCore(coreRoot)
   return renderWireModule()
 }
