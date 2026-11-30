@@ -28,6 +28,10 @@
       "types": "./dist/resolver.d.mts",
       "import": "./dist/resolver.mjs"
     },
+    "./a2ui": {
+      "types": "./dist/a2ui/entry.d.mts",
+      "import": "./dist/a2ui/entry.mjs"
+    },
     "./style.css": "./src/style.css",
     "./source/style.css": "./src/style.css"
   },
@@ -48,8 +52,14 @@
     "test": "vitest run --config ../../vitest.config.ts --dir . --passWithNoTests"
   },
   "peerDependencies": {
+    "@wevu/a2ui": "0.0.0-alpha.0",
     "weapp-vite": ">=7.2.1 <8",
     "wevu": ">=7.2.1 <8"
+  },
+  "peerDependenciesMeta": {
+    "@wevu/a2ui": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@varo-ui/headless": "workspace:*",
@@ -58,7 +68,8 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "weapp-vite": "7.11.1",
-    "wevu": "7.11.1"
+    "@wevu/a2ui": "0.0.0-alpha.0",
+    "weapp-vite": "7.12.2",
+    "wevu": "7.12.2"
   }
 }

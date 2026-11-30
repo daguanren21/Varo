@@ -10,15 +10,48 @@ Run this command in a [Wevu Registry project](../guide/shadcn-mode):
 pnpm dlx @varo-ui/cli add --target weapp components/agent-a2ui
 ```
 
-Install the npm dependencies the CLI lists. Load the copied styles globally as described in the [native style setup](../guide/shadcn-mode). The CLI does not install npm dependencies. For a fresh project that uses both chat and A2UI, list both units in one `add` command to copy shared files once. This unit does not support H5 or experimental Mini Program profiles.
+Install the runtime and development dependencies listed by the CLI. Load the copied styles globally as described in the [native style setup](../guide/shadcn-mode). For a fresh project that uses both chat and A2UI, list both units in one `add` command to copy shared files once. This unit supports WeChat Mini Programs.
 
 If your project already has shared components, install A2UI in an empty directory and merge the missing files into your project. Do not use `--force` to overwrite customized components.
 
-The entry installs the standard `Object.hasOwn` method only when the host lacks it, as required by the pinned A2UI Core. Existing implementations remain unchanged. Keep `core-compat.js` when copying the unit, not only its SFC files.
+## Build configuration
+
+Register the catalog and the ordinary WeChat subpackage that renders it. This example uses the subpackage root `pages/a2ui` and page `index`.
+
+```ts
+import { defineVaroA2ui } from '@varo-ui/weapp/a2ui'
+import { defineConfig } from 'weapp-vite/config'
+
+const a2ui = await defineVaroA2ui({
+  catalogs: ['src/components/agent-a2ui/catalog.json'],
+  subpackageRoot: 'pages/a2ui',
+  configFile: import.meta.url,
+})
+
+export default defineConfig({
+  plugins: a2ui.plugins,
+  build: {
+    rolldownOptions: {
+      preserveEntrySignatures: 'allow-extension',
+      output: {
+        codeSplitting: { groups: [a2ui.chunkGroup] },
+      },
+    },
+  },
+})
+```
+
+Merge these options into the existing weapp-vite config and register the matching subpackage in the app manifest. Import the A2UI session and renderer from that subpackage. The build prepares validators and binding metadata for the registered catalogs. The mini program validates incoming messages, component attributes and graph relationships. After editing the catalog, rebuild and provide the matching file to the server.
+
+Catalog paths are relative to the config file and can also be absolute. Load the build helper from `@varo-ui/weapp/a2ui`. The build emits the validators under `.varo/a2ui/`.
+
+For a custom renderer, install `@varo-ui/weapp` as a development dependency and use the `@wevu/a2ui` version listed in the [Registry manifest](https://github.com/daguanren21/Varo/blob/main/registry/components/agent-a2ui/registry.json). Register the A2UI 1.0 Basic Catalog or a compatible subset, use the upstream session and map the generic nodes to statically imported Wevu components. Advertise the catalog entries your renderer supports to the server.
+
+Import the `VaroA2uiSurfaceView` and `VaroA2uiNode` types from `@varo-ui/weapp/a2ui`. The compiled session adds `writableBindings` to each node. Use this field to decide which properties users can edit.
 
 ## Render a surface and handle actions
 
-Use this example in `src/pages/index/index.vue`. Tapping the button displays the received action without making a network request.
+Use this example in the subpackage page `src/pages/a2ui/index.vue`. Tapping the button displays the received action.
 
 ```vue
 <script setup lang="ts">

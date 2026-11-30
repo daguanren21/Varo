@@ -1,6 +1,6 @@
 # @varo-ui/weapp
 
-Native Wevu `.vue` components and a resolver for Varo mini-program projects. The package exports source for the `weapp-vite` compiler; it contains neither Vue render functions nor a precompiled JavaScript runtime.
+Native Wevu `.vue` components and build tools for Varo mini-program projects. The components ship as source for the `weapp-vite` compiler.
 
 ## Install
 
@@ -109,6 +109,10 @@ install components; continue using `@varo-ui/cli add --target weapp` to copy edi
 `root` defaults to `process.cwd()`; the example supplies the config directory explicitly. Use `sourceRoot` and `componentsDir` if your local layout differs. Component candidates must remain inside the source root, and duplicate normalized names are rejected.
 
 The resolver only uses local source files; it neither selects npm components nor installs missing files. Load the npm stylesheet for npm components, or all installed styles for Registry components. Keep global CSS out of individual native SFCs. See `apps/platform-smoke/vite.config.mjs` and `apps/playground-weapp/vite.config.ts` for repository examples.
+
+## A2UI build integration
+
+Import `defineVaroA2ui` from `@varo-ui/weapp/a2ui` in `vite.config.ts` to precompile catalogs and place their runtime in a WeChat subpackage. Install editable A2UI renderers and their catalog with `@varo-ui/cli add --target weapp components/agent-a2ui`. See the [A2UI setup guide](https://varo.weapp.dev/en/ai/agent-a2ui).
 
 ## API and runtime boundaries
 

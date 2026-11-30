@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { A2uiInteraction, A2uiSurfaceNode } from './session'
+import type { A2uiInteraction, A2uiSurfaceNode } from './presentation'
 import { computed } from 'wevu'
 import VButton from '../ui/v-button.vue'
 import VCard from '../ui/v-card.vue'
@@ -14,7 +14,7 @@ const cardChildren = computed(() => node.type === 'Card' && node.child ? [node.c
 const interactionId = node.id
 
 function write(value: string) {
-  if (disabled) { return }
+  if (disabled || node.type !== 'TextField' || node.readonly) { return }
   emit('interaction', { type: 'input', nodeId: interactionId, value })
 }
 

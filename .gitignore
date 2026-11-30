@@ -12,6 +12,7 @@ apps/docs/.vitepress/cache/
 .playwright-cli/
 .codegraph/
 **/.weapp-vite/
+**/.varo/a2ui/
 .worktrees/
 apps/playground-weapp/devtools/
 apps/playground-weapp/project.local.json

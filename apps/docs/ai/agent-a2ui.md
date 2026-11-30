@@ -10,15 +10,48 @@
 pnpm dlx @varo-ui/cli add --target weapp components/agent-a2ui
 ```
 
-安装 CLI 列出的 npm 依赖，并按 [原生样式配置](../guide/shadcn-mode)全局加载复制的样式。CLI 不会安装 npm 依赖。全新项目如果同时需要聊天和 A2UI，可在同一条 `add` 命令中列出两个单元，共享依赖只复制一次。该单元不支持 H5 或实验性小程序 profile。
+按 CLI 输出安装运行时依赖和开发依赖，并按 [原生样式配置](../guide/shadcn-mode)全局加载复制的样式。全新项目如果同时需要聊天和 A2UI，可在同一条 `add` 命令中列出两个单元，共享依赖只复制一次。该单元支持微信小程序。
 
 如果项目已经安装了共享组件，请在空目录中安装 A2UI，再把缺少的文件合并到项目。不要用 `--force` 覆盖已经定制的组件。
 
-入口在缺少 `Object.hasOwn` 的宿主上安装该标准方法，供锁定版本的 A2UI Core 使用。已有实现保持不变。复制单元时须保留 `core-compat.js`，不能只复制 SFC。
+## 构建配置
+
+注册 catalog 及使用它的微信普通分包。下例的分包根为 `pages/a2ui`，页面为 `index`。
+
+```ts
+import { defineVaroA2ui } from '@varo-ui/weapp/a2ui'
+import { defineConfig } from 'weapp-vite/config'
+
+const a2ui = await defineVaroA2ui({
+  catalogs: ['src/components/agent-a2ui/catalog.json'],
+  subpackageRoot: 'pages/a2ui',
+  configFile: import.meta.url,
+})
+
+export default defineConfig({
+  plugins: a2ui.plugins,
+  build: {
+    rolldownOptions: {
+      preserveEntrySignatures: 'allow-extension',
+      output: {
+        codeSplitting: { groups: [a2ui.chunkGroup] },
+      },
+    },
+  },
+})
+```
+
+将配置合并到现有 weapp-vite 配置，并在应用清单注册对应分包。从该分包页面导入 A2UI 会话与渲染器。构建会为已注册的 catalog 生成校验器和绑定描述，小程序收到消息时校验协议、组件属性和节点关系。修改 catalog 后重新构建，并将同一文件提供给服务端。
+
+Catalog 路径相对于配置文件，也可以使用绝对路径。构建工具通过 `@varo-ui/weapp/a2ui` 加载，预编译产物写入 `.varo/a2ui/`。
+
+自定义渲染器可以单独使用 `@varo-ui/weapp/a2ui`。将 `@varo-ui/weapp` 安装为开发依赖，按 [Registry 清单](https://github.com/daguanren21/Varo/blob/main/registry/components/agent-a2ui/registry.json)安装兼容的 `@wevu/a2ui`。注册 A2UI 1.0 Basic Catalog 或其兼容子集，使用上游会话，将通用节点映射到静态导入的 Wevu 组件。向服务端声明渲染器实际支持的条目。
+
+渲染器可以从 `@varo-ui/weapp/a2ui` 导入 `VaroA2uiSurfaceView` 和 `VaroA2uiNode` 类型。编译后的会话会在节点上附带 `writableBindings`，用它判断属性是否可编辑。
 
 ## 渲染和交互
 
-在 `src/pages/index/index.vue` 中使用以下示例。点击按钮后，页面会显示收到的 action，不发送网络请求。
+在分包页面 `src/pages/a2ui/index.vue` 中使用以下示例。点击按钮后，页面会显示收到的 action。
 
 ```vue
 <script setup lang="ts">

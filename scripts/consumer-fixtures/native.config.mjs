@@ -1,10 +1,18 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'weapp-vite/config'
 import { consumerIsolation } from './isolation.mjs'
 
 const root = import.meta.dirname
 const sourceInstall = process.env.VARO_CONSUMER_DELIVERY === 'source'
+const a2uiPath = 'src/components/agent-a2ui/catalog.json'
+const a2ui = existsSync(resolve(root, a2uiPath))
+  ? await (await import('@varo-ui/weapp/a2ui')).defineVaroA2ui({
+      catalogs: [a2uiPath],
+      subpackageRoot: 'pages/a2ui',
+      configFile: import.meta.url,
+    })
+  : undefined
 const styleFiles = sourceInstall
   ? readdirSync(resolve(root, 'src/styles')).filter(name => name.endsWith('.css')).sort((left, right) => left === 'varo.css' ? -1 : right === 'varo.css' ? 1 : left.localeCompare(right))
   : []
@@ -12,20 +20,32 @@ const styleFiles = sourceInstall
 // The common platform-smoke compiler setup, without its workspace-only aliases.
 export default defineConfig({
   root,
-  plugins: [consumerIsolation()],
+  plugins: [consumerIsolation(), ...(a2ui?.plugins ?? [])],
   define: {
     __VARO_PROFILE__: JSON.stringify('weapp'),
     __VARO_PROFILE_MATURITY__: JSON.stringify('stable'),
   },
-  build: { minify: 'esbuild' },
-  esbuild: { keepNames: true },
+  build: {
+    minify: 'esbuild',
+    ...(a2ui
+      ? {
+          target: 'es2018',
+          sourcemap: false,
+          rolldownOptions: {
+            preserveEntrySignatures: 'allow-extension',
+            output: { codeSplitting: { groups: [a2ui.chunkGroup] } },
+          },
+        }
+      : {}),
+  },
+  esbuild: { keepNames: !a2ui },
   oxc: false,
   weapp: {
     srcRoot: 'src',
     platform: 'weapp',
     appPrelude: {
       webRuntime: {
-        enabled: true,
+        enabled: !a2ui,
         networkDefaults: { request: { enableChunked: true } },
       },
     },

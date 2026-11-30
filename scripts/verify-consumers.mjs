@@ -88,7 +88,7 @@ async function snapshot(root) {
   return result
 }
 
-async function packPackages(temporaryRoot, rootPackage) {
+async function packPackages(temporaryRoot, rootPackage, directories = publicPackages) {
   // Staging preserves real manifests and workspace version rewriting, but never runs
   // pack hooks against the repository (CLI postpack removes its generated registry).
   const stage = resolve(temporaryRoot, 'pack-workspace')
@@ -123,7 +123,7 @@ async function packPackages(temporaryRoot, rootPackage) {
     }
   }
   const records = []
-  for (const directory of publicPackages) {
+  for (const directory of directories) {
     const source = resolve(repoRoot, 'packages', directory)
     const target = resolve(stage, 'packages', directory)
     const manifest = await readJson(resolve(target, 'package.json'))
@@ -265,7 +265,7 @@ async function checkChatPayload(consumerRoot, cli) {
   for (const target of ['h5', 'weapp']) {
     const root = await project(consumerRoot, `chat-${target}`)
     const output = run(process.execPath, [cli, 'add', '--target', target, 'blocks/agent-chat'], root, { capture: true })
-    assert(!output.includes('@a2ui/web_core'), 'Ordinary AgentChat must not request A2UI Core')
+    assert.doesNotMatch(output, /@a2ui\/web_core|@wevu\/a2ui/, 'Ordinary AgentChat must not request the A2UI runtime')
     const installed = (await files(resolve(root, 'src'))).map(path => relative(root, path).split(sep).join('/'))
     for (const required of ['src/components/blocks/agent-chat.vue', 'src/components/agent-ui/presentation.ts', 'src/styles/varo-agent.css']) {
       assert(installed.includes(required), `Minimal ${target} chat is missing ${required}`)
@@ -280,11 +280,12 @@ async function checkChatPayload(consumerRoot, cli) {
 async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
   const root = await project(temporaryRoot, 'agent-a2ui-weapp')
   const output = run(process.execPath, [cli, 'add', '--target', 'weapp', 'components/agent-a2ui'], root, { capture: true })
-  const plan = output.match(/^Dependencies: (.+)$/m)?.[1]
-  assert(plan, 'Packed A2UI install did not report its runtime dependencies')
-  assert.doesNotMatch(output, /^Dev dependencies:|@tanstack\/ai|@varo-ui\/ai/m)
+  const runtimePlan = output.match(/^Dependencies: (.+)$/m)?.[1]
+  const buildPlan = output.match(/^Dev dependencies: (.+)$/m)?.[1]
+  assert(runtimePlan && buildPlan, 'Packed A2UI install did not report both dependency groups')
+  assert.doesNotMatch(output, /@tanstack\/ai|@varo-ui\/ai/)
   const tarballs = packedDependencies(records)
-  const dependencies = Object.fromEntries(plan.split(/\s+/).map((spec) => {
+  const resolveDependencies = plan => Object.fromEntries(plan.split(/\s+/).map((spec) => {
     const match = spec.match(/^((?:@[^/]+\/)?[^@]+)(?:@(.+))?$/)
     assert(match, `Invalid A2UI install dependency: ${spec}`)
     const [, name, requested] = match
@@ -294,9 +295,13 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
     assert(version, `No installed version or packed artifact for ${spec}`)
     return [name, version]
   }))
-  assert.match(dependencies['@a2ui/web_core'] ?? '', /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, 'A2UI must declare an exact Core version')
+  const dependencies = resolveDependencies(runtimePlan)
+  const buildDependencies = resolveDependencies(buildPlan)
+  assert.match(dependencies['@wevu/a2ui'] ?? '', /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, 'A2UI must declare an exact runtime version')
+  assert.match(buildDependencies['@a2ui/web_core'] ?? '', /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, 'A2UI must declare an exact build-time Core version')
+  assert.equal(buildDependencies['@varo-ui/weapp'], tarballs['@varo-ui/weapp'])
   const directory = resolve(root, 'src/components/agent-a2ui')
-  for (const file of ['session.ts', 'core-compat.js', 'catalog.json', 'VAgentSurface.vue', 'AgentSurfaceNode.vue', 'LICENSE.a2ui.txt']) {
+  for (const file of ['session.ts', 'presentation.ts', 'catalog.json', 'VAgentSurface.vue', 'AgentSurfaceNode.vue', 'LICENSE.a2ui.txt']) {
     assert((await stat(resolve(directory, file))).isFile(), `Packed A2UI install is missing ${file}`)
   }
   const catalog = await readJson(resolve(directory, 'catalog.json'))
@@ -307,14 +312,74 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
     name: 'varo-agent-a2ui-weapp-check',
     packageManager: rootPackage.packageManager,
     dependencies,
-    devDependencies: Object.fromEntries(tools.map(name => [name, versions[name]])),
+    devDependencies: { ...Object.fromEntries(tools.map(name => [name, versions[name]])), ...buildDependencies },
   }, tarballs)
   await cp(resolve(fixtures, 'native-a2ui'), resolve(root, 'src'), { recursive: true })
+  await write(resolve(root, 'a2ui-config-check.ts'), `
+import type { VaroA2uiNode, VaroA2uiSurfaceView } from '@varo-ui/weapp/a2ui'
+import type { A2uiNode } from '@wevu/a2ui'
+import { defineVaroA2ui } from '@varo-ui/weapp/a2ui'
+
+export const a2ui = await defineVaroA2ui({
+  catalogs: ['src/components/agent-a2ui/catalog.json'],
+  subpackageRoot: 'pages/a2ui',
+  configFile: import.meta.url,
+})
+export const rootNode = (view: VaroA2uiSurfaceView): VaroA2uiNode => view.root
+export const nodeId = (node: VaroA2uiNode): A2uiNode['id'] => node.id
+`)
+  const tsc = await binary(root, 'typescript', 'tsc')
+  run(process.execPath, [
+    tsc,
+    '--ignoreConfig',
+    '--noEmit',
+    '--strict',
+    '--skipLibCheck',
+    '--allowImportingTsExtensions',
+    '--verbatimModuleSyntax',
+    '--erasableSyntaxOnly',
+    '--target',
+    'ES2022',
+    '--module',
+    'ESNext',
+    '--moduleResolution',
+    'Bundler',
+    '--types',
+    'node',
+    'a2ui-config-check.ts',
+  ], root)
   const compiler = await binary(root, 'weapp-vite', 'weapp-vite')
+  const selected = await buildA2uiFixture(root, compiler, 'five components')
+  const basicCatalog = resolve(root, 'node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json')
+  await cp(basicCatalog, resolve(directory, 'catalog.json'))
+  const basic = await buildA2uiFixture(root, compiler, 'complete Basic Catalog')
+  assert.deepEqual(basic.templates, selected.templates, 'Registering more validators changed the native renderer closure')
+}
+
+async function buildA2uiFixture(root, compiler, label) {
   const { ideRoot, output: artifact } = await compileNative(root, root, compiler, 'source')
-  const { styles } = await verifyNativeGraph(artifact)
+  const { templates, styles } = await verifyNativeGraph(artifact)
   requireStyleClasses(styles, ['button', 'card', 'input'])
+  const app = await readJson(resolve(artifact, 'app.json'))
+  assert.deepEqual(app.subPackages ?? app.subpackages, [{ root: 'pages/a2ui', pages: ['index'] }])
+  let mainBytes = 0
+  let a2uiBytes = 0
+  for (const file of await files(artifact)) {
+    const bytes = (await stat(file)).size
+    const name = relative(artifact, file).split(sep).join('/')
+    if (name.startsWith('pages/a2ui/')) { a2uiBytes += bytes }
+    else { mainBytes += bytes }
+    if (!file.endsWith('.js')) { continue }
+    const js = await readFile(file, 'utf8')
+    assert.doesNotMatch(js, /zod-to-json-schema|ZodObject\.create|setErrorMap.*getErrorMap/s, 'A2UI build includes the original validation engine')
+    if (!name.startsWith('pages/a2ui/')) {
+      assert.doesNotMatch(js, /require\(\s*["'][^"']*pages\/a2ui\//, `Main package imports the A2UI subpackage from ${name}`)
+    }
+  }
+  assert((await stat(resolve(artifact, 'pages/a2ui/a2ui-runtime.js'))).isFile(), 'A2UI runtime was not placed in its subpackage')
+  console.log(`[consumers] Packed A2UI production dist (${label}): ${mainBytes + a2uiBytes} bytes (main ${mainBytes}, A2UI subpackage ${a2uiBytes})`)
   await verifyA2uiRuntime(ideRoot)
+  return { templates: [...templates.keys()].map(path => relative(artifact, path)).sort() }
 }
 
 async function checkProfiles(consumerRoot, cli) {
@@ -450,7 +515,8 @@ async function verifyNativeGraph(output) {
   const app = await readJson(resolve(output, 'app.json'))
   assert.deepEqual(app.pages, ['pages/index/index'])
   assert((await stat(resolve(output, 'app.js'))).isFile())
-  const queue = app.pages.map(page => resolve(output, page))
+  const subpackagePages = (app.subPackages ?? app.subpackages ?? []).flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`))
+  const queue = [...app.pages, ...subpackagePages].map(page => resolve(output, page))
   const templates = new Map()
   const visitedStyles = new Set()
   const styles = await verifyStyles(resolve(output, 'app.wxss'), output, '.wxss', visitedStyles)
@@ -571,26 +637,37 @@ async function buildNative(consumerRoot, cli, compiler, delivery) {
   console.log(`[consumers] Verified Weapp ${delivery} with the installed compiler/runtime; no IDE/device/signing claim.`)
 }
 
-if (process.argv.length !== 2) { throw new Error('Usage: pnpm check:consumers (build and synchronize packages first)') }
+const a2uiOnly = process.argv.length === 3 && process.argv[2] === '--a2ui'
+if (process.argv.length !== 2 && !a2uiOnly) { throw new Error('Usage: pnpm check:consumers [--a2ui] (build and synchronize packages first)') }
 const temporaryRoot = await realpath(await mkdtemp(resolve(tmpdir(), 'varo-consumers-')))
 try {
   const rootPackage = await readJson(resolve(repoRoot, 'package.json'))
   const expectedPnpm = rootPackage.packageManager.split('@')[1].split('+')[0]
   assert.equal(run(pnpm, ['--version'], repoRoot, { capture: true }).trim(), expectedPnpm)
-  const records = await packPackages(temporaryRoot, rootPackage)
+  const records = await packPackages(temporaryRoot, rootPackage, a2uiOnly ? ['cli', 'primitives-core', 'ui-weapp', 'theme'] : undefined)
   const versions = await installedVersions()
   const consumerRoot = resolve(temporaryRoot, 'consumer')
-  await installConsumer(consumerRoot, records, rootPackage, versions)
+  if (a2uiOnly) {
+    const tarballs = packedDependencies(records)
+    await installDependencies(consumerRoot, {
+      name: 'varo-a2ui-cli-check',
+      packageManager: rootPackage.packageManager,
+      dependencies: { '@varo-ui/cli': tarballs['@varo-ui/cli'] },
+    }, tarballs)
+  }
+  else { await installConsumer(consumerRoot, records, rootPackage, versions) }
   const cli = await binary(consumerRoot, '@varo-ui/cli', 'varo')
-  const vite = await binary(consumerRoot, 'vite', 'vite')
-  const vueTsc = await binary(consumerRoot, 'vue-tsc', 'vue-tsc')
-  const compiler = await binary(consumerRoot, 'weapp-vite', 'weapp-vite')
   await checkChatPayload(consumerRoot, cli)
   await buildA2ui(temporaryRoot, cli, records, rootPackage, versions)
-  await checkProfiles(consumerRoot, cli)
-  for (const delivery of ['source', 'package']) { await buildH5(consumerRoot, cli, vite, vueTsc, delivery) }
-  for (const delivery of ['source', 'package']) { await buildNative(consumerRoot, cli, compiler, delivery) }
-  console.log('[consumers] Six tarballs, fresh H5/native source and package builds, exact profiles, atomic rejection, minimal Agent payloads and A2UI headless behavior verified.')
+  if (!a2uiOnly) {
+    const vite = await binary(consumerRoot, 'vite', 'vite')
+    const vueTsc = await binary(consumerRoot, 'vue-tsc', 'vue-tsc')
+    const compiler = await binary(consumerRoot, 'weapp-vite', 'weapp-vite')
+    await checkProfiles(consumerRoot, cli)
+    for (const delivery of ['source', 'package']) { await buildH5(consumerRoot, cli, vite, vueTsc, delivery) }
+    for (const delivery of ['source', 'package']) { await buildNative(consumerRoot, cli, compiler, delivery) }
+    console.log('[consumers] Six tarballs, fresh H5/native source and package builds, exact profiles, atomic rejection, minimal Agent payloads and A2UI headless behavior verified.')
+  }
 }
 finally {
   await rm(temporaryRoot, { recursive: true, force: true })
