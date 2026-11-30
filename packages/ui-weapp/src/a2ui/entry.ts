@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url'
 import { compileCatalog } from './catalog/entry.ts'
 import { catalogKey } from './core/catalog-key.ts'
 import { compileStandardSchemas } from './core/compile-standards.ts'
-import { a2uiChunkGroup, createVaroA2uiPlugin } from './core/plugin.ts'
+import { a2uiChunkGroup, createVaroA2uiPlugin, isA2uiRuntimeModule } from './core/plugin.ts'
 import { resolveA2uiPackages } from './core/resolve.ts'
 import { compileWire } from './wire/entry.ts'
 
 export interface VaroA2uiOptions {
+  /** Catalog file paths, relative to configFile or absolute. */
   catalogs: string[]
   subpackageRoot: string
   configFile: string | URL
@@ -45,7 +46,7 @@ export interface VaroA2uiSurfaceView extends A2uiSurfaceView {
 
 const buildRoot = dirname(fileURLToPath(import.meta.url))
 const buildCoreRoot = resolve(buildRoot, 'core')
-const catalogRuntime = resolve(buildRoot, 'catalog/runtime.ts')
+const catalogRuntime = resolve(buildRoot, 'catalog/runtime.mjs')
 const buildContract = 'varo-a2ui-precompiled-1'
 
 function configPath(value: unknown): string {
@@ -73,10 +74,11 @@ interface CatalogInput {
   readonly json: JsonObject
 }
 
-async function readCatalogs(paths: readonly string[]): Promise<CatalogInput[]> {
-  assert(Array.isArray(paths) && paths.length > 0, 'catalogs must contain at least one absolute JSON path')
-  return Promise.all(paths.map(async (path: string) => {
-    assert(isAbsolute(path), `Catalog path must be absolute: ${path}`)
+async function readCatalogs(paths: readonly string[], configDirectory: string): Promise<CatalogInput[]> {
+  assert(Array.isArray(paths) && paths.length > 0, 'catalogs must contain at least one JSON path')
+  return Promise.all(paths.map(async (inputPath) => {
+    assert(typeof inputPath === 'string' && inputPath.length > 0, 'Catalog paths must be nonempty strings')
+    const path = resolve(configDirectory, inputPath)
     const input: unknown = JSON.parse(await readFile(path, 'utf8'))
     assert(input && typeof input === 'object' && !Array.isArray(input), `Catalog must be a JSON object: ${path}`)
     assert('protocolVersion' in input && typeof input.protocolVersion === 'string' && input.protocolVersion.replace(/^v/, '') === '1.0', `Catalog must target A2UI 1.0: ${path}`)
@@ -114,7 +116,7 @@ export async function defineVaroA2ui(options: VaroA2uiOptions): Promise<VaroA2ui
   const artifactsBase = resolve(options?.artifactsDir ?? resolve(configDirectory, '.varo/a2ui'))
   assertOutsideSource(configDirectory, artifactsBase)
   const packages = await resolveA2uiPackages(configFile)
-  const catalogs = await readCatalogs(options.catalogs)
+  const catalogs = await readCatalogs(options.catalogs, configDirectory)
   const compiledEntries: [string, CompiledCatalogData][] = []
   const commonNames = new Set<string>()
   for (const { json } of catalogs) {
@@ -178,9 +180,7 @@ export async function defineVaroA2ui(options: VaroA2uiOptions): Promise<VaroA2ui
     chunkGroup: a2uiChunkGroup(prepared),
     artifactsDir,
     manifest: resolve(artifactsDir, 'manifest.json'),
-    isRuntimeModule: id => id.split('?')[0].startsWith(`${packages.coreRoot}/`)
-      || id.split('?')[0].startsWith(`${packages.a2uiRoot}/`)
-      || id.split('?')[0].startsWith(`${artifactsDir}/`),
+    isRuntimeModule: id => isA2uiRuntimeModule(id, prepared),
   }
 }
 

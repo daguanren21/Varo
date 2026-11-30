@@ -299,6 +299,7 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
   const buildDependencies = resolveDependencies(buildPlan)
   assert.match(dependencies['@wevu/a2ui'] ?? '', /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, 'A2UI must declare an exact runtime version')
   assert.match(buildDependencies['@a2ui/web_core'] ?? '', /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, 'A2UI must declare an exact build-time Core version')
+  assert.equal(buildDependencies['@varo-ui/weapp'], tarballs['@varo-ui/weapp'])
   const directory = resolve(root, 'src/components/agent-a2ui')
   for (const file of ['session.ts', 'presentation.ts', 'catalog.json', 'VAgentSurface.vue', 'AgentSurfaceNode.vue', 'LICENSE.a2ui.txt']) {
     assert((await stat(resolve(directory, file))).isFile(), `Packed A2UI install is missing ${file}`)
@@ -314,6 +315,19 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
     devDependencies: { ...Object.fromEntries(tools.map(name => [name, versions[name]])), ...buildDependencies },
   }, tarballs)
   await cp(resolve(fixtures, 'native-a2ui'), resolve(root, 'src'), { recursive: true })
+  await write(resolve(root, 'a2ui-config-check.ts'), `
+import type { VaroA2uiNode, VaroA2uiSurfaceView } from '@varo-ui/weapp/a2ui'
+import type { A2uiNode } from '@wevu/a2ui'
+import { defineVaroA2ui } from '@varo-ui/weapp/a2ui'
+
+export const a2ui = await defineVaroA2ui({
+  catalogs: ['src/components/agent-a2ui/catalog.json'],
+  subpackageRoot: 'pages/a2ui',
+  configFile: import.meta.url,
+})
+export const rootNode = (view: VaroA2uiSurfaceView): VaroA2uiNode => view.root
+export const nodeId = (node: VaroA2uiNode): A2uiNode['id'] => node.id
+`)
   const tsc = await binary(root, 'typescript', 'tsc')
   run(process.execPath, [
     tsc,
@@ -332,7 +346,7 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
     'Bundler',
     '--types',
     'node',
-    'src/lib/varo-a2ui/entry.ts',
+    'a2ui-config-check.ts',
   ], root)
   const compiler = await binary(root, 'weapp-vite', 'weapp-vite')
   const selected = await buildA2uiFixture(root, compiler, 'five components')
@@ -630,7 +644,7 @@ try {
   const rootPackage = await readJson(resolve(repoRoot, 'package.json'))
   const expectedPnpm = rootPackage.packageManager.split('@')[1].split('+')[0]
   assert.equal(run(pnpm, ['--version'], repoRoot, { capture: true }).trim(), expectedPnpm)
-  const records = await packPackages(temporaryRoot, rootPackage, a2uiOnly ? ['cli', 'primitives-core', 'theme'] : undefined)
+  const records = await packPackages(temporaryRoot, rootPackage, a2uiOnly ? ['cli', 'primitives-core', 'ui-weapp', 'theme'] : undefined)
   const versions = await installedVersions()
   const consumerRoot = resolve(temporaryRoot, 'consumer')
   if (a2uiOnly) {

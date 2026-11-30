@@ -5,7 +5,6 @@ import { resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { transform } from 'esbuild'
 import { defineConfig } from 'weapp-vite/config'
-import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.ts'
 
 const root = import.meta.dirname
 const registryStyles = readdirSync(resolve(root, 'src/styles'))
@@ -55,10 +54,10 @@ const devToolsSyntaxPlugin: WeappCompilerPlugin = {
 const projectIdentity = createHash('sha256').update(resolve(realpathSync(root), 'devtools/build')).digest('hex')
 
 const a2ui = a2uiEnabled
-  ? await defineVaroA2ui({
+  ? await (await import('@varo-ui/weapp/a2ui')).defineVaroA2ui({
       catalogs: [
-        resolve(root, 'src/pages/agent-a2ui/components/catalog.json'),
-        ...(isTest ? [resolve(root, 'node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json')] : []),
+        'src/pages/agent-a2ui/components/catalog.json',
+        ...(isTest ? ['node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json'] : []),
       ],
       subpackageRoot: 'pages/agent-a2ui',
       configFile: import.meta.url,

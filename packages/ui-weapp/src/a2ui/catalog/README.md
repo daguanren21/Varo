@@ -12,16 +12,16 @@ keywords and unsupported Zod node types fail compilation.
 
 ## API
 
-```js
+```ts
 import { compileCatalog, createCompiledCatalog } from './entry.ts'
 
 const data = await compileCatalog(catalogObject, { coreRoot })
 const catalog = createCompiledCatalog(data, precompiledStandards)
 ```
 
-`entry.ts` is build-facing and imports Node modules. Generated native runtime
-code must import `runtime.ts` directly. The scripts use explicit `.ts`
-relative imports and run through Node's type stripping.
+`entry.ts` is build-facing and imports Node modules. The build plugin points
+generated native runtime code at the packaged catalog runtime entry. The
+test script uses explicit `.ts` relative imports and Node's type stripping.
 
 ## Differential test
 

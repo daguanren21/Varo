@@ -22,6 +22,7 @@
       "@varo-ui/h5": ["packages/ui-h5/src/index.ts"],
       "@varo-ui/h5/primitives": ["packages/ui-h5/src/primitives.ts"],
       "@varo-ui/weapp": ["packages/ui-weapp/native/src/index.ts"],
+      "@varo-ui/weapp/a2ui": ["packages/ui-weapp/src/a2ui/entry.ts"],
       "@varo-ui/weapp/components/*": ["packages/ui-weapp/native/src/components/ui/*"]
     },
     "resolveJsonModule": true,

@@ -68,6 +68,10 @@
       "dependsOn": ["^test"],
       "outputs": ["coverage/**"]
     },
+    "@varo/playground-weapp#test": {
+      "dependsOn": ["^test", "@varo-ui/weapp#build"],
+      "outputs": ["coverage/**"]
+    },
     "test:contracts": {
       "cache": false,
       "env": ["WEAPP_ROBOT_CHAT", "WEAPP_A2UI_DEMO"]

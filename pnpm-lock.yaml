@@ -567,6 +567,9 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
     devDependencies:
+      '@wevu/a2ui':
+        specifier: 0.0.0-alpha.0
+        version: 0.0.0-alpha.0(vitest@5.1.0)(wevu@7.12.2(rolldown@1.2.16)(rollup@4.68.3)(typescript@6.0.3)(vitest@5.1.0))
       weapp-vite:
         specifier: 7.12.2
         version: 7.12.2(@oxc-project/types@0.160.0)(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(lightningcss@1.33.0)(miniprogram-api-typings@5.3.1)(oxc-resolver@11.24.2)(rollup@4.68.3)(sass@1.104.1)(srvx@1.0.8)(supports-color@8.1.1)(tailwindcss@4.3.5)(vitest@5.1.0)(yaml@2.9.1)

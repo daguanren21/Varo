@@ -4,8 +4,9 @@
   "title": "Agent A2UI",
   "description": "Native renderers for five A2UI 1.0 components with build-time catalog precompilation.",
   "targets": ["weapp"],
-  "dependencies": [],
-  "registryDependencies": ["components/button", "components/card", "components/input", "utils/agent-a2ui-build"],
+  "dependencies": ["@wevu/a2ui@0.0.0-alpha.0", "wevu@7.12.2"],
+  "devDependencies": ["@a2ui/web_core@0.16.1", "@types/node", "@varo-ui/weapp", "weapp-vite@7.12.2"],
+  "registryDependencies": ["components/button", "components/card", "components/input"],
   "files": [
     { "target": "weapp", "from": "registry/components/agent-a2ui/session.ts", "to": "src/components/agent-a2ui/session.ts" },
     { "target": "weapp", "from": "registry/components/agent-a2ui/presentation.ts", "to": "src/components/agent-a2ui/presentation.ts" },

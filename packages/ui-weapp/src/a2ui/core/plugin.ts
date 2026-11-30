@@ -24,8 +24,9 @@ export interface VaroA2uiChunkGroup {
 }
 
 const aliases: Readonly<Partial<Record<string, string>>> = {
-  '@varo/a2ui-precompiled/schema-runtime': 'schema-runtime.ts',
-  '@varo/a2ui-precompiled/runtime-json': 'runtime-json.ts',
+  '@varo/a2ui-precompiled/catalog-key': 'catalog-key.mjs',
+  '@varo/a2ui-precompiled/runtime-json': 'runtime-json.mjs',
+  '@varo/a2ui-precompiled/schema-runtime': 'schema-runtime.mjs',
 }
 
 const coreEntries: Readonly<Partial<Record<string, string>>> = {
@@ -70,7 +71,6 @@ function internalAlias(source: string, prepared: PreparedA2uiRuntime): string | 
   if (source === '@varo/a2ui-precompiled/standards') { return resolve(prepared.artifactsDir, 'standards.mjs') }
   if (source === '@varo/a2ui-precompiled/wire') { return resolve(prepared.artifactsDir, 'wire.mjs') }
   if (source === '@varo/a2ui-precompiled/catalog-runtime') { return prepared.catalogRuntime }
-  if (source === '@varo/a2ui-precompiled/catalog-key') { return resolve(prepared.buildCoreRoot, 'catalog-key.ts') }
   const coreFile = aliases[source]
   return coreFile ? resolve(prepared.buildCoreRoot, coreFile) : undefined
 }

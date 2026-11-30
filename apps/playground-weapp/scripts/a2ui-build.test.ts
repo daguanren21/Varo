@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const playground = resolve(import.meta.dirname, '..')
-const authoritative = resolve(playground, '../../registry/components/agent-a2ui/build')
+const authoritative = resolve(playground, '../../packages/ui-weapp/src/a2ui')
 const core = dirname(await realpath(resolve(playground, 'node_modules/@a2ui/web_core/package.json')))
 const basic = resolve(core, 'src/v1_0/schemas/catalogs/basic')
 
@@ -18,7 +18,7 @@ describe('precompiled A2UI validation', () => {
       resolve(basic, 'catalog.json'),
       resolve(basic, 'examples'),
     ], { timeout: 15_000 })
-    execFileSync(process.execPath, [resolve(authoritative, 'wire/entry.test.ts')], {
+    execFileSync(process.execPath, [resolve(authoritative, 'wire/test.ts')], {
       env: { ...process.env, A2UI_CORE_ROOT: core },
       timeout: 15_000,
     })
@@ -34,7 +34,7 @@ describe('precompiled A2UI validation', () => {
         artifactsDir: directory,
       }
       const prepared = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
-        import { defineVaroA2ui } from ${JSON.stringify(new URL('../src/lib/varo-a2ui/entry.ts', import.meta.url).href)}
+        import { defineVaroA2ui } from '@varo-ui/weapp/a2ui'
         const result = await defineVaroA2ui(JSON.parse(process.argv[1]))
         console.log(JSON.stringify({ artifactsDir: result.artifactsDir, chunkGroup: result.chunkGroup }))
       `, JSON.stringify(options)], { encoding: 'utf8', cwd: playground }))
