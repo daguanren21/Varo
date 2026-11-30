@@ -1,5 +1,11 @@
 # @varo-ui/cli
 
+## 3.1.0
+
+### Minor Changes
+
+- Precompile Weapp A2UI catalogs and protocol validators using the `@varo-ui/weapp/a2ui` build entry. Install editable native renderers from the Registry.
+
 ## 3.0.1
 
 ### Patch Changes
