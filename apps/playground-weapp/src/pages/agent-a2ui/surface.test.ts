@@ -1,6 +1,6 @@
 import type { A2uiInteraction, A2uiSurfaceView } from './components/session'
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import VButton from '../../components/ui/v-button.vue'
 import { createA2uiSession } from './components/session'
 import VAgentSurface from './components/VAgentSurface.vue'
@@ -27,7 +27,7 @@ it('disables confirmation while the app cannot send and accepts one tap after it
     await Promise.resolve()
     expect(messages).toEqual([])
     await wrapper.get('button').trigger('click')
-    expect(messages).toHaveLength(1)
+    await vi.waitFor(() => expect(messages).toHaveLength(1))
   }
   finally { wrapper.unmount(); session.dispose() }
 })

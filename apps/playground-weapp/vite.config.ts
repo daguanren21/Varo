@@ -3,14 +3,16 @@ import { createHash } from 'node:crypto'
 import { readdirSync, realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
-import { minifySync, transformWithOxc } from 'vite'
+import { transform } from 'esbuild'
 import { defineConfig } from 'weapp-vite/config'
+import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.mjs'
 
 const root = import.meta.dirname
 const registryStyles = readdirSync(resolve(root, 'src/styles'))
   .filter(name => name.endsWith('.css'))
   .sort((left, right) => left === 'varo.css' ? -1 : right === 'varo.css' ? 1 : left.localeCompare(right))
 const isTest = process.env.VITEST === 'true'
+const a2uiEnabled = isTest || process.env.WEAPP_A2UI_DEMO === '1'
 const isProductionBuild = process.argv.slice(2).includes('build')
 const nativeBuildTarget = 'es2018'
 const weappJsonBlockTestPlugin = {
@@ -32,17 +34,18 @@ const devToolsSyntaxPlugin: WeappCompilerPlugin = {
     if (isDev || resolvedConfig?.build.watch) { return {} }
     return {
       async transformJavaScript({ fileName, code }) {
-        if (!/\?\?|\?\./.test(code)) { return null }
-        // weapp-vite injects request globals after Vite's syntax lowering.
-        const lowered = await transformWithOxc(code, fileName, {
+        // Compress the compatibility code injected after Vite's production pass.
+        const compact = await transform(code, {
+          loader: 'js',
+          sourcefile: fileName,
           target: nativeBuildTarget,
-          sourcemap: false,
-          tsconfig: false,
+          minify: true,
+          legalComments: 'eof',
         })
-        const compact = minifySync(fileName, lowered.code, { compress: false, mangle: false })
-        if (compact.errors.length) {
-          throw new Error(`Failed to compact DevTools JavaScript ${fileName}: ${compact.errors.map(error => error.message).join('\n')}`)
-        }
+        return { code: compact.code }
+      },
+      async transformCss({ fileName, code }) {
+        const compact = await transform(code, { loader: 'css', sourcefile: fileName, minifyWhitespace: true, legalComments: 'eof' })
         return { code: compact.code }
       },
     }
@@ -50,6 +53,17 @@ const devToolsSyntaxPlugin: WeappCompilerPlugin = {
 }
 
 const projectIdentity = createHash('sha256').update(resolve(realpathSync(root), 'devtools/build')).digest('hex')
+
+const a2ui = a2uiEnabled
+  ? await defineVaroA2ui({
+      catalogs: [
+        resolve(root, 'src/pages/agent-a2ui/components/catalog.json'),
+        ...(isTest ? [resolve(root, 'node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json')] : []),
+      ],
+      subpackageRoot: 'pages/agent-a2ui',
+      configFile: import.meta.url,
+    })
+  : undefined
 
 export default defineConfig(({ mode }) => ({
   define: {
@@ -66,8 +80,10 @@ export default defineConfig(({ mode }) => ({
           },
         }),
         weappJsonBlockTestPlugin,
+        ...(a2ui?.plugins ?? []),
       ]
-    : [],
+    : a2ui?.plugins ?? [],
+  ssr: isTest ? { noExternal: ['@wevu/a2ui', '@a2ui/web_core'] } : undefined,
   build: {
     // Vite owns syntax lowering; project.config.json disables the DevTools JS passes.
     target: nativeBuildTarget,
@@ -76,18 +92,11 @@ export default defineConfig(({ mode }) => ({
       : isProductionBuild ? 'devtools/build/mp-weixin' : 'dist/dev/mp-weixin',
     minify: 'esbuild',
     rolldownOptions: {
+      ...(a2ui ? { preserveEntrySignatures: 'allow-extension' as const } : {}),
       output: {
         codeSplitting: {
           groups: [
-            ...(process.env.WEAPP_A2UI_DEMO === '1'
-              ? [{
-                  name: 'pages/agent-a2ui/core',
-                  test: /[/\\]node_modules[/\\]@a2ui[/\\]web_core[/\\]/,
-                  priority: 1,
-                  minShareCount: 1,
-                  includeDependenciesRecursively: true,
-                }]
-              : []),
+            ...(a2ui ? [a2ui.chunkGroup] : []),
             {
               // Claim virtual/resolved compiler helpers before a demo's common group absorbs their closure.
               name: 'weapp-vendors/compiler-helpers',

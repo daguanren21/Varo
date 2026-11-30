@@ -17,7 +17,7 @@
   "dependencies": {
     "@weapp-tailwindcss/merge": "2.2.3",
     "clsx": "2.1.1",
-    "wevu": "7.11.1"
+    "wevu": "7.12.2"
   },
   "devDependencies": {
     "@babel/core": "8.0.1",
@@ -29,8 +29,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vite": "8.2.2",
-    "vue": "3.5.45",
+    "vue": "3.5.46",
     "weapp-tailwindcss": "5.5.3",
-    "weapp-vite": "7.11.1"
+    "weapp-vite": "7.12.2"
   }
 }

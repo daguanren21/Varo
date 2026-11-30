@@ -24,7 +24,7 @@ export async function verifyA2uiRuntime(projectPath) {
   const { Launcher } = await import(new URL(manifest.exports['.'].import, manifestUrl).href)
   const program = await new Launcher().launch({ platform: 'wechat', runtimeProvider: 'headless', projectPath })
   try {
-    const page = await program.reLaunch('/pages/index/index')
+    const page = await program.reLaunch('/pages/a2ui/index')
     async function element(xpath) {
       const matches = await page.getElementsByXpath(xpath)
       assert.equal(matches.length, 1, `Expected one native element for ${xpath}`)

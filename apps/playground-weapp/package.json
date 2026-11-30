@@ -24,7 +24,6 @@
     "test:contracts": "vitest run --config ../../vitest.config.ts --dir contracts --environment node --passWithNoTests=false"
   },
   "dependencies": {
-    "@a2ui/web_core": "0.15.0",
     "@tanstack/ai": "1.4.0",
     "@tanstack/ai-client": "1.1.0",
     "@varo-ui/ai": "workspace:^",
@@ -32,20 +31,23 @@
     "@varo-ui/theme": "workspace:*",
     "@varo-ui/weapp": "workspace:*",
     "@weapp-tailwindcss/merge": "^2.2.4",
+    "@wevu/a2ui": "0.0.0-alpha.0",
     "clsx": "^2.1.1",
-    "wevu": "7.11.1",
+    "wevu": "7.12.2",
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@a2ui/web_core": "0.16.1",
     "@csstools/css-tokenizer": "4.0.2",
     "@vitejs/plugin-vue": "^6.0.9",
     "@weapp-vite/miniprogram-automator": "1.5.5",
+    "esbuild": "0.28.2",
     "pngjs": "7.0.0",
     "postcss-selector-parser": "7.1.6",
     "tailwindcss": "^4.3.3",
     "vite": "8.3.0",
-    "vue": "^3.5.45",
+    "vue": "^3.5.46",
     "weapp-tailwindcss": "^5.5.6",
-    "weapp-vite": "7.11.1"
+    "weapp-vite": "7.12.2"
   }
 }

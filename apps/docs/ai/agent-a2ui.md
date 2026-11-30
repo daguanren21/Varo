@@ -14,11 +14,45 @@ pnpm dlx @varo-ui/cli add --target weapp components/agent-a2ui
 
 如果项目已经安装了共享组件，请在空目录中安装 A2UI，再把缺少的文件合并到项目。不要用 `--force` 覆盖已经定制的组件。
 
-入口在缺少 `Object.hasOwn` 的宿主上安装该标准方法，供锁定版本的 A2UI Core 使用。已有实现保持不变。复制单元时须保留 `core-compat.js`，不能只复制 SFC。
+安装 CLI 列出的运行时和开发依赖。按安装计划配套选择 Wevu 与编译器版本。构建工具会核对接入的 A2UI 包版本。
+
+## 构建配置
+
+注册 catalog 及使用它的微信普通分包。下例的分包根为 `pages/a2ui`，页面为 `index`。
+
+```ts
+import { resolve } from 'node:path'
+import { defineConfig } from 'weapp-vite/config'
+import { defineVaroA2ui } from './src/lib/varo-a2ui/entry.mjs'
+
+const a2ui = await defineVaroA2ui({
+  catalogs: [resolve(import.meta.dirname, 'src/components/agent-a2ui/catalog.json')],
+  subpackageRoot: 'pages/a2ui',
+  configFile: import.meta.url,
+})
+
+export default defineConfig({
+  plugins: a2ui.plugins,
+  build: {
+    rolldownOptions: {
+      preserveEntrySignatures: 'allow-extension',
+      output: {
+        codeSplitting: { groups: [a2ui.chunkGroup] },
+      },
+    },
+  },
+})
+```
+
+将配置合并到现有 weapp-vite 配置，并在应用清单注册对应分包。从该分包页面导入 A2UI 会话与渲染器。构建会为已注册的 catalog 生成校验器和绑定描述，小程序收到消息时校验协议、组件属性和节点关系。修改 catalog 后重新构建，并将同一文件提供给服务端。
+
+自定义渲染器可以只安装 `utils/agent-a2ui-build` 和实际使用的 Varo 组件。注册 A2UI 1.0 Basic Catalog 或其兼容子集，使用上游 `@wevu/a2ui` 会话，将通用节点映射到静态导入的 Wevu 组件。向服务端声明渲染器实际支持的条目。
+
+渲染器可以从 `src/lib/varo-a2ui/entry.mjs` 导入 `VaroA2uiSurfaceView` 和 `VaroA2uiNode` 类型。编译后的会话会在节点上附带 `writableBindings`，用它判断属性是否可编辑。
 
 ## 渲染和交互
 
-在 `src/pages/index/index.vue` 中使用以下示例。点击按钮后，页面会显示收到的 action，不发送网络请求。
+在分包页面 `src/pages/a2ui/index.vue` 中使用以下示例。点击按钮后，页面会显示收到的 action。
 
 ```vue
 <script setup lang="ts">

@@ -1,0 +1,91 @@
+{
+  "name": "agent-a2ui-build",
+  "type": "util",
+  "title": "A2UI for Weapp",
+  "description": "Precompile A2UI catalogs and protocol validators for a native subpackage. Rendering components are installed separately.",
+  "targets": [
+    "weapp"
+  ],
+  "dependencies": [
+    "@wevu/a2ui@0.0.0-alpha.0",
+    "wevu@7.12.2"
+  ],
+  "devDependencies": [
+    "@a2ui/web_core@0.16.1",
+    "weapp-vite@7.12.2"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/catalog/compiler.mjs",
+      "to": "src/lib/varo-a2ui/catalog/compiler.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/catalog/entry.mjs",
+      "to": "src/lib/varo-a2ui/catalog/entry.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/catalog/runtime.mjs",
+      "to": "src/lib/varo-a2ui/catalog/runtime.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/catalog-key.mjs",
+      "to": "src/lib/varo-a2ui/core/catalog-key.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/compile-standards.mjs",
+      "to": "src/lib/varo-a2ui/core/compile-standards.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/plugin.mjs",
+      "to": "src/lib/varo-a2ui/core/plugin.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/resolve.mjs",
+      "to": "src/lib/varo-a2ui/core/resolve.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/runtime-json.mjs",
+      "to": "src/lib/varo-a2ui/core/runtime-json.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/schema-runtime.mjs",
+      "to": "src/lib/varo-a2ui/core/schema-runtime.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/core/source-transform.mjs",
+      "to": "src/lib/varo-a2ui/core/source-transform.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/entry.d.mts",
+      "to": "src/lib/varo-a2ui/entry.d.mts"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/entry.mjs",
+      "to": "src/lib/varo-a2ui/entry.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/wire/entry.mjs",
+      "to": "src/lib/varo-a2ui/wire/entry.mjs"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/agent-a2ui/build/wire/template.mjs",
+      "to": "src/lib/varo-a2ui/wire/template.mjs"
+    }
+  ],
+  "docs": "/ai/agent-a2ui"
+}

@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import type { A2uiInteraction, A2uiSurfaceView } from './session'
+import type { A2uiSurfaceView as WevuSurfaceView } from '@wevu/a2ui'
+import type { A2uiInteraction, A2uiSurfaceView } from './presentation'
 import { computed } from 'wevu'
 import AgentSurfaceNode from './AgentSurfaceNode.vue'
+import { toVaroNode } from './presentation'
 
-const { surface, disabled = false } = defineProps<{ surface: A2uiSurfaceView, disabled?: boolean }>()
+const { surface, disabled = false } = defineProps<{ surface: A2uiSurfaceView | WevuSurfaceView, disabled?: boolean }>()
 const emit = defineEmits<{ interaction: [event: A2uiInteraction] }>()
-const roots = computed(() => [surface.root])
+const roots = computed(() => {
+  const root = surface.root
+  if (!('props' in root)) { return [root] }
+  const node = toVaroNode(root)
+  return node ? [node] : []
+})
 </script>
 
 <template>

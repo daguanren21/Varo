@@ -1,5 +1,10 @@
+import type { A2uiSurfaceView as WevuSurfaceView } from '@wevu/a2ui'
 import type { A2uiActionMessage, A2uiSession, A2uiSurfaceNode, A2uiSurfaceView } from './components/session'
-import { batchWrite, NodeResolver, SurfaceGroupModel } from '@a2ui/web_core'
+import { readFileSync } from 'node:fs'
+import { batchWrite } from '@a2ui/web_core/reactivity'
+import { NodeResolver } from '@a2ui/web_core/resolution'
+import { SurfaceGroupModel } from '@a2ui/web_core/state'
+import { createA2uiSession as createWevuSession } from '@wevu/a2ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { A2UI_CATALOG_ID, createA2uiSession } from './components/session'
 import { createPickupSurface } from './pickup-fixture'
@@ -135,6 +140,51 @@ describe('native A2UI session', () => {
     expect(app.onAction.mock.lastCall?.[0].action.context).toEqual({ order: { id: 'A', details: { time: '10:00' } } })
     await app.click(app.node('root', 'Button').id)
     expect(app.onAction.mock.lastCall?.[0].action.context).toEqual({ order: { id: 'A', details: { time: '11:00' } } })
+  })
+
+  it('captures an asynchronous Basic Catalog action and delivers the next action separately', async () => {
+    const catalog = JSON.parse(readFileSync('node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json', 'utf8'))
+    let root: WevuSurfaceView['root'] | undefined
+    const onAction = vi.fn<(message: A2uiActionMessage) => void>()
+    let release!: () => void
+    const ready = new Promise<void>((resolve) => { release = resolve })
+    const session = createWevuSession({
+      catalog,
+      onSurfaces(views) { root = views[0]?.root },
+      onAction,
+      functionImplementations: {
+        async formatString({ value }) {
+          await ready
+          return String(value)
+        },
+      },
+    })
+    sessions.push(session)
+    session.receive({
+      version: '1.0',
+      createSurface: {
+        surfaceId,
+        catalogId: catalog.catalogId,
+        dataModel: { time: 'selected' },
+        components: [
+          { id: 'root', component: 'Column', children: ['save', 'other'] },
+          { ...button, action: { event: { name: 'save', context: { time: { '@call': 'formatString', 'args': { value: { '@path': '/time' } } } } } } },
+          { ...button, id: 'other', action: { event: { name: 'other' } } },
+          label,
+        ],
+      },
+    })
+    const buttons = root?.children ?? []
+    expect(buttons).toHaveLength(2)
+    const first = session.interact(surfaceId, { type: 'action', nodeId: buttons[0]!.id })
+    const second = session.interact(surfaceId, { type: 'action', nodeId: buttons[1]!.id })
+    expect(onAction).not.toHaveBeenCalled()
+    release()
+    await Promise.all([first, second])
+    expect(onAction.mock.calls.map(([message]) => [message.action.name, message.action.context])).toEqual([
+      ['save', { time: 'selected' }],
+      ['other', {}],
+    ])
   })
 
   it.each(['flat', 'nested'] as const)('accepts the playground %s fixture under strict Core validation', (layout) => {
