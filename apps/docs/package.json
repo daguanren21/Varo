@@ -28,10 +28,10 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@varo/playground-weapp-preview": "workspace:*",
     "@varo/primitives-h5": "workspace:*",
     "sirv": "^3.0.2",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.5"
   }
 }

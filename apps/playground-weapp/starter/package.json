@@ -15,7 +15,7 @@
     "prepare:weapp": "weapp-vite prepare"
   },
   "dependencies": {
-    "@weapp-tailwindcss/merge": "2.2.3",
+    "@weapp-tailwindcss/merge": "2.2.7",
     "clsx": "2.1.1",
     "wevu": "7.12.2"
   },
@@ -26,11 +26,11 @@
     "esbuild": "0.28.2",
     "miniprogram-api-typings": "5.2.3",
     "postcss-selector-parser": "7.1.6",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vite": "8.2.2",
+    "vite": "8.3.5",
     "vue": "3.5.46",
-    "weapp-tailwindcss": "5.5.3",
+    "weapp-tailwindcss": "5.7.8",
     "weapp-vite": "7.12.2"
   }
 }
