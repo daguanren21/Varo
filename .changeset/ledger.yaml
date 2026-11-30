@@ -99,10 +99,6 @@
   dir: packages/cli
   intents:
     - green-suits-cross
-"@varo-ui/cli@3.1.0":
-  dir: packages/cli
-  intents:
-    - all-laws-agree
 "@varo-ui/h5@1.0.0":
   dir: packages/ui-h5
   intents:
@@ -301,10 +297,6 @@
   dir: packages/ui-weapp
   intents:
     - green-suits-cross
-"@varo-ui/weapp@3.1.0":
-  dir: packages/ui-weapp
-  intents:
-    - all-laws-agree
 "@varo/registry@0.0.1":
   dir: packages/registry
   intents:
