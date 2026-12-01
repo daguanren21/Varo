@@ -182,6 +182,8 @@ pnpm --filter @varo/docs build
 ## Testing & QA
 
 - Vitest 5 with jsdom is the default. Component tests use `@vue/test-utils` and assert rendered behavior, accessibility state, emitted payloads, and state transitions. Workspace scripts explicitly select the root config; the native playground and standalone Realworld app use their local configs.
+- For local iteration, use `pnpm exec vitest run <files> --since-last-run`. This experimental flag runs matching tests on the first run and records their dependencies. Later runs use that cache to find tests affected by edits without relying on Git. See the [Vitest affected-tests guide](https://vitest.dev/guide/recipes/affected-tests).
+- Use `pnpm exec vitest run <files> --changed origin/main` to select tests affected by the branch diff. Run any additional checks required by the workspace test and CI workflow.
 - Tests live in `packages/<name>/tests/*.test.ts` or beside playground source as `src/*.test.ts`. App structural contracts live in `apps/*/e2e/*.spec.ts`.
 - Use real filesystem/CLI integration tests for install, overwrite, traversal, and packaging behavior. Use source/manifests assertions only for contracts inherently encoded in files.
 - No coverage threshold is configured; do not claim one.
