@@ -1,13 +1,9 @@
 import type { PropType, StyleValue } from 'vue'
+import type { FixedNavItem } from './fixed-nav.types'
 import { computed, defineComponent, h, shallowRef, useId } from 'vue'
 import '../../styles/varo.css'
 
-export interface FixedNavItem {
-  id?: string | number
-  text: string
-  icon?: string
-  num?: number | string
-}
+export type { FixedNavItem } from './fixed-nav.types'
 
 export const VFixedNav = defineComponent({
   name: 'VFixedNav',

@@ -37,6 +37,7 @@ const requiredCases = {
   'space': 'order-filters wrapping-tags vertical-actions',
   'sticky': 'month-summary order-feed',
   'indicator': 'indicator-carousel indicator-dots indicator-lines',
+  'fixed-nav': 'quick-navigation',
   'menu': 'menu-catalog menu-filters',
   'navbar': 'navbar-order',
   'pagination': 'pagination-orders',
@@ -645,6 +646,43 @@ async function formArrayBehavior(page) {
   return { behavior: 'Invalid submit reports field errors; add, edit, choose primary and remove retain reindexed values; valid remaining row saves with cleared invalid presentation', settledInputs }
 }
 
+async function fixedNavBehavior(page) {
+  const runtime = await openScene(page, 'docs-fixed-nav', 'en', 'dark')
+  const example = section(runtime, 'quick-navigation')
+  const nav = example.locator('.varo-fixed-nav')
+  const trigger = nav.getByRole('button', { name: 'Quick actions', exact: true })
+  const list = nav.locator('.varo-fixed-nav__list')
+  const receipt = state(example, 'nav-selection')
+  async function verifyDock(side) {
+    await expect(nav).toHaveAttribute('data-position', side)
+    const gap = await nav.evaluate((node, side) => {
+      const bounds = node.getBoundingClientRect()
+      return {
+        position: getComputedStyle(node).position,
+        edge: side === 'left' ? bounds.left : innerWidth - bounds.right,
+        bottom: innerHeight - bounds.bottom,
+      }
+    }, side)
+    assert.equal(gap.position, 'fixed')
+    assert.ok(gap.edge >= 15 && gap.bottom >= 15, `Floating menu must stay inside the viewport at the ${side} edge`)
+  }
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(list).toHaveCount(0)
+  await verifyDock('right')
+  await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(list.locator('.varo-fixed-nav__badge')).toHaveText(['2', '0'])
+  await list.getByRole('button', { name: /^Messages/ }).click()
+  await expect(receipt).toContainText('Messages')
+  await expect(list).toHaveCount(0)
+  await example.getByRole('button', { name: 'Move to left', exact: true }).click()
+  await verifyDock('left')
+  await trigger.click()
+  await expect(list.getByRole('button', { name: /^Help/ })).toBeVisible()
+  await noOverflow(page)
+  return { behavior: 'Controlled expand and close, tuple-based selection, zero and nonzero badges, and both safe-area docks.' }
+}
+
 async function fileBehavior(page) {
   const runtime = await openScene(page, 'docs-form', 'en')
   const files = section(runtime, 'supporting-files')
@@ -822,6 +860,7 @@ try {
   await run('input-number-bounds', 'behavior', numberBehavior, { width: 390, height: 844 })
   await run('checkbox-limit', 'behavior', checkboxBehavior, { width: 390, height: 844 })
   await run('select-en-dark', 'behavior', selectBehavior, { width: 390, height: 844 })
+  await run('fixed-nav-quick-navigation', 'behavior', fixedNavBehavior, { width: 320, height: 844 })
   for (const component of ['layout', 'grid', 'menu', 'tabbar', 'cell']) {
     await run(`native-${component}-geometry`, 'layout', page => nativeLayoutGeometry(page, component), { width: 390, height: 844 })
   }

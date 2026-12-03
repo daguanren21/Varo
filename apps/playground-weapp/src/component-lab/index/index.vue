@@ -3,6 +3,7 @@ import VButton from '../../components/ui/v-button.vue'
 
 const sections = [
   { title: '头像与导航', description: '头像组、分页和标签切换', route: '/component-lab/navigation/index' },
+  { title: '悬浮导航', description: '快捷操作、角标和左右位置', route: '/component-lab/fixed-nav/index' },
   { title: '时间选择', description: '时间范围、步长与确认', route: '/component-lab/time-field/index' },
   { title: '文件类型', description: '文件标识与附件列表', route: '/component-lab/file-type/index' },
   { title: 'Agent 展开', description: '工具结果与逐行详情', route: '/component-lab/agent-disclosure/index' },

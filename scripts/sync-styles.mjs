@@ -55,6 +55,7 @@ const components = [
   ['steps', 'h5.css', 'weapp-vite.css'],
   ['notice-bar', 'h5.css', 'weapp-vite.css'],
   ['safe-area', 'style.css', 'style.css'],
+  ['fixed-nav', null, 'weapp-vite.css'],
   ['collapse', 'h5.css', 'weapp-vite.css'],
   ['popover', 'h5.css', 'weapp-vite.css'],
   ['action-sheet', 'h5.css', 'weapp-vite.css'],

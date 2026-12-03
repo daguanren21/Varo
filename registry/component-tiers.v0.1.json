@@ -6,8 +6,8 @@
   },
   "registryCatalog": {
     "h5": 64,
-    "weappVite": 55,
-    "weappSfc": 54,
+    "weappVite": 56,
+    "weappSfc": 55,
     "weappSfcBaseKit": 15
   },
   "registryExtensions": [
@@ -29,6 +29,7 @@
     "divider",
     "drawer",
     "empty",
+    "fixed-nav",
     "form",
     "grid",
     "icon",
@@ -74,7 +75,6 @@
     "cascader",
     "date-picker",
     "elevator",
-    "fixed-nav",
     "number-keyboard",
     "range",
     "short-password",
