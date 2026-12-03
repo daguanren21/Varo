@@ -1,0 +1,104 @@
+.varo-fixed-nav {
+  position: fixed;
+  right: 16px;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  align-items: flex-end;
+  max-width: calc(100% - 32px);
+  max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  color: var(--varo-ui-text);
+}
+
+.varo-fixed-nav[data-position='left'] {
+  right: auto;
+  left: 16px;
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  align-items: flex-start;
+}
+
+.varo-fixed-nav__trigger,
+.varo-fixed-nav__item {
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  margin: 0;
+  font: inherit;
+  line-height: 1.4;
+  color: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-input-radius);
+  box-shadow: var(--varo-ui-shadow-sm);
+}
+
+.varo-fixed-nav__trigger::after,
+.varo-fixed-nav__item::after {
+  border: 0;
+}
+
+.varo-fixed-nav__trigger {
+  font-weight: 650;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+}
+
+.varo-fixed-nav__list {
+  box-sizing: border-box;
+  width: min(224px, 100%);
+  max-width: 100%;
+  height: calc(6px + 48px * var(--varo-fixed-nav-item-count));
+  max-height: 50vh;
+  padding: 4px;
+  background: var(--varo-ui-surface-muted);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-input-radius);
+}
+
+.varo-fixed-nav__item {
+  justify-content: flex-start;
+  width: 100%;
+  height: 44px;
+  text-align: start;
+  box-shadow: none;
+}
+
+.varo-fixed-nav__item + .varo-fixed-nav__item {
+  margin-top: 4px;
+}
+
+.varo-fixed-nav__item:active {
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+}
+
+.varo-fixed-nav__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.varo-fixed-nav__badge {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--varo-ui-danger-text);
+  text-align: center;
+  background: var(--varo-ui-danger-soft);
+  border-radius: 999px;
+}

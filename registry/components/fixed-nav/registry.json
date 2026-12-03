@@ -4,12 +4,12 @@
   "title": "VFixedNav",
   "description": "Expandable floating navigation actions anchored to a viewport edge.",
   "exportName": "VFixedNav",
-  "targets": [
-    "h5"
-  ],
-  "dependencies": [
-    "vue"
-  ],
+  "targets": ["h5", "weapp"],
+  "dependencies": [],
+  "targetDependencies": {
+    "h5": ["vue"],
+    "weapp": ["wevu"]
+  },
   "registryDependencies": [
     "themes/base"
   ],
@@ -18,6 +18,26 @@
       "target": "h5",
       "from": "registry/components/fixed-nav/fixed-nav.ts",
       "to": "src/components/ui/fixed-nav.ts"
+    },
+    {
+      "target": "h5",
+      "from": "registry/components/fixed-nav/fixed-nav.types.ts",
+      "to": "src/components/ui/fixed-nav.types.ts"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/fixed-nav/v-fixed-nav.vue",
+      "to": "src/components/ui/v-fixed-nav.vue"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/fixed-nav/fixed-nav.types.ts",
+      "to": "src/components/ui/fixed-nav.types.ts"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/themes/components/fixed-nav/weapp-vite.css",
+      "to": "src/styles/varo-fixed-nav.css"
     }
   ],
   "docs": "/components/fixed-nav"

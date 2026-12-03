@@ -26,6 +26,13 @@ export const docsPreviewScenarios: readonly DocsPreviewScenario[] = [
     description: `${component} documentation example`,
     query: { component },
   }))),
+  {
+    id: 'docs-fixed-nav',
+    page: 'component-lab/fixed-nav/index',
+    title: 'fixed-nav',
+    description: 'Floating quick actions with placement and selection',
+    query: { component: 'fixed-nav' },
+  },
   ...['map', 'robot-chat'].map(component => ({
     id: `docs-${component}`,
     page: component === 'robot-chat' ? 'pages/docs-robot-chat/index' : 'docs-preview/docs-native-only/index',
