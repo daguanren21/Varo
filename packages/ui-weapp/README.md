@@ -11,8 +11,6 @@ pnpm add -D weapp-vite
 
 The supported peer range for `weapp-vite` and `wevu` is `>=7.2.1 <8`, as declared in [`package.json`](./package.json).
 
-If you pin the compiler to 7.12.2, apply the [pnpm compatibility overrides](https://varo.weapp.dev/en/guide/installation#weapp-vite-pnpm-compatibility) before the first install.
-
 ## Usage
 
 ```vue

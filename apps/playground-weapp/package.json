@@ -31,13 +31,13 @@
     "@varo-ui/theme": "workspace:*",
     "@varo-ui/weapp": "workspace:*",
     "@weapp-tailwindcss/merge": "^2.2.7",
-    "@wevu/a2ui": "0.0.0-alpha.0",
+    "@wevu/a2ui": "0.0.1",
     "clsx": "^2.1.1",
-    "wevu": "7.12.2",
+    "wevu": "7.14.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@a2ui/web_core": "0.16.1",
+    "@a2ui/web_core": "0.17.0",
     "@csstools/css-tokenizer": "4.0.3",
     "@vitejs/plugin-vue": "^6.1.1",
     "@weapp-vite/miniprogram-automator": "1.5.9",
@@ -45,9 +45,9 @@
     "pngjs": "7.0.0",
     "postcss-selector-parser": "7.2.1",
     "tailwindcss": "^4.3.5",
-    "vite": "8.3.5",
+    "vite": "8.4.2",
     "vue": "^3.5.47",
     "weapp-tailwindcss": "^5.8.0",
-    "weapp-vite": "7.12.2"
+    "weapp-vite": "7.14.0"
   }
 }

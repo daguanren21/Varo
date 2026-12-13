@@ -3,8 +3,8 @@ import { readFile, realpath } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const A2UI_VERSION = '0.0.0-alpha.0'
-export const CORE_VERSION = '0.16.1'
+export const A2UI_VERSION = '0.0.1'
+export const CORE_VERSION = '0.17.0'
 
 interface PackageManifest {
   readonly name: string

@@ -36,7 +36,8 @@ export interface VaroA2uiNodeCapabilities {
   readonly writableBindings: readonly string[]
 }
 
-export interface VaroA2uiNode extends A2uiNode, VaroA2uiNodeCapabilities {
+export interface VaroA2uiNode extends A2uiNode {
+  readonly writableBindings: VaroA2uiNodeCapabilities['writableBindings']
   readonly children: readonly VaroA2uiNode[]
 }
 
