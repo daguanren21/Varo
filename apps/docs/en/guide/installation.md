@@ -74,6 +74,19 @@ See [Wevu Registry setup](/en/guide/shadcn-mode) for the `src/styles.css` Tailwi
 
 On WeChat, use an unpatched `weapp-vite` and `wevu` pair at 7.11.1 or newer within the declared peer range. This is the verified baseline for slot ownership through app shells and scriptless layouts. Enable both `weapp.vue.template.nativeSlotContext` and `scopedSlotsRequireProps` with default attached setup for native slot context. See the [native-slot configuration](https://vite.weapp.dev/config/vue#weapp-vue-template) and [runtime evidence limits](#deterministic-e2e-and-evidence-boundaries).
 
+### pnpm compatibility with weapp-vite 7.12.2 {#weapp-vite-pnpm-compatibility}
+
+If your project pins `weapp-vite` 7.12.2 (for example, with its matching A2UI release), merge these entries into the root `pnpm-workspace.yaml` before the first install. The declaration plugin supports Vue language tooling 3.3, but upstream ranges also resolve to 3.4. Varo's workspace overrides do not propagate through npm packages.
+
+```yaml
+overrides:
+  weapp-vite@7.12.2>@vue/language-core: ~3.3.14
+  weapp-vite@7.12.2>vue-tsc: ~3.3.14
+  '@weapp-vite/volar@2.2.7>@vue/language-core': ~3.3.14
+```
+
+Keep strict peer checks enabled. Recheck whether these overrides are needed when upgrading the compiler and Wevu.
+
 ## Primitives only
 
 ```bash

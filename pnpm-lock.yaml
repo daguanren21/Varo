@@ -8,6 +8,7 @@ overrides:
   undici: 7.30.5
   weapp-vite@7.12.2>@vue/language-core: ~3.3.14
   weapp-vite@7.12.2>vue-tsc: ~3.3.14
+  '@weapp-vite/volar@2.2.7>@vue/language-core': ~3.3.14
 
 patchedDependencies:
   '@devframes/agentic@1.2.3': 6eec732b27235f2c11002fb95e153c7873da463e6bae1a3e4e21405f9b3b56e1
@@ -71,7 +72,7 @@ importers:
         version: 2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0)
       tsdown:
         specifier: 0.23.10
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.4.1)(publint@0.3.25)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(publint@0.3.25)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       tslib:
         specifier: 2.9.1
         version: 2.9.1
@@ -86,7 +87,7 @@ importers:
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
       vite-plugin-dts:
         specifier: ^5.1.2
-        version: 5.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+        version: 5.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
       vitest:
         specifier: ~5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
@@ -502,7 +503,7 @@ importers:
   packages/primitives-h5:
     dependencies:
       vue:
-        specifier: ^3.5.47
+        specifier: ^3.5.46
         version: 3.5.47(typescript@6.0.3)
     devDependencies:
       '@varo-ui/headless':
@@ -519,7 +520,7 @@ importers:
   packages/theme:
     dependencies:
       vue:
-        specifier: ^3.5.47
+        specifier: ^3.5.46
         version: 3.5.47(typescript@6.0.3)
     devDependencies:
       vite:
@@ -541,7 +542,7 @@ importers:
         specifier: ^3.7.3
         version: 3.7.3
       vue:
-        specifier: ^3.5.47
+        specifier: ^3.5.46
         version: 3.5.47(typescript@6.0.3)
     devDependencies:
       '@varo/hooks':
@@ -4930,9 +4931,6 @@ packages:
   '@volar/language-core@2.4.31':
     resolution: {integrity: sha512-OM+OZfynHa1/4WlC8klqvwTQVmhYUZuwpAKdfl/rlvK8jaIozMD5qwXsOkxcRJA2tC+TEFsG1K81lNP4s/IAzQ==}
 
-  '@volar/language-core@2.4.33':
-    resolution: {integrity: sha512-L9ca3VBXO/2kmch+W9DZScEPbtRgHMG1bI+ok9an6bRrV3faaLZMO6pv+H65VHkO2DGWXeRMu+06kl6TYrm7DA==}
-
   '@volar/language-service@2.4.30':
     resolution: {integrity: sha512-w/xDsASiqC71ggCOm7sTDXDNk/l72XEptodeRC68tgZ0e5QM4hM3zAqBGC7mBctvhrpYwKfMG+t9xcUo2hEFtA==}
     peerDependencies:
@@ -4954,9 +4952,6 @@ packages:
 
   '@volar/source-map@2.4.31':
     resolution: {integrity: sha512-odi31S3mKm57aO7Pd5P624FmGIB49U4lUPnYRUKvCDa8WZy5N5Yb+GMp2WJNaeIr4+q0ijNpuHsJLrfEiWvHtA==}
-
-  '@volar/source-map@2.4.33':
-    resolution: {integrity: sha512-wyixlrG2LrwZ3SdQSMn5MZV4++j5BjD7Q0gxaHW1I3XBjXfMN5Dvs7vQvaJJu5n6+xFi0ruGyZK5sprlcYzCsw==}
 
   '@volar/typescript@2.4.30':
     resolution: {integrity: sha512-/DgA5tgYFPfrLFuSjIMXMGHk1LQv2+P8eny6+BhGNzFJELWIW7UZlc56ZLIRFhLsPpMfIFxM8/HvOPBggrjTZg==}
@@ -5021,9 +5016,6 @@ packages:
 
   '@vue/language-core@3.3.14':
     resolution: {integrity: sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==}
-
-  '@vue/language-core@3.4.1':
-    resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
 
   '@vue/reactivity@3.5.47':
     resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
@@ -13310,10 +13302,6 @@ snapshots:
     dependencies:
       '@volar/source-map': 2.4.31
 
-  '@volar/language-core@2.4.33':
-    dependencies:
-      '@volar/source-map': 2.4.33
-
   '@volar/language-service@2.4.30(typescript@6.0.3)':
     dependencies:
       '@volar/language-core': 2.4.30
@@ -13335,8 +13323,6 @@ snapshots:
   '@volar/source-map@2.4.30': {}
 
   '@volar/source-map@2.4.31': {}
-
-  '@volar/source-map@2.4.33': {}
 
   '@volar/typescript@2.4.30(typescript@6.0.3)':
     dependencies:
@@ -13439,16 +13425,6 @@ snapshots:
   '@vue/language-core@3.3.14':
     dependencies:
       '@volar/language-core': 2.4.30
-      '@vue/compiler-dom': 3.5.47
-      '@vue/shared': 3.5.47
-      alien-signals: 3.2.1
-      muggle-string: 0.4.1
-      path-browserify: 1.0.1
-      picomatch: 4.0.7
-
-  '@vue/language-core@3.4.1':
-    dependencies:
-      '@volar/language-core': 2.4.33
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
       alien-signals: 3.2.1
@@ -13887,7 +13863,7 @@ snapshots:
   '@weapp-vite/volar@2.2.7':
     dependencies:
       '@vue/compiler-sfc': 3.5.47
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.3.14
       '@weapp-core/schematics': 6.3.7
       typescript: 6.0.3
 
@@ -17151,7 +17127,7 @@ snapshots:
       - '@yuku-toolchain/wasm'
       - oxc-resolver
 
-  rolldown-plugin-dts@0.31.0(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.4.1)(rolldown@1.5.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
+  rolldown-plugin-dts@0.31.0(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(rolldown@1.5.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -17159,7 +17135,7 @@ snapshots:
       yuku: 0.30.1
     optionalDependencies:
       '@volar/typescript': 2.4.31(typescript@6.0.3)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.3.14
       typescript: 6.0.3
       vue-tsc: 3.3.14(typescript@6.0.3)
     transitivePeerDependencies:
@@ -17697,7 +17673,7 @@ snapshots:
 
   ts-pattern@5.9.2: {}
 
-  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.4.1)(publint@0.3.25)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
+  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(publint@0.3.25)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3)):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -17707,7 +17683,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.0
-      rolldown-plugin-dts: 0.31.0(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.4.1)(rolldown@1.5.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+      rolldown-plugin-dts: 0.31.0(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(rolldown@1.5.0)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -17818,7 +17794,7 @@ snapshots:
 
   universalify@2.0.1: {}
 
-  unplugin-dts@1.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)):
+  unplugin-dts@1.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)):
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.68.3)
       '@volar/typescript': 2.4.31(typescript@6.0.3)
@@ -17832,7 +17808,7 @@ snapshots:
       unplugin: 2.3.11
     optionalDependencies:
       '@microsoft/api-extractor': 7.61.0(@types/node@26.6.12)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.3.14
       esbuild: 0.28.2
       rolldown: 1.2.16
       rollup: 4.68.3
@@ -17887,9 +17863,9 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plugin-dts@5.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)):
+  vite-plugin-dts@5.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)):
     dependencies:
-      unplugin-dts: 1.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+      unplugin-dts: 1.1.2(@microsoft/api-extractor@7.61.0(@types/node@26.6.12))(@vue/language-core@3.3.14)(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.68.3)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
     optionalDependencies:
       '@microsoft/api-extractor': 7.61.0(@types/node@26.6.12)
       rollup: 4.68.3

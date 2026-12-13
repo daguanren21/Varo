@@ -11,7 +11,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-
 describe('text stream', () => {
   it('reveals grapheme-safe text incrementally and finalizes after the queue drains', () => {
     vi.useFakeTimers()
@@ -84,9 +83,6 @@ describe('text stream', () => {
   })
 })
 
-
-
-
 describe('streaming markdown parser', () => {
   it('keeps incomplete markdown parseable and produces final structured nodes', () => {
     const parser = createStreamingMarkdownParser()
@@ -111,5 +107,27 @@ describe('streaming markdown parser', () => {
         kind: 'link',
       },
     ])).toBeUndefined()
+  })
+
+  it.each([false, true])('renders untrusted destinations as inert text (final: %s)', (final) => {
+    const parser = createStreamingMarkdownParser({ validateLink: () => true })
+    const markdown = [
+      '<a href="local-handler:open">Anchor label</a>',
+      '![Image label](file:///private.png)',
+      '[Relative](../docs?q=a:b#part)',
+      '[Email](mailto:team@example.test)',
+      '![Preview](https://example.test/preview.png)',
+    ].join('\n\n')
+    const view = normalizeMarkdownNodes(parser.parse(markdown, { final })).flatMap(node =>
+      node.kind === 'paragraph' ? node.children ?? [] : [node],
+    )
+    expect(view).toEqual(expect.arrayContaining([
+      { kind: 'text', text: 'Anchor label' },
+      { kind: 'text', text: 'Image label' },
+      expect.objectContaining({ kind: 'link', href: '../docs?q=a:b#part' }),
+      expect.objectContaining({ kind: 'link', href: 'mailto:team@example.test' }),
+      expect.objectContaining({ kind: 'image', href: 'https://example.test/preview.png' }),
+    ]))
+    expect(view.filter(node => node.href)).toHaveLength(3)
   })
 })
