@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { relative, sep } from 'node:path'
 
-const A2UI_PROJECTION_SHA256 = '36c33faa9fbd67e21cc99b985440acde691ce6dc9211960bb825a45324eb9dd5'
-const A2UI_SESSION_SHA256 = '57a28da141e8d0f7449231a7e8fe9230b67b90ce3a659c557cb881aeea7d50cb'
+const a2uiSourceFingerprints: Readonly<Partial<Record<string, string>>> = {
+  'dist/catalog.mjs': '1a068100bee855ff824f5d09dc93bbf6ee800c97d4a1d06562cade8a3a6bfc61',
+  'dist/projection.mjs': 'de169a11161a2195332adc5d75b4cc4ab603613a0dc9e9bf55e3084eda0e4a66',
+  'dist/session/runtime.mjs': '347b1feca5fdf1fd62c8cd710417820d08db08d01d4b4f00279dfa55a068431a',
+}
 
 function normalizedRelative(root: string, id: string): string {
   return relative(root, id.split('?')[0]).split(sep).join('/')
@@ -209,28 +212,61 @@ function sha256(code: string): string {
   return createHash('sha256').update(code).digest('hex')
 }
 
+export function isPinnedA2uiSource(id: string, { a2uiRoot }: Pick<PreparedA2uiRuntime, 'a2uiRoot'>): boolean {
+  return Object.hasOwn(a2uiSourceFingerprints, normalizedRelative(a2uiRoot, id))
+}
+
 export function transformA2uiSource(code: string, id: string, { a2uiRoot }: Pick<PreparedA2uiRuntime, 'a2uiRoot'>): string | null {
   const name = normalizedRelative(a2uiRoot, id)
-  if (name === 'dist/projection.mjs') {
-    assert.equal(sha256(code), A2UI_PROJECTION_SHA256, 'Pinned @wevu/a2ui projection source changed')
-    return replace(code, '{id:l,componentId:i.componentId,type:i.type,props:u,children:d,actions:f}', '{id:l,componentId:i.componentId,type:i.type,props:u,children:d,actions:f,writableBindings:[...p.keys()]}')
+  if (!Object.hasOwn(a2uiSourceFingerprints, name)) { return null }
+  assert.equal(sha256(code), a2uiSourceFingerprints[name], `Pinned @wevu/a2ui source changed: ${name}`)
+  if (name === 'dist/catalog.mjs') {
+    // Keep the loaded catalog metadata and bind local functions without the
+    // schema-export machinery pulled in by Core's general-purpose copyWith.
+    return replace(code, 'l=o.copyWith({functions:c})', `l=new e(o.id,o.protocolVersion,[...o.components.values()],c,{
+      themeSchema:o.themeSchema,
+      schemaId:o.schemaId,
+      title:o.title,
+      description:o.description,
+      instructions:o.instructions,
+      defs:o.defs
+    })`)
   }
-  if (name === 'dist/session.mjs') {
-    assert.equal(sha256(code), A2UI_SESSION_SHA256, 'Pinned @wevu/a2ui session source changed')
-    code = replace(code, 'v.model.dispose(),v.dispose()', 'v.dispose()')
-    code = replace(code, 'w=Promise.resolve()', 'w=Promise.resolve(),pendingActions=0')
-    // Start the first action immediately for click-time values. Hold its
-    // dispatch capture through async local functions, then release the queue
-    // before awaiting application delivery.
-    return replace(code, 'let a=[],s=w.then(async()=>{if(!x){C=a;try{await i()}finally{C===a&&(C=void 0)}}});w=s.catch(()=>{}),await s;', `let a=[],previous=w,queued=pendingActions++>0,release;
+  // Upstream now projects writableBindings; keep its source pin without rewriting it.
+  if (name === 'dist/projection.mjs') { return code }
+
+  code = replace(code, '_.model.dispose(),_.dispose()', '_.dispose()')
+  // Varo receives one envelope per call, using the same upstream strict parser.
+  // Keep the separately exported batch parser unchanged.
+  code = replace(code, 'readA2uiEnvelopes as u', 'readA2uiEnvelope as u')
+  code = replace(code, 'let t=u(e);n(()=>{for(let e of t)M(e)})', 'let t=u(e);n(()=>M(t))')
+  code = replace(code, 'w=Promise.resolve()', 'w=Promise.resolve(),queuedExecutions=0')
+  // Start an idle action immediately to capture click-time context, but hold
+  // dispatch through async local functions. Release before application delivery.
+  const originalDispatch = 'let s=[],c=w.then(async()=>{if(!x){C=s;try{await o()}finally{C===s&&(C=void 0)}}});w=c.catch(()=>{});let l=(async()=>{await c;for(let e of s){if(x)return;await h.onAction(e.message,e.metadata)}})();i!==void 0&&T.set(i,l);'
+  return replace(code, originalDispatch, `let previous=w,queued=queuedExecutions++>0,release;
       w=new Promise(resolve=>{release=resolve});
-      try {
-        if(queued)await previous;
-        if(!x&&y.get(e)?.operations.has(t.nodeId)){
-          C=a;
-          try{await i()}finally{C===a&&(C=void 0)}
+      const deliver=async()=>{
+        const messages=[];
+        try {
+          if(queued)await previous;
+          if(!x&&y.get(e)?.operations.has(t.nodeId)){
+            C=messages;
+            try{await o()}finally{C=void 0}
+          }
+        }finally{queuedExecutions--;release()}
+        for(const {message,metadata} of messages){
+          if(x)return;
+          await h.onAction(message,metadata);
         }
-      }finally{pendingActions--;release()}`)
-  }
-  return null
+      };
+      let l;
+      if(i===void 0)l=deliver();
+      else{
+        // Register deduplication before a synchronous local function can reenter.
+        let start;
+        l=new Promise(resolve=>{start=()=>resolve(deliver())});
+        T.set(i,l);
+        start();
+      }`)
 }

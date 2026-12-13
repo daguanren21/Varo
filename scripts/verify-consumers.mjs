@@ -176,13 +176,6 @@ async function installedVersions() {
   return versions
 }
 
-function nativeCompilerOverrides() {
-  const overrides = JSON.parse(run(pnpm, ['config', 'get', 'overrides', '--json'], repoRoot, { capture: true }))
-  return Object.fromEntries(Object.entries(overrides).filter(([selector]) =>
-    selector.startsWith('weapp-vite@') || selector.startsWith('@weapp-vite/volar@'),
-  ))
-}
-
 function packedDependencies(records) {
   return Object.fromEntries(records.map(({ manifest, tarball }) => [manifest.name, `file:${tarball}`]))
 }
@@ -205,13 +198,13 @@ async function installDependencies(root, manifest, overrides) {
   run(pnpm, ['install', '--prefer-offline', '--ignore-scripts', '--no-frozen-lockfile'], root)
 }
 
-async function installConsumer(root, records, rootPackage, versions, nativeOverrides) {
+async function installConsumer(root, records, rootPackage, versions) {
   const tarballs = packedDependencies(records)
   await installDependencies(root, {
     name: 'varo-packed-consumer-check',
     packageManager: rootPackage.packageManager,
     dependencies: { ...tarballs, ...versions },
-  }, { ...tarballs, ...nativeOverrides })
+  }, tarballs)
   for (const { manifest: original } of records) {
     const packageRoot = await realpath(resolve(root, 'node_modules', original.name))
     inside(root, packageRoot)
@@ -285,7 +278,7 @@ async function checkChatPayload(consumerRoot, cli) {
   }
 }
 
-async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions, nativeOverrides) {
+async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions) {
   const root = await project(temporaryRoot, 'agent-a2ui-weapp')
   const output = run(process.execPath, [cli, 'add', '--target', 'weapp', 'components/agent-a2ui'], root, { capture: true })
   const runtimePlan = output.match(/^Dependencies: (.+)$/m)?.[1]
@@ -315,18 +308,13 @@ async function buildA2ui(temporaryRoot, cli, records, rootPackage, versions, nat
   const catalog = await readJson(resolve(directory, 'catalog.json'))
   assert.deepEqual(Object.keys(catalog.components).sort(), ['Button', 'Card', 'Column', 'Text', 'TextField'])
 
-  const tools = ['esbuild', 'miniprogram-api-typings', 'tailwindcss', 'typescript', 'weapp-tailwindcss', 'weapp-vite']
-  const nativeVite = await readJson(resolve(platformFixture, 'node_modules/vite/package.json'))
+  const tools = ['esbuild', 'miniprogram-api-typings', 'tailwindcss', 'typescript', 'vite', 'weapp-tailwindcss', 'weapp-vite']
   await installDependencies(root, {
     name: 'varo-agent-a2ui-weapp-check',
     packageManager: rootPackage.packageManager,
     dependencies,
-    devDependencies: {
-      ...Object.fromEntries(tools.map(name => [name, versions[name]])),
-      ...buildDependencies,
-      vite: nativeVite.version,
-    },
-  }, { ...tarballs, ...nativeOverrides })
+    devDependencies: { ...Object.fromEntries(tools.map(name => [name, versions[name]])), ...buildDependencies },
+  }, tarballs)
   await cp(resolve(fixtures, 'native-a2ui'), resolve(root, 'src'), { recursive: true })
   await write(resolve(root, 'a2ui-config-check.ts'), `
 import type { VaroA2uiNode, VaroA2uiSurfaceView } from '@varo-ui/weapp/a2ui'
@@ -340,6 +328,7 @@ export const a2ui = await defineVaroA2ui({
 })
 export const rootNode = (view: VaroA2uiSurfaceView): VaroA2uiNode => view.root
 export const nodeId = (node: VaroA2uiNode): A2uiNode['id'] => node.id
+export const writableBindings = (node: VaroA2uiNode): readonly string[] => node.writableBindings
 `)
   const tsc = await binary(root, 'typescript', 'tsc')
   run(process.execPath, [
@@ -659,7 +648,6 @@ try {
   assert.equal(run(pnpm, ['--version'], repoRoot, { capture: true }).trim(), expectedPnpm)
   const records = await packPackages(temporaryRoot, rootPackage, a2uiOnly ? ['cli', 'primitives-core', 'ui-weapp', 'theme'] : undefined)
   const versions = await installedVersions()
-  const nativeOverrides = nativeCompilerOverrides()
   const consumerRoot = resolve(temporaryRoot, 'consumer')
   if (a2uiOnly) {
     const tarballs = packedDependencies(records)
@@ -669,10 +657,10 @@ try {
       dependencies: { '@varo-ui/cli': tarballs['@varo-ui/cli'] },
     }, tarballs)
   }
-  else { await installConsumer(consumerRoot, records, rootPackage, versions, nativeOverrides) }
+  else { await installConsumer(consumerRoot, records, rootPackage, versions) }
   const cli = await binary(consumerRoot, '@varo-ui/cli', 'varo')
   await checkChatPayload(consumerRoot, cli)
-  await buildA2ui(temporaryRoot, cli, records, rootPackage, versions, nativeOverrides)
+  await buildA2ui(temporaryRoot, cli, records, rootPackage, versions)
   if (!a2uiOnly) {
     const vite = await binary(consumerRoot, 'vite', 'vite')
     const vueTsc = await binary(consumerRoot, 'vue-tsc', 'vue-tsc')

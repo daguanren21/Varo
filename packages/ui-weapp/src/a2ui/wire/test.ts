@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -51,7 +51,7 @@ function resolveCoreRoot(): string {
     return resolve(dirname(fileURLToPath(import.meta.resolve('@a2ui/web_core'))), '..')
   }
   catch {
-    throw new Error('Set A2UI_CORE_ROOT to an installed @a2ui/web_core@0.16.1 directory')
+    throw new Error(`Set A2UI_CORE_ROOT to an installed ${wireCompilerContract.packageName}@${wireCompilerContract.version} directory`)
   }
 }
 
@@ -100,6 +100,18 @@ const invalid = [
   { version: '1.0', createSurface: { surfaceId: 'surface' }, deleteSurface: { surfaceId: 'surface' } },
 ]
 
+const rpc = [
+  {
+    version: '1.0',
+    callRendererFunction: {
+      surfaceId: 'surface',
+      functionCallId: 'call-1',
+      callFunction: { '@call': 'formatString', 'catalogId': 'catalog', 'args': { value: 'Hello' } },
+    },
+  },
+  { version: '1.0', agentFunctionResponse: { functionCallId: 'call-1', value: 'Hello' } },
+]
+
 function flattenIssues(issues: ValidationIssue[]): ValidationIssue[] {
   return issues.flatMap(issue => [issue, ...flattenIssues(issue.unionErrors?.flatMap(error => error.issues) ?? [])])
 }
@@ -135,6 +147,11 @@ async function main(): Promise<void> {
     const actualIssues = flattenIssues(actual.error.issues).filter(issue => issue.code !== 'invalid_union')
     assert(actualIssues.length > 0)
     for (const issue of actualIssues) { assert(expectedKeys.has(issueKey(issue)), issueKey(issue)) }
+  }
+
+  for (const value of rpc) {
+    assert.equal(AgentToRendererMessageSchema.safeParse(value).success, true)
+    assert.equal(generated.StateMessageSchema.safeParse(value).success, false)
   }
 
   const nestedComponentValue = { deep: true }
@@ -179,16 +196,30 @@ async function main(): Promise<void> {
 
   const temporaryRoot = await mkdtemp(join(tmpdir(), 'varo-a2ui-wire-'))
   try {
-    await cp(coreRoot, temporaryRoot, { recursive: true })
+    const packageJsonPath = resolve(temporaryRoot, 'package.json')
     const schemaPath = resolve(temporaryRoot, wireCompilerContract.schemaPath)
-    await writeFile(schemaPath, `${await readFile(schemaPath, 'utf8')}\n// drift`)
+    const [packageJson, schema] = await Promise.all([
+      readFile(resolve(coreRoot, 'package.json'), 'utf8'),
+      readFile(resolve(coreRoot, wireCompilerContract.schemaPath), 'utf8'),
+    ])
+    await mkdir(dirname(schemaPath), { recursive: true })
+    await Promise.all([
+      writeFile(packageJsonPath, `${packageJson}\n`),
+      writeFile(schemaPath, schema),
+    ])
+    await assert.rejects(() => compileWire({ coreRoot: temporaryRoot }), /package metadata fingerprint changed/)
+
+    await Promise.all([
+      writeFile(packageJsonPath, packageJson),
+      writeFile(schemaPath, `${schema}\n// drift`),
+    ])
     await assert.rejects(() => compileWire({ coreRoot: temporaryRoot }), /schema fingerprint changed/)
   }
   finally {
     await rm(temporaryRoot, { recursive: true, force: true })
   }
 
-  process.stdout.write(`${JSON.stringify({ status: 'passed', valid: valid.length, invalid: invalid.length })}\n`)
+  process.stdout.write(`${JSON.stringify({ status: 'passed', valid: valid.length, invalid: invalid.length, rejectedRpc: rpc.length })}\n`)
 }
 
 void main()

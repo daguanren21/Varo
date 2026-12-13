@@ -69,9 +69,9 @@
     "vite-plugin-dts": "^5.1.2",
     "vitest": "~5.1.2",
     "vue": "^3.5.47",
-    "vue-tsc": "~3.3.14",
+    "vue-tsc": "~3.4.1",
     "weapp-tailwindcss": "^5.8.0",
-    "weapp-vite": "7.12.2",
-    "wevu": "7.12.2"
+    "weapp-vite": "7.14.0",
+    "wevu": "7.14.0"
   }
 }

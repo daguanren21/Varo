@@ -33,14 +33,14 @@
     "@varo-ui/theme": "workspace:*",
     "@weapp-tailwindcss/merge": "^2.2.7",
     "clsx": "^2.1.1",
-    "wevu": "7.12.2"
+    "wevu": "7.14.0"
   },
   "devDependencies": {
     "@varo/registry": "workspace:*",
-    "@weapp-core/shared": "3.5.3",
+    "@weapp-core/shared": "3.6.1",
     "tailwindcss": "^4.3.5",
-    "vite": "8.3.5",
+    "vite": "8.4.2",
     "weapp-tailwindcss": "^5.8.0",
-    "weapp-vite": "7.12.2"
+    "weapp-vite": "7.14.0"
   }
 }

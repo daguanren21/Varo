@@ -27,7 +27,7 @@ describe('createVaroWeappThemePlugin', () => {
       {} as never,
       '@import "./base.css";',
       `${appStyle}?direct`,
-      { moduleType: 'css' },
+      { moduleType: 'css', rawId: appStyle, attributes: {} },
     )
 
     expect(transformed).toMatchObject({
@@ -40,11 +40,12 @@ describe('createVaroWeappThemePlugin', () => {
 
   it('leaves unrelated stylesheets unchanged', async () => {
     const appStyle = resolve('/project/src/app.scss')
+    const buttonStyle = resolve('/project/src/button.scss')
     const transformed = await themeTransform(appStyle).call(
       {} as never,
       '.button { color: red; }',
-      resolve('/project/src/button.scss'),
-      { moduleType: 'css' },
+      buttonStyle,
+      { moduleType: 'css', rawId: buttonStyle, attributes: {} },
     )
 
     expect(transformed).toBeUndefined()
@@ -56,7 +57,7 @@ describe('createVaroWeappThemePlugin', () => {
       {} as never,
       'export default "@import \'./styles/varo.css\';\\n\\npage {\\n  button {\\n    line-height: inherit;\\n  }\\n}"',
       `${appStyle}?raw&weapp-vite-sidecar-owner=%2Fproject%2Fsrc%2Fapp.vue&weapp-vite-sidecar=style&lang.js`,
-      { moduleType: 'js' },
+      { moduleType: 'js', rawId: appStyle, attributes: {} },
     )
 
     expect(transformed).toBeUndefined()

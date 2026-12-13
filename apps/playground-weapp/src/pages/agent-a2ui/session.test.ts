@@ -142,7 +142,7 @@ describe('native A2UI session', () => {
     expect(app.onAction.mock.lastCall?.[0].action.context).toEqual({ order: { id: 'A', details: { time: '11:00' } } })
   })
 
-  it('captures an asynchronous Basic Catalog action and delivers the next action separately', async () => {
+  it.each([false, true])('deduplicates pending action delivery and honors disposal (dispose before delivery: %s)', async (dispose) => {
     const catalog = JSON.parse(readFileSync('node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json', 'utf8'))
     let root: WevuSurfaceView['root'] | undefined
     const onAction = vi.fn<(message: A2uiActionMessage) => void>()
@@ -176,11 +176,18 @@ describe('native A2UI session', () => {
     })
     const buttons = root?.children ?? []
     expect(buttons).toHaveLength(2)
-    const first = session.interact(surfaceId, { type: 'action', nodeId: buttons[0]!.id })
+    const interaction = { type: 'action', nodeId: buttons[0]!.id, eventId: 'save-click' } as const
+    const first = session.interact(surfaceId, interaction)
+    const duplicate = session.interact(surfaceId, interaction)
     const second = session.interact(surfaceId, { type: 'action', nodeId: buttons[1]!.id })
     expect(onAction).not.toHaveBeenCalled()
+    if (dispose) { session.dispose() }
     release()
-    await Promise.all([first, second])
+    await Promise.all([first, duplicate, second])
+    if (dispose) {
+      expect(onAction).not.toHaveBeenCalled()
+      return
+    }
     expect(onAction.mock.calls.map(([message]) => [message.action.name, message.action.context])).toEqual([
       ['save', { time: 'selected' }],
       ['other', {}],
@@ -228,7 +235,8 @@ describe('native A2UI session', () => {
     expect(app.onAction).not.toHaveBeenCalled()
 
     await app.click(app.node('save', 'Button').id)
-    expect(app.onAction).toHaveBeenCalledExactlyOnceWith({
+    expect(app.onAction).toHaveBeenCalledTimes(1)
+    expect(app.onAction.mock.lastCall?.[0]).toEqual({
       version: '1.0',
       action: {
         name: 'save',
