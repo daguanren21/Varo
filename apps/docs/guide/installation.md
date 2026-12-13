@@ -68,6 +68,19 @@ export default defineConfig({
 
 `src/styles.css` 的 Tailwind 入口见 [Wevu Registry 配置](/guide/shadcn-mode)。不要把包样式导入组件局部 WXSS。`@varo-ui/weapp/resolver` 的 `VaroResolver` 用于解析已安装到业务工程的 Registry SFC；它不会安装组件或替代全局样式接入。
 
+### weapp-vite 7.12.2 的 pnpm 兼容配置 {#weapp-vite-pnpm-compatibility}
+
+如果项目固定使用 `weapp-vite` 7.12.2（例如该版本对应的 A2UI 组合），在首次安装前将以下条目合入项目根目录的 `pnpm-workspace.yaml`。编译器的声明插件支持 Vue 语言工具 3.3，但上游依赖范围也会解析到 3.4；Varo 工作区的覆盖规则不会随 npm 包传递。
+
+```yaml
+overrides:
+  weapp-vite@7.12.2>@vue/language-core: ~3.3.14
+  weapp-vite@7.12.2>vue-tsc: ~3.3.14
+  '@weapp-vite/volar@2.2.7>@vue/language-core': ~3.3.14
+```
+
+保留严格 peer 检查。升级编译器与 Wevu 时，重新核对是否仍需要这些覆盖。
+
 ## Primitives Only
 
 ```bash

@@ -52,7 +52,7 @@
     "@varo-ui/headless": "workspace:*",
     "@varo-ui/theme": "workspace:*",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.3",
     "vue": "^3.5.46"
   },
   "devDependencies": {

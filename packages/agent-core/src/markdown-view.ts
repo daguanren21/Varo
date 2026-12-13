@@ -171,6 +171,17 @@ function textNode(text: string): AgentMarkdownViewNode {
   return { kind: 'text', text }
 }
 
+function renderableUrl(value: unknown, image: boolean): string | undefined {
+  const url = stringValue(value).trim()
+  // These characters are normalized differently by browser and native URL consumers.
+  if (!url || /[\p{Cc}\\]/u.test(url)) { return undefined }
+  const scheme = /^[^/?#:]*:/.exec(url)?.[0].toLowerCase()
+  if (!scheme || scheme === 'https:' || scheme === 'http:') { return url }
+  if (!image && (scheme === 'mailto:' || scheme === 'tel:')) { return url }
+  if (image && /^data:image\/(?:gif|jpe?g|png|webp);base64,/i.test(url)) { return url }
+  return undefined
+}
+
 export function normalizeMarkdownNode(node: ParsedNode): AgentMarkdownViewNode {
   const fallback = stringValue(node.raw)
 
@@ -205,21 +216,24 @@ export function normalizeMarkdownNode(node: ParsedNode): AgentMarkdownViewNode {
       }
     case 'inline_code':
       return { kind: 'inline-code', text: stringValue(node.code, fallback) }
-    case 'link':
+    case 'link': {
+      const href = renderableUrl(nodeField(node, 'href'), false)
+      const text = stringValue(nodeField(node, 'text'), fallback)
+      if (!href) { return textNode(text) }
       return {
         children: normalizeChildren(node.children),
-        href: stringValue(nodeField(node, 'href')),
+        href,
         kind: 'link',
-        text: stringValue(nodeField(node, 'text')),
+        text,
         title: stringValue(nodeField(node, 'title')),
       }
-    case 'image':
-      return {
-        alt: stringValue(nodeField(node, 'alt')),
-        href: stringValue(nodeField(node, 'src')),
-        kind: 'image',
-        title: stringValue(nodeField(node, 'title')),
-      }
+    }
+    case 'image': {
+      const href = renderableUrl(nodeField(node, 'src'), true)
+      const alt = stringValue(nodeField(node, 'alt'))
+      if (!href) { return textNode(alt) }
+      return { alt, href, kind: 'image', title: stringValue(nodeField(node, 'title')) }
+    }
     case 'thematic_break':
       return { kind: 'thematic-break' }
     case 'blockquote':

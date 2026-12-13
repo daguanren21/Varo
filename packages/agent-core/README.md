@@ -21,6 +21,8 @@ const finalNodes = parser.parse('## Answer\n\nComplete text.', { final: true })
 parser.reset()
 ```
 
+`parser.parse()` returns upstream syntax nodes. Before rendering, use `normalizeMarkdownNodes()` to apply Varo's URL policy. Unsupported link and image destinations render as text. A custom parser `validateLink` cannot relax the rendering policy.
+
 `createTextStream` provides presentation-only text pacing. H5 uses Markstream scheduling; native renderers use timed frames. This does not replace the SDK's message state or determine whether a network run finished. The package root and `@varo-ui/ai/source` expose the retained Markdown, text-pacing, and thread APIs, not a private protocol or transport.
 
 ## Chat state belongs to TanStack AI

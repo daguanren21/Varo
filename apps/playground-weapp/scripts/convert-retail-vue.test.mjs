@@ -263,18 +263,22 @@ const additions = shallowRef(0)
   it('keeps supplied false distinct from absence and releases Vue lifecycle work on unmount', async () => {
     const filename = 'src/components/toggle.vue'
     const files = sources([[filename, `<script setup lang="ts">
+import { release } from './lifecycle'
 import { computed, onUnmounted, shallowRef } from 'wevu'
 defineOptions({ properties: { open: { type: null, value: null } } })
 const props = withDefaults(defineProps<{ open?: boolean, defaultOpen?: boolean }>(), { open: undefined, defaultOpen: true })
-const emit = defineEmits<{ change: [value: boolean], release: [] }>()
+const emit = defineEmits<{ change: [value: boolean] }>()
 const local = shallowRef(props.defaultOpen)
 const current = computed(() => props.open ?? local.value)
-onUnmounted(() => emit('release'))
+onUnmounted(release)
 function toggle() { local.value = !current.value; emit('change', local.value) }
 </script><template><button @tap="toggle">{{ current }}</button></template>`]])
     convertRetailSources(files, [], framework)
     const { descriptor } = parse(files.get(filename), { filename })
-    const component = evaluate(compileScript(descriptor, { id: 'toggle', inlineTemplate: true }).content, filename).default
+    let releases = 0
+    const component = evaluate(compileScript(descriptor, { id: 'toggle', inlineTemplate: true }).content, filename, {
+      dependencies: { './lifecycle': { release: () => { releases += 1 } } },
+    }).default
     const wrapper = mount(component)
     assert.equal(wrapper.text(), 'true')
     await wrapper.setProps({ open: false })
@@ -284,8 +288,9 @@ function toggle() { local.value = !current.value; emit('change', local.value) }
     assert.deepEqual(wrapper.emitted('change'), [[true]])
     await wrapper.setProps({ open: undefined })
     assert.equal(wrapper.text(), 'true')
+    assert.equal(releases, 0)
     wrapper.unmount()
-    assert.deepEqual(wrapper.emitted('release'), [[]])
+    assert.equal(releases, 1)
   })
 })
 
