@@ -1,5 +1,19 @@
 # @varo-ui/weapp
 
+## 3.1.0
+
+### Minor Changes
+
+- Precompile Weapp A2UI catalogs and protocol validators using the `@varo-ui/weapp/a2ui` build entry. Install editable native renderers from the Registry.
+
+- 为 VFixedNav 新增微信小程序原生实现，支持左右停靠、安全区留白、展开菜单和角标。保留 H5 的行为，选择后的导航由应用决定。
+
+### Patch Changes
+
+- Updated dependencies:
+  - @varo-ui/headless@3.1.0
+  - @varo-ui/theme@3.1.0
+
 ## 3.0.1
 
 ### Patch Changes
