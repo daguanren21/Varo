@@ -1,5 +1,11 @@
 # @varo-ui/ai
 
+## 3.1.0
+
+### Patch Changes
+
+- Update Agent Markdown rendering and the dependencies used by the Registry installer and H5 styling.
+
 ## 3.0.1
 
 ### Patch Changes

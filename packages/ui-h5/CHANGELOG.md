@@ -1,5 +1,15 @@
 # @varo-ui/h5
 
+## 3.1.0
+
+### Patch Changes
+
+- Update Agent Markdown rendering and the dependencies used by the Registry installer and H5 styling.
+
+- Updated dependencies:
+  - @varo-ui/headless@3.1.0
+  - @varo-ui/theme@3.1.0
+
 ## 3.0.1
 
 ### Patch Changes
