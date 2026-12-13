@@ -34,20 +34,20 @@
     "@wevu/a2ui": "0.0.0-alpha.0",
     "clsx": "^2.1.1",
     "wevu": "7.12.2",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@a2ui/web_core": "0.16.1",
-    "@csstools/css-tokenizer": "4.0.2",
-    "@vitejs/plugin-vue": "^6.0.9",
-    "@weapp-vite/miniprogram-automator": "1.5.7",
+    "@csstools/css-tokenizer": "4.0.3",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@weapp-vite/miniprogram-automator": "1.5.9",
     "esbuild": "0.28.2",
     "pngjs": "7.0.0",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.2.1",
     "tailwindcss": "^4.3.5",
     "vite": "8.3.5",
-    "vue": "^3.5.46",
-    "weapp-tailwindcss": "^5.7.8",
+    "vue": "^3.5.47",
+    "weapp-tailwindcss": "^5.8.0",
     "weapp-vite": "7.12.2"
   }
 }

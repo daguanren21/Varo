@@ -52,8 +52,8 @@
     "@varo-ui/headless": "workspace:*",
     "@varo-ui/theme": "workspace:*",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.0",
-    "vue": "^3.5.46"
+    "tailwind-merge": "^3.7.3",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@varo/hooks": "workspace:*",

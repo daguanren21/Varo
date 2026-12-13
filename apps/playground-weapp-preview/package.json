@@ -18,13 +18,13 @@
   "dependencies": {
     "@varo-ui/h5": "workspace:*",
     "@varo/weapp-web": "workspace:*",
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@varo/playground-weapp": "workspace:*",
-    "@vitejs/plugin-vue": "^6.0.9",
+    "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "^6.0.3",
-    "vite": "^8.3.0",
-    "vue-tsc": "^3.3.11"
+    "vite": "^8.4.2",
+    "vue-tsc": "~3.3.14"
   }
 }
