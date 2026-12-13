@@ -395,12 +395,19 @@
     },
     "fixed-nav": {
       "targets": [
-        "h5"
+        "h5",
+        "weapp"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp"
       ],
-      "nativeFiles": []
+      "nativeFiles": [
+        {
+          "from": "registry/components/fixed-nav/v-fixed-nav.vue",
+          "to": "src/components/ui/v-fixed-nav.vue"
+        }
+      ]
     },
     "form": {
       "targets": [

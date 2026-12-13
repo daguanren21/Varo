@@ -391,7 +391,7 @@ describe('PlatformTabsDemo', () => {
     expect(placement.get('.platform-demo__popover-tip').attributes('data-side')).toBe('top')
   })
 
-  it.each(['elevator', 'fixed-nav', 'side-navbar'] as const)('keeps %s on H5 when native state is restored', async (example) => {
+  it.each(['elevator', 'side-navbar'] as const)('keeps %s on H5 when native state is restored', async (example) => {
     window.history.replaceState(null, '', `/components/${example}?platform=weapp`)
     window.sessionStorage.setItem('varo.docs.platform', 'weapp')
     const wrapper = mount(PlatformTabsDemo, {

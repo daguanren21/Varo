@@ -202,6 +202,7 @@ export const weappComponentCatalogV01 = [
   'drawer',
   'empty',
   'file-type',
+  'fixed-nav',
   'form',
   'grid',
   'icon',

@@ -12,6 +12,7 @@
       "pages": [
         "index/index",
         "navigation/index",
+        "fixed-nav/index",
         "time-field/index",
         "file-type/index",
         "agent-disclosure/index",
