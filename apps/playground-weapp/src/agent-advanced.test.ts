@@ -38,11 +38,34 @@ import { agentToolDisclosureKey } from './components/agent-ui/tool-disclosure'
 const approvalTool = toolDefinition({ name: 'registry.inspect', description: 'Native UI approval fixture', needsApproval: true }).client()
 type ApprovalSnapshot = ChatClientSnapshot<Array<typeof approvalTool>, any>
 
-function chatSnapshot(update: Partial<ApprovalSnapshot> = {}): ApprovalSnapshot {
+type ApprovalSnapshotPatch = Omit<Partial<ApprovalSnapshot>, 'interruptState'> & {
+  interruptState?: Partial<ApprovalSnapshot['interruptState']>
+}
+
+function chatSnapshot(update: ApprovalSnapshotPatch = {}): ApprovalSnapshot {
   const client = new ChatClient({ threadId: 'native-ui-test', tools: [approvalTool], connection: stream(async function* () {}) })
   const snapshot = client.getSnapshot()
   client.dispose()
-  return { ...snapshot, ...update }
+
+  const mergeInterrupt = (base: ApprovalSnapshot['interruptState'], patch: unknown): ApprovalSnapshot['interruptState'] => {
+    const p = patch as Partial<ApprovalSnapshot['interruptState']> | undefined
+    if (!p) {
+      return base
+    }
+    return {
+      ...base,
+      ...p,
+      hasPendingInterrupts: p.interrupts !== undefined
+        ? p.interrupts.length > 0
+        : p.hasPendingInterrupts !== undefined
+          ? p.hasPendingInterrupts
+          : base.hasPendingInterrupts,
+    }
+  }
+
+  const nextInterruptState = mergeInterrupt(snapshot.interruptState, update.interruptState)
+  const { interruptState: _discard, ...rest } = update
+  return { ...snapshot, ...rest, interruptState: nextInterruptState }
 }
 
 function approvalInterrupt(id = 'approval', generation = 1): ToolApprovalInterrupt<typeof approvalTool> {

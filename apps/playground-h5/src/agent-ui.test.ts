@@ -12,11 +12,34 @@ import { agentConversationHistory } from './components/agent-ui/presentation'
 const approvalTool = toolDefinition({ name: 'registry.inspect', description: 'UI approval fixture', needsApproval: true }).client()
 type ApprovalSnapshot = ChatClientSnapshot<Array<typeof approvalTool>, any>
 
-function chatSnapshot(update: Partial<ApprovalSnapshot> = {}): ApprovalSnapshot {
+type ApprovalSnapshotPatch = Omit<Partial<ApprovalSnapshot>, 'interruptState'> & {
+  interruptState?: Partial<ApprovalSnapshot['interruptState']>
+}
+
+function chatSnapshot(update: ApprovalSnapshotPatch = {}): ApprovalSnapshot {
   const client = new ChatClient({ threadId: 'ui-test', tools: [approvalTool], connection: stream(async function* () {}) })
   const snapshot = client.getSnapshot()
   client.dispose()
-  return { ...snapshot, ...update }
+
+  const mergeInterrupt = (base: ApprovalSnapshot['interruptState'], patch: unknown): ApprovalSnapshot['interruptState'] => {
+    const p = patch as Partial<ApprovalSnapshot['interruptState']> | undefined
+    if (!p) {
+      return base
+    }
+    return {
+      ...base,
+      ...p,
+      hasPendingInterrupts: p.interrupts !== undefined
+        ? p.interrupts.length > 0
+        : p.hasPendingInterrupts !== undefined
+          ? p.hasPendingInterrupts
+          : base.hasPendingInterrupts,
+    }
+  }
+
+  const nextInterruptState = mergeInterrupt(snapshot.interruptState, update.interruptState)
+  const { interruptState: _discard, ...rest } = update
+  return { ...snapshot, ...rest, interruptState: nextInterruptState }
 }
 
 function approvalInterrupt(id = 'approval', generation = 1): ToolApprovalInterrupt<typeof approvalTool> {
@@ -135,14 +158,14 @@ describe('H5 Agent UI', () => {
       expect(wrapper.find('.agent-loading').exists()).toBe(false)
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 
-      await wrapper.setProps({ snapshot: { ...snapshot, interruptState: { interrupts: [], interruptErrors: [], resuming: false } } })
+      await wrapper.setProps({ snapshot: { ...snapshot, interruptState: { interrupts: [], interruptErrors: [], hasPendingInterrupts: false, resuming: false } } })
       expect(wrapper.get('.agent-stream').attributes('data-status')).toBe('completed')
       expect(wrapper.get('.agent-markdown').text()).toBe('保留回答')
       expect(wrapper.get('.agent-markdown').attributes('data-final')).toBe('true')
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
       expect(wrapper.find('.agent-ui__cursor').exists()).toBe(false)
 
-      await wrapper.setProps({ snapshot: { ...snapshot, status: 'error', error: new Error('连接中断'), interruptState: { interrupts: [], interruptErrors: [], resuming: false } } })
+      await wrapper.setProps({ snapshot: { ...snapshot, status: 'error', error: new Error('连接中断'), interruptState: { interrupts: [], interruptErrors: [], hasPendingInterrupts: false, resuming: false } } })
       expect(wrapper.get('[role="alert"]').text()).toContain('连接中断')
       await wrapper.get('[role="alert"] button').trigger('click')
       expect(wrapper.emitted('retry')).toEqual([[]])

@@ -123,7 +123,7 @@ export function agentConversationHistory(snapshot: ChatClientSnapshot): UIMessag
 
 export function agentSnapshotStatus(snapshot: ChatClientSnapshot): AgentStreamStatus {
   if (snapshot.error || snapshot.status === 'error') { return 'failed' }
-  if (snapshot.interruptState.resuming || snapshot.interruptState.interrupts.length > 0 || snapshot.interruptState.interruptErrors.length > 0) {
+  if (snapshot.interruptState.resuming || snapshot.interruptState.interrupts.length > 0 || snapshot.interruptState.interruptErrors.length > 0 || snapshot.interruptState.hasPendingInterrupts) {
     return 'waiting'
   }
   if (snapshot.isLoading || snapshot.status === 'submitted' || snapshot.status === 'streaming') {
@@ -182,6 +182,17 @@ function structuredOutputSummary(part: AgentStructuredOutputPart): string {
 }
 
 type AgentTranscriptDetail = 'full' | 'summary'
+
+/**
+ * Structural subset of the UI selector's selected message.
+ * `ChatUISelectedMessage` is no longer re-exported from `@tanstack/ai-client/ui`,
+ * and its `message` field is only read for id/role during rendering.
+ */
+interface AgentSelectedMessage {
+  message: Pick<UIMessage, 'id' | 'role'>
+  parts: readonly ChatUISelectedPart[]
+}
+
 const subagentLabels = {
   running: '进行中',
   finished: '已完成',
@@ -228,7 +239,7 @@ function selectedTool(selected: ChatUISelectedPart, detail: AgentTranscriptDetai
   return undefined
 }
 
-function renderMessage(selected: { message: Pick<UIMessage, 'id' | 'role'>; parts: readonly ChatUISelectedPart[] }, status: AgentStreamStatus, detail: AgentTranscriptDetail): AgentRenderedMessage {
+function renderMessage(selected: AgentSelectedMessage, status: AgentStreamStatus, detail: AgentTranscriptDetail): AgentRenderedMessage {
   const message = selected.message
   const segments: AgentMessageSegment[] = []
   for (const [index, selectedPart] of selected.parts.entries()) {

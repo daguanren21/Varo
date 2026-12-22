@@ -57,6 +57,31 @@ describe('TanStack presentation boundaries', () => {
     finally { client.dispose() }
   })
 
+  it('reports waiting while client-owned pending interrupts have no bound interrupts yet', () => {
+    const client = new ChatClient({
+      threadId: 'pending-interrupts',
+      tools: [approvalTool],
+      connection: stream(async function* () {}),
+      initialMessages: [
+        { id: 'answer', role: 'assistant', parts: [{ type: 'text', content: '等待确认' }] },
+      ],
+    })
+    try {
+      const base = client.getSnapshot()
+      const pending: typeof base = {
+        ...base,
+        interruptState: { ...base.interruptState, hasPendingInterrupts: true },
+      }
+      expect(pending.interruptState.interrupts).toEqual([])
+      expect(pending.interruptState.interruptErrors).toEqual([])
+      expect(pending.interruptState.resuming).toBe(false)
+      expect(agentSnapshotProjection(base).status).toBe('completed')
+      expect(agentSnapshotProjection(pending).status).toBe('waiting')
+      expect(agentSnapshotProjection(pending).messageFinal).toBe(true)
+    }
+    finally { client.dispose() }
+  })
+
   it('keeps SDK validation errors recoverable and retries the same interrupted transaction', async () => {
     let resumeAttempts = 0
     const submitted: unknown[] = []

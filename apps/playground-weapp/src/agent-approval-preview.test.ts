@@ -59,7 +59,7 @@ function mountApprovals(...interrupts: ToolApprovalInterrupt<typeof tool>[]) {
   const client = new ChatClient({ threadId: 'thread', tools: [tool], connection: stream(async function* () {}) })
   const snapshot: ChatClientSnapshot<readonly (typeof tool)[]> = {
     ...client.getSnapshot(),
-    interruptState: { interrupts, interruptErrors: [], resuming: false },
+    interruptState: { interrupts, interruptErrors: [], hasPendingInterrupts: interrupts.length > 0, resuming: false },
   }
   client.dispose()
   return mount(AgentEventRenderer, { props: { snapshot } })
