@@ -29,11 +29,11 @@ importers:
         specifier: ^1001.0.1
         version: 1001.0.1
       '@tanstack/ai':
-        specifier: 1.4.0
-        version: 1.4.0(zod@4.6.7)
+        specifier: 1.15.0
+        version: 1.15.0(zod@4.6.7)
       '@tanstack/ai-client':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.6.0
+        version: 1.6.0(zod@4.6.7)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -110,11 +110,11 @@ importers:
   apps/docs:
     dependencies:
       '@tanstack/ai':
-        specifier: 1.4.0
-        version: 1.4.0(zod@4.6.7)
+        specifier: 1.15.0
+        version: 1.15.0(zod@4.6.7)
       '@tanstack/ai-client':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.6.0
+        version: 1.6.0(zod@4.6.7)
       '@varo-ui/ai':
         specifier: workspace:^
         version: link:../../packages/agent-core
@@ -217,11 +217,11 @@ importers:
   apps/playground-h5:
     dependencies:
       '@tanstack/ai':
-        specifier: 1.4.0
-        version: 1.4.0(zod@4.6.7)
+        specifier: 1.15.0
+        version: 1.15.0(zod@4.6.7)
       '@tanstack/ai-client':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.6.0
+        version: 1.6.0(zod@4.6.7)
       '@varo-ui/ai':
         specifier: workspace:^
         version: link:../../packages/agent-core
@@ -272,11 +272,11 @@ importers:
   apps/playground-weapp:
     dependencies:
       '@tanstack/ai':
-        specifier: 1.4.0
-        version: 1.4.0(zod@4.6.7)
+        specifier: 1.15.0
+        version: 1.15.0(zod@4.6.7)
       '@tanstack/ai-client':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.6.0
+        version: 1.6.0(zod@4.6.7)
       '@varo-ui/ai':
         specifier: workspace:^
         version: link:../../packages/agent-core
@@ -4569,17 +4569,17 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/ai-client@1.1.0':
-    resolution: {integrity: sha512-XMTdKzB9JG851Sztd/ywaL9D9Mw5DS87nV2i+5/Yq9dT+JKMcGoXCriztyO+djwxHu5ZGY32o9o29zbMMBo9VQ==}
+  '@tanstack/ai-client@1.6.0':
+    resolution: {integrity: sha512-invej7Sxdi+sIfoWaCS/CEQ53X/ZdJeHlRKHmBbczAqMPLqDksOpPFZUhhG7qNuznA+NqQVpfVnQXDYIUIDGmg==}
 
-  '@tanstack/ai-event-client@1.0.1':
-    resolution: {integrity: sha512-IURnn4oRKJbtbAuC3GcXRcuKHi8DrPmwuACqaTq6ApSGlyJyHhq0NTksKEmzql2Z12+njFjsKSXG9c7UbSHTxg==}
+  '@tanstack/ai-event-client@1.2.0':
+    resolution: {integrity: sha512-TvGe2ph27AiDjqCbERQu7ots/Q1E747JO5oPigw/t3wG0H9BRGmobPQGVI7ti4hjx3dcHTzOKgBweeyzTxQqRg==}
 
-  '@tanstack/ai-utils@1.1.0':
-    resolution: {integrity: sha512-li47v/794azVLourgteS/+jjH/ZF+cIp/3RMVA1VybtKAFiMy3ZGxREU10OzfUghMzYLdfpK2l6ahvlWxNVHug==}
+  '@tanstack/ai-utils@1.2.0':
+    resolution: {integrity: sha512-qIq7PMGwo9G6KBxh0XwJeT/LI88exq0ixbq+seMrEW6Mpz3rAOaxcqf6lT5gBndaWG9Ede8QdCzVcmL2dldQDg==}
 
-  '@tanstack/ai@1.4.0':
-    resolution: {integrity: sha512-3f0D9gFCk8LUe9qAPCsRkjlXU2bqbIKKMGGo9P6Q6O0vR+5/0N/J3x1J2QWYY8L3LNvJliZBDnutudEIRzNU8w==}
+  '@tanstack/ai@1.15.0':
+    resolution: {integrity: sha512-Rf0vtWvErq8GbB4pCgiOjSilw0HnkviFetRfObRWA+pgVxZB0ct6fbqX0+xSeZ7iR9z8kN2oqhDKYxQnj9GW0w==}
     engines: {node: '>=18'}
     peerDependencies:
       '@opentelemetry/api': '>=1.9.0'
@@ -12834,29 +12834,29 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
 
-  '@tanstack/ai-client@1.1.0(zod@4.6.7)':
+  '@tanstack/ai-client@1.6.0(zod@4.6.7)':
     dependencies:
-      '@tanstack/ai': 1.4.0(zod@4.6.7)
-      '@tanstack/ai-event-client': 1.0.1
-      '@tanstack/ai-utils': 1.1.0
+      '@tanstack/ai': 1.15.0(zod@4.6.7)
+      '@tanstack/ai-event-client': 1.2.0
+      '@tanstack/ai-utils': 1.2.0
       '@tanstack/store': 0.11.2
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - zod
 
-  '@tanstack/ai-event-client@1.0.1':
+  '@tanstack/ai-event-client@1.2.0':
     dependencies:
       '@tanstack/devtools-event-client': 0.4.4
 
-  '@tanstack/ai-utils@1.1.0': {}
+  '@tanstack/ai-utils@1.2.0': {}
 
-  '@tanstack/ai@1.4.0(zod@4.6.7)':
+  '@tanstack/ai@1.15.0(zod@4.6.7)':
     dependencies:
       '@ag-ui/core': 1.0.0(zod@4.6.7)
       '@cfworker/json-schema': 4.1.6
       '@standard-schema/spec': 1.1.0
-      '@tanstack/ai-event-client': 1.0.1
-      '@tanstack/ai-utils': 1.1.0
+      '@tanstack/ai-event-client': 1.2.0
+      '@tanstack/ai-utils': 1.2.0
       fast-json-patch: 3.1.1
       partial-json: 0.1.7
     transitivePeerDependencies:

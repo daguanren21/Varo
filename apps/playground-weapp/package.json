@@ -25,8 +25,8 @@
     "test:contracts": "vitest run --config ../../vitest.config.ts --dir contracts --environment node --passWithNoTests=false"
   },
   "dependencies": {
-    "@tanstack/ai": "1.4.0",
-    "@tanstack/ai-client": "1.1.0",
+    "@tanstack/ai": "1.15.0",
+    "@tanstack/ai-client": "1.6.0",
     "@varo-ui/ai": "workspace:^",
     "@varo-ui/headless": "workspace:*",
     "@varo-ui/theme": "workspace:*",

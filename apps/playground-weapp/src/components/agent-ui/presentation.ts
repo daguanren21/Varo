@@ -1,5 +1,5 @@
 import type { ChatClientSnapshot, UIMessage } from '@tanstack/ai-client'
-import type { ChatUIInterrupt, ChatUISelectedMessage, ChatUISelectedPart } from '@tanstack/ai-client/ui'
+import type { ChatUIInterrupt, ChatUISelectedPart } from '@tanstack/ai-client/ui'
 import type { AgentConversationEntry, AgentPartStatus, AgentStreamStatus, AgentToolPart, AgentTraceStep } from '../agent-ui/types'
 import { selectChatUI } from '@tanstack/ai-client/ui'
 
@@ -228,7 +228,7 @@ function selectedTool(selected: ChatUISelectedPart, detail: AgentTranscriptDetai
   return undefined
 }
 
-function renderMessage(selected: ChatUISelectedMessage, status: AgentStreamStatus, detail: AgentTranscriptDetail): AgentRenderedMessage {
+function renderMessage(selected: { message: Pick<UIMessage, 'id' | 'role'>; parts: readonly ChatUISelectedPart[] }, status: AgentStreamStatus, detail: AgentTranscriptDetail): AgentRenderedMessage {
   const message = selected.message
   const segments: AgentMessageSegment[] = []
   for (const [index, selectedPart] of selected.parts.entries()) {
