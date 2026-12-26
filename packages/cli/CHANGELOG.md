@@ -1,5 +1,19 @@
 # @varo-ui/cli
 
+## 3.1.0
+
+### Minor Changes
+
+- Precompile Weapp A2UI catalogs and protocol validators using the `@varo-ui/weapp/a2ui` build entry. Install editable native renderers from the Registry.
+
+- 为 VFixedNav 新增微信小程序原生实现，支持左右停靠、安全区留白、展开菜单和角标。保留 H5 的行为，选择后的导航由应用决定。
+
+### Patch Changes
+
+- Update Markdown parsing and Registry installation dependencies. Keep Agent input blocked during pending client tools, and align the optional A2UI renderer with its matching Wevu runtime and catalog compiler. Upgrade the A2UI runtime and build dependencies together as reported by the CLI.
+
+- Update Agent Markdown rendering and the dependencies used by the Registry installer and H5 styling.
+
 ## 3.0.1
 
 ### Patch Changes
