@@ -70,7 +70,10 @@ test.describe('native B1 Chat Blocks', { platforms: nativePlatforms }, () => {
     await expect(miniProgram.locator(stateXPath)).toContainText('status=ready;')
     await expect(priorTools).toHaveAttribute('aria-expanded', 'true')
     await expect(miniProgram.locator(composerXPath)).toHaveValue('')
-    await screen.getByRole('button', { name: '新建会话' }).tap()
+    // The SDK reports ready before it clears isLoading and the native button updates.
+    const newConversation = screen.getByRole('button', { name: '新建会话' })
+    await expect(newConversation).toBeEnabled()
+    await newConversation.tap()
     await expect(miniProgram.locator(stateXPath)).toContainText('history=new;')
     await expect(screen.getByRole('button', { name: '已保存的写作建议' })).toHaveAttribute('aria-pressed', 'false')
     await expect(miniProgram.locator('//*[@data-chat-state="empty"]')).toBeVisible()

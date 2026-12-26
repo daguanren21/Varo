@@ -185,7 +185,9 @@ test.describe('native B3 Model Compare', { platforms: nativePlatforms }, () => {
     await expect(miniProgram.locator(leftLifecycle)).toContainText('cleanups=1;active=false;timers=0')
     await expect(miniProgram.locator(classXPath('agent-stream'))).toContainText('boat(4)')
     await expect(miniProgram.locator(rightLifecycle)).toContainText('steps=0;cleanups=0;active=false;timers=0')
-    await screen.getByRole('button', { name: '新建会话' }).tap()
+    const newConversation = screen.getByRole('button', { name: '新建会话' })
+    await expect(newConversation).toBeEnabled()
+    await newConversation.tap()
     await expect(input).toHaveValue('')
     await expect(miniProgram.locator('//*[@data-chat-state="empty"]')).toBeVisible()
     if (miniProgram.mode === 'devtools') { await miniProgram.screenshot('model-selector-ordinary-chat') }
