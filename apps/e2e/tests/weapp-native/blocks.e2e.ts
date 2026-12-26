@@ -1,7 +1,7 @@
 import { expect } from 'e2e'
 import { blockEntries, classXPath, dataArray, dataRecord, expectToast, showBlock, test, touchTarget } from './fixtures'
 
-test.describe('native Block controls', { platforms: ['weapp-devtools'], requires: ['miniProgram'] }, () => {
+test.describe('native Block controls', { platforms: ['weapp-devtools'] }, () => {
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   for (const block of blockEntries) {

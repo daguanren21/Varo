@@ -21,10 +21,10 @@ function allowsAction(node: A2uiSurfaceNode, id: string): boolean {
 }
 
 export function createA2uiSession({ onSurfaces, onAction }: SessionListeners): A2uiSession {
-  let views: A2uiSurfaceView[] = []
+  let views: A2uiSurfaceView[] | undefined = []
   const session = createWevuSession({
     catalog,
-    onAction,
+    onAction: message => onAction(message),
     onSurfaces(next) {
       views = next.flatMap(({ id, root }) => {
         const node = toVaroNode(root)
@@ -35,16 +35,23 @@ export function createA2uiSession({ onSurfaces, onAction }: SessionListeners): A
   })
 
   return {
-    receive: session.receive,
+    receive(message) {
+      if (!views) { return }
+      // The renderer accepts one state transition, not the SDK's batch transport.
+      if (Array.isArray(message) || (message !== null && typeof message === 'object' && Object.hasOwn(message, 'messages'))) {
+        throw new TypeError('Expected one A2UI 1.0 surface state message.')
+      }
+      session.receive(message)
+    },
     async interact(surfaceId, event) {
       if (event.type === 'action') {
-        const surface = views.find(view => view.id === surfaceId)
+        const surface = views?.find(view => view.id === surfaceId)
         if (!surface || !allowsAction(surface.root, event.nodeId)) { return }
       }
       await session.interact(surfaceId, event)
     },
     dispose() {
-      views = []
+      views = undefined
       session.dispose()
     },
   }

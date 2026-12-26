@@ -3,7 +3,7 @@ import { expectRoute, nativePlatforms, test } from './fixtures'
 
 const root = '//*[@id="application-blocks-demo"]'
 
-test.describe('native B4 Application Blocks', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B4 Application Blocks', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/application/index')
     await expectRoute(miniProgram, '/blocks-lab/application/index')

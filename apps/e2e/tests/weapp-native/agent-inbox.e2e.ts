@@ -5,7 +5,7 @@ const formatTask = '//*[@data-inbox-task="format"]'
 const sourceTask = '//*[@data-inbox-task="sources"]'
 const detail = '//*[@data-agent-inbox-demo="task"]'
 
-test.describe('native Agent Inbox and Decision Card', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native Agent Inbox and Decision Card', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/agent-inbox-demo/index')
     await expectRoute(miniProgram, '/pages/agent-inbox-demo/index')

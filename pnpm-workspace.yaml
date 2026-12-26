@@ -6,12 +6,10 @@ packages:
 autoInstallPeers: false
 
 minimumReleaseAge: 0
+
 overrides:
-  undici: 7.30.5
-  # The compiler's declaration plugin supports Vue language tooling 3.3, not 3.4.
-  weapp-vite@7.12.2>@vue/language-core: ~3.3.14
-  weapp-vite@7.12.2>vue-tsc: ~3.3.14
-  '@weapp-vite/volar@2.2.7>@vue/language-core': ~3.3.14
+  # oxfmt pins a worker pool vulnerable to prototype pollution in worker options.
+  oxfmt@0.35.0>tinypool: 2.1.2
 
 versioning:
   fixed:
@@ -32,6 +30,6 @@ allowBuilds:
   '@parcel/watcher': true
 
 patchedDependencies:
-  '@devframes/agentic@1.2.3': patches/@devframes__agentic@1.2.3.patch
-  '@e2e-dev/web@0.13.0': patches/@e2e-dev__web@0.13.0.patch
-  devframe@1.2.3: patches/devframe@1.2.3.patch
+  '@devframes/agentic@1.6.0': patches/@devframes__agentic@1.6.0.patch
+  '@e2e-dev/web@0.17.2': patches/@e2e-dev__web@0.17.2.patch
+  devframe@1.6.0: patches/devframe@1.6.0.patch

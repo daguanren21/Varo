@@ -1,0 +1,71 @@
+diff --git a/dist/engine.js b/dist/engine.js
+index c92fe8496db806ba3a38898c38750e6d60d4c52c..6bbe219994f39dfc1b09daaef79e5358c050a7ba 100644
+--- a/dist/engine.js
++++ b/dist/engine.js
+@@ -66,6 +66,9 @@ export function web(options = {}) {
+         validatePixelSize('web({ viewport })', options.viewport);
+     if (options.deviceScaleFactor !== undefined)
+         validateDeviceScaleFactor(options);
++    if (options.fullPageScreenshots !== undefined && typeof options.fullPageScreenshots !== 'boolean') {
++        throw new ConfigurationError('INVALID_CONFIG', 'web({ fullPageScreenshots }) must be a boolean');
++    }
+     if (options.screencast !== undefined)
+         validateScreencast(options.screencast);
+     if (options.webmcp !== undefined)
+@@ -149,6 +152,7 @@ const WEB_OPTION_KEYS = Object.keys({
+     chromiumSandbox: true,
+     viewport: true,
+     deviceScaleFactor: true,
++    fullPageScreenshots: true,
+     screencast: true,
+     connect: true,
+     headers: true,
+diff --git a/dist/surface.d.ts b/dist/surface.d.ts
+index 7e2793cc5c4e8dfbbfc3cfee6eef370595b9102e..8a0c999fefe2d941b7d97c7f3f36c7cce895ae90 100644
+--- a/dist/surface.d.ts
++++ b/dist/surface.d.ts
+@@ -106,6 +106,8 @@ export interface WebOptions {
+      * refuses it.
+      */
+     readonly deviceScaleFactor?: number;
++    /** Capture the full document in screenshot artifacts; observation pixels stay viewport-sized. Defaults to false. */
++    readonly fullPageScreenshots?: boolean;
+     /**
+      * How the engine's own screencast records an attempt that records video.
+      * A browser provider that records (`BrowserProvider.record`) records in
+@@ -235,6 +237,7 @@ export declare class PlaywrightSurface {
+     private readonly usedContexts;
+     private readonly viewport;
+     private readonly deviceScaleFactor;
++    private readonly fullPageScreenshots;
+     private readonly screencast;
+     /** Injected request headers, names lowercased so they replace the browser's own of the same name. */
+     private readonly headers;
+diff --git a/dist/surface.js b/dist/surface.js
+index 0af80662ce283609713b0261966ef04c5b7fea5f..108970f2d01f3a8e256a0c43b3ba254751d27376 100644
+--- a/dist/surface.js
++++ b/dist/surface.js
+@@ -74,6 +74,7 @@ export class PlaywrightSurface {
+     usedContexts = new Set();
+     viewport;
+     deviceScaleFactor;
++    fullPageScreenshots;
+     screencast;
+     /** Injected request headers, names lowercased so they replace the browser's own of the same name. */
+     headers;
+@@ -123,6 +124,7 @@ export class PlaywrightSurface {
+         this.launch = options.webmcp === true ? webmcpLaunch(this.browserName) : {};
+         this.viewport = options.viewport === undefined ? DEFAULT_VIEWPORT : options.viewport;
+         this.deviceScaleFactor = options.deviceScaleFactor;
++        this.fullPageScreenshots = options.fullPageScreenshots ?? false;
+         this.screencast = options.screencast ?? {};
+         this.headers = options.headers === undefined ? undefined : lowercaseNames(options.headers);
+         this.credentialOrigins = options.credentialOrigins;
+@@ -1127,6 +1129,7 @@ export class PlaywrightSurface {
+                         path: absolute,
+                         timeout: Math.max(1, deadline.remaining()),
+                         caret: 'initial',
++                        fullPage: this.fullPageScreenshots,
+                         ...maskOptions(masks),
+                     }));
+                     return relative;

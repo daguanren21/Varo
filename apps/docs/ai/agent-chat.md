@@ -55,7 +55,9 @@ function newConversation() {
 
 原生输入在 `busy` 时可编辑但不能提交，`disabled` 才禁用编辑；H5 在 `busy` 时禁用输入。原生 playground 的 `pages/chat-prompt/index` 用原生组件演示本地草稿、应用拒绝或接受更新、外部清空及忙碌期间保留草稿，不使用 jsdom 模拟布局。
 
-此示例只保存静态本地消息，不连接模型。接入活动聊天时由 TanStack AI 持有消息和 abort；`snapshot` 直接传入 `client.getSnapshot()` / 订阅获得的真实 `ChatClientSnapshot`。`busy` 从 SDK `isLoading`、待处理的 `interruptState.interrupts` 和 `interruptState.resuming` 投影，不向 SDK 写入展示状态。将 `submit`、`stop`、`retry` 接到 SDK `sendMessage`、`stop`、`reload`，由应用决定新建会话和关闭策略；不要在 UI 中再建 reducer。`messages` 保留静态历史展示契约，不是第二份活动 transcript。禁用输入不会阻止忙碌时停止。Block 只在距底部 64px 内跟随内容增长，向上阅读时保留滚动位置。接入示例见 [AI 指南](./index) 与 [AgentEventRenderer](./event-renderer)。
+此示例只保存静态本地消息，不连接模型。接入活动聊天时由 TanStack AI 持有消息和 abort；`snapshot` 直接传入 `client.getSnapshot()` 或订阅获得的真实 `ChatClientSnapshot`。从 `src/components/agent-ui/presentation` 导入 `agentInputBlocked`，将 `busy` 绑定到 `agentInputBlocked(snapshot)`。即使没有可见审批，客户端工具仍可能阻止新输入。升级已有项目时，按 CLI 输出更新 `@tanstack/ai-client`，确保 `interruptState` 提供 `hasPendingInterrupts`。
+
+将 `submit`、`stop`、`retry` 接到 SDK `sendMessage`、`stop`、`reload`，由应用决定新建会话和关闭策略；不要在 UI 中再建 reducer。`messages` 保留静态历史展示契约，不是第二份活动 transcript。禁用输入不会阻止忙碌时停止。Block 只在距底部 64px 内跟随内容增长，向上阅读时保留滚动位置。接入示例见 [AI 指南](./index) 与 [AgentEventRenderer](./event-renderer)。
 
 ### 原生工具预览 {#native-tool-previews}
 

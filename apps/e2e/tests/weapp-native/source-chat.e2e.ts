@@ -6,7 +6,7 @@ const composerXPath = '//textarea[@placeholder="给 Agent 发送消息…"]'
 const retrievalXPath = classXPath('agent-retrieval')
 const receiptsXPath = classXPath('agent-source-receipt')
 
-test.describe('native B2 Source Chat', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B2 Source Chat', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/source-chat/index')
     await expectRoute(miniProgram, '/pages/source-chat/index')

@@ -4,7 +4,7 @@ import { expectRoute, nativePlatforms, test } from './fixtures'
 const stateXPath = '//*[@data-marketing-demo="state"]'
 const demoXPath = '//*[@aria-label="Marketing Blocks lab"]'
 
-test.describe('native B4 Marketing Blocks', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B4 Marketing Blocks', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/marketing/index')
     await expectRoute(miniProgram, '/blocks-lab/marketing/index')

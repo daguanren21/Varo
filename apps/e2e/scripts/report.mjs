@@ -4,7 +4,7 @@
  * @property {string[]} titlePath
  * @property {string} target
  * @property {'run' | 'skip'} disposition
- * @property {string} [skipReason]
+ * @property {string} [reason]
  */
 
 function pairKey(file, titlePath, target) {
@@ -43,7 +43,7 @@ export function validateSelection(selection, targets, requiredPairs) {
     keys.add(key)
     selectedTargets.add(pair.target)
     if (pair.disposition !== 'run') {
-      throw new Error(`A required test is not runnable: ${pair.file} [${pair.target}]: ${pair.skipReason ?? pair.disposition}`)
+      throw new Error(`A required test is not runnable: ${pair.file} [${pair.target}]: ${pair.reason ?? pair.disposition}`)
     }
   }
   for (const target of targets) {
@@ -96,7 +96,7 @@ export function inspectReport(report, requiredPairs, { startedAt, exitCode }) {
     const label = `${result.file} › ${result.titlePath?.join(' › ')} [${result.targetId}]`
     if (!required.has(key)) {
       // The framework includes the other platform's deliberately inapplicable
-      // pairs. Focus, tags, grep, shards and missing capabilities are not that.
+      // pairs. Focus, tags, grep and shards are not that.
       if (result.selected === false && result.skip?.cause === 'platform-unavailable') {
         continue
       }
@@ -117,6 +117,9 @@ export function inspectReport(report, requiredPairs, { startedAt, exitCode }) {
       continue
     }
     const attempt = attempts[0]
+    if (attempt.expectedFailure) {
+      errors.push(`Required test was marked as an expected failure: ${label}`)
+    }
     if (attempt.status !== 'passed' || attempt.cleanup !== 'complete'
       || attempt.error || !Array.isArray(attempt.secondaryErrors) || attempt.secondaryErrors.length !== 0) {
       errors.push(`Required test has a failed attempt or incomplete cleanup: ${label}`)

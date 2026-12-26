@@ -1,7 +1,7 @@
+import { EngineError } from '@e2e-dev/core/engine'
 import { Element, Launcher, MiniProgram, Page } from '@weapp-vite/miniprogram-automator'
-import { EngineError } from 'e2e/engine'
 
-// 1.2.23's headless provider returns its public testing handles, not MiniProgram.
+// The headless provider returns its public testing handles, not MiniProgram.
 // Keep this boundary explicit: in particular it has no layout, touch, or pixels.
 export interface HeadlessNode {
   attr: (name: string) => Promise<string | undefined>

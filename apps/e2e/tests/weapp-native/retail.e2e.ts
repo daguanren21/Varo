@@ -20,7 +20,7 @@ async function collection(miniProgram: MiniProgramFixture, route: string): Promi
   for (const name of collectionNames) { expect(texts.some(text => text.includes(name))).toBe(true) }
 }
 
-test.describe('native retail', { platforms: ['weapp-headless'], requires: ['miniProgram'] }, () => {
+test.describe('native retail', { platforms: ['weapp-headless'] }, () => {
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   for (const route of ['/retail-goods/list/index', '/retail-goods/result/index']) {

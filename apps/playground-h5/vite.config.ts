@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
-import { attachmentDemoPlugin } from './scripts/attachment-demo'
+import { attachmentDemoPlugin } from './scripts/attachment-demo.ts'
 
 const root = import.meta.dirname
 

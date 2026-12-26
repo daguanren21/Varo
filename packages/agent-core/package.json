@@ -49,8 +49,8 @@
     "test": "vitest run --config ../../vitest.config.ts --dir . --passWithNoTests"
   },
   "dependencies": {
-    "markstream-core": "^2.0.36",
-    "stream-markdown-parser": "1.2.34"
+    "markstream-core": "^2.0.42",
+    "stream-markdown-parser": "1.2.40"
   },
   "devDependencies": {
     "base64-js": "1.5.1"

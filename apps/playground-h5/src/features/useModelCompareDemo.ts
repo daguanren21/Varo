@@ -1,13 +1,13 @@
 import type { StreamChunk } from '@tanstack/ai'
 import type { ChatClientSnapshot } from '@tanstack/ai-client'
 import type { ChatUIInterrupt } from '@tanstack/ai-client/ui'
-import { EventType } from '@tanstack/ai/client'
-import { ChatClient, stream } from '@tanstack/ai-client'
 import type { AgentModelOption } from '../components/agent-ui/agent-model-selector.types'
 import type { AgentCompareApprovalIntent, AgentCompareModelIntent, AgentCompareRunIntent, AgentCompareSide, AgentCompareState } from '../components/blocks/agent-model-compare.types'
+import { ChatClient, stream } from '@tanstack/ai-client'
+import { EventType } from '@tanstack/ai/client'
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
 import { availableModel } from '../components/agent-ui/agent-model-selector.types'
-import { agentCanResolveApproval, agentConversationHistory, agentSnapshotProjection } from '../components/agent-ui/presentation'
+import { agentCanResolveApproval, agentConversationHistory, agentInputBlocked, agentSnapshotProjection } from '../components/agent-ui/presentation'
 
 const catalog: AgentModelOption[] = [
   { id: 'uppercase', label: '本地大写转换', available: true },
@@ -52,7 +52,7 @@ export function useModelCompareDemo() {
         const words = request.split(/\s+/u)
         for (let index = 0; index < words.length; index++) {
           let resolve!: () => void
-          const promise = new Promise<void>(done => { resolve = done })
+          const promise = new Promise<void>((done) => { resolve = done })
           const finish = () => {
             clearTimeout(timer)
             signal?.removeEventListener('abort', finish)
@@ -82,13 +82,16 @@ export function useModelCompareDemo() {
     let client = new ChatClient({ threadId: `varo-model-compare-${id}-${++threadSequence}`, connection })
     const snapshot = shallowRef<ChatClientSnapshot>(client.getSnapshot())
     let unsubscribe = client.subscribeSnapshot(() => { snapshot.value = client.getSnapshot() })
-    const pending = computed(() => snapshot.value.isLoading || snapshot.value.interruptState.resuming || snapshot.value.interruptState.interrupts.length > 0 || snapshot.value.interruptState.interruptErrors.length > 0)
+    const pending = computed(() => agentInputBlocked(snapshot.value))
     const state = computed<AgentCompareState>(() => {
       return {
-        label: id === 'left' ? '左侧' : '右侧', modelId: modelId.value,
+        label: id === 'left' ? '左侧' : '右侧',
+        modelId: modelId.value,
         messages: agentConversationHistory(snapshot.value),
         snapshot: snapshot.value,
-        busy: pending.value, error: snapshot.value.error?.message, retryable: !pending.value && Boolean(lastRequest) && snapshot.value.status === 'error',
+        busy: pending.value,
+        error: snapshot.value.error?.message,
+        retryable: !pending.value && Boolean(lastRequest) && snapshot.value.status === 'error',
         outcome: outcome.value,
         metrics: showMetrics.value && elapsed.value != null ? { latencyMs: elapsed.value } : undefined,
       }

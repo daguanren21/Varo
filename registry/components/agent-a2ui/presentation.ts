@@ -25,8 +25,6 @@ export type A2uiSurfaceView = { id: string, root: A2uiSurfaceNode }
 export type A2uiInteraction = { type: 'input', nodeId: string, value: string } | { type: 'action', nodeId: string }
 /* eslint-enable ts/consistent-type-definitions */
 
-type NativeNode = A2uiNode & { readonly writableBindings: readonly string[] }
-
 function textOf(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
@@ -72,7 +70,7 @@ export function toVaroNode(node: A2uiNode): A2uiSurfaceNode | null {
         value: textOf(props.value),
         placeholder: textOf(props.placeholder),
         inputType: variant === 'number' ? 'number' : variant === 'obscured' ? 'password' : variant === 'longText' ? 'textarea' : 'text',
-        readonly: !(node as NativeNode).writableBindings?.includes('value'),
+        readonly: !node.writableBindings?.includes('value'),
       }
     }
     case 'Button': {

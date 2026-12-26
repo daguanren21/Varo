@@ -4,7 +4,7 @@ import { classXPath, nativePlatforms, test } from './fixtures'
 const composer = '//textarea[@aria-label="消息内容"]'
 const receipt = '//*[@data-prompt-demo="receipt"]'
 
-test.describe('native Chat prompt ownership', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native Chat prompt ownership', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/chat-prompt/index')
     await expect(miniProgram.locator(receipt)).toHaveText('提交 0 次：')

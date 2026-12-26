@@ -76,7 +76,7 @@ On WeChat, use an unpatched `weapp-vite` and `wevu` pair at 7.11.1 or newer with
 
 ### pnpm compatibility with weapp-vite 7.12.2 {#weapp-vite-pnpm-compatibility}
 
-If your project pins `weapp-vite` 7.12.2 (for example, with its matching A2UI release), merge these entries into the root `pnpm-workspace.yaml` before the first install. The declaration plugin supports Vue language tooling 3.3, but upstream ranges also resolve to 3.4. Varo's workspace overrides do not propagate through npm packages.
+Only if your project still pins `weapp-vite` 7.12.2, merge these entries into the root `pnpm-workspace.yaml` before the first install. Its declaration plugin supports Vue language tooling 3.3, but upstream ranges also resolve to 3.4. For [A2UI](../ai/agent-a2ui), install the matching compiler and runtime reported by the CLI without these overrides.
 
 ```yaml
 overrides:

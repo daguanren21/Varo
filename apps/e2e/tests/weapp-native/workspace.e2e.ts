@@ -4,7 +4,7 @@ import { classXPath, expectRoute, nativePlatforms, test } from './fixtures'
 
 const stateXPath = '//*[@data-workspace-demo="state"]'
 
-test.describe('native B2 Workspace', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B2 Workspace', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/agent-workspace-demo/index')
     await expectRoute(miniProgram, '/pages/agent-workspace-demo/index')

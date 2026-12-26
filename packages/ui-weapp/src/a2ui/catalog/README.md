@@ -38,6 +38,6 @@ binding and nested-slot signatures, mixin layouts, defaults and parsed outputs
 against the pinned full Core.
 
 The compiler follows the pinned loader behavior. Basic Catalog date/time
-`if`/`then` format annotations remain annotations because Core 0.16.1 does not
+`if`/`then` format annotations remain annotations because the pinned Core does not
 apply them while loading catalogs. The pinned loader does enforce `uri`, so the
 compiled validator enforces it too.

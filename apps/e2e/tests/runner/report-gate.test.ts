@@ -120,11 +120,18 @@ describe('required E2E verdicts against the installed real runner', () => {
     expect(verdict(flaky)).toEqual(expect.arrayContaining([expect.stringContaining('Required test did not pass')]))
   }, 60_000)
 
+  it('rejects an expected assertion failure even when the runner reports a pass', async () => {
+    const marked = await run('expected-failure')
+    expect(marked.exitCode, `${marked.stdout}\n${marked.stderr}`).toBe(0)
+    expect(marked.report?.run.results.some(result => result.status === 'passed' && result.expectedFailure)).toBe(true)
+    expect(verdict(marked)).toEqual([expect.stringContaining('marked as an expected failure')])
+  }, 60_000)
+
   it('rejects required tests skipped explicitly or removed by a real CLI filter', async () => {
     const skipped = await run('skip')
     expect(verdict(skipped)).toEqual(expect.arrayContaining([expect.stringContaining('Required test did not pass')]))
     const listing = await start('list', 'skip', '.e2e/skip-list').completion
-    expect(() => validateSelection(JSON.parse(listing.stdout), ['fixture'], requiredPairs)).toThrow('not runnable')
+    expect(() => validateSelection(JSON.parse(listing.stdout), ['fixture'], requiredPairs)).toThrow(/not runnable: .*Deliberately skipped required test/)
     const filteredListing = await start('list', 'pass', '.e2e/filter-list', ['--grep', 'counter accepts']).completion
     expect(() => validateSelection(JSON.parse(filteredListing.stdout), ['fixture'], requiredPairs)).toThrow('Missing required test selection')
 

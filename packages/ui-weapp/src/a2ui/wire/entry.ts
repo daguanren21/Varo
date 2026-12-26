@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { CORE_VERSION } from '../core/resolve.ts'
 import { renderWireModule } from './template.ts'
 
 export interface WireCompilerOptions {
@@ -14,8 +15,8 @@ interface CorePackageJson {
 
 export const wireCompilerContract = Object.freeze({
   packageName: '@a2ui/web_core',
-  version: '0.16.1',
-  packageJsonSha256: '66431b3d03c74b92abe3797c214ad7c30c3ad914bdb50b6d14eee9ccf01e4e81',
+  version: CORE_VERSION,
+  packageJsonSha256: '7a2817747b4c31f9317e9024fa0f06cca54b3d10d0998c02928c053d02db2c9d',
   schemaSha256: 'b260050b87d91e30977f58918d05023da974f3fe91f8289a0f5a8ca6f1852766',
   schemaPath: 'src/v1_0/schema/agent-to-renderer.js',
 })

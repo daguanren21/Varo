@@ -1,7 +1,7 @@
-import type { EngineSnapshot, LocatorExpression, OperationContext, SemanticNode } from 'e2e/engine'
+import type { EngineSnapshot, LocatorExpression, OperationContext, SemanticNode } from '@e2e-dev/core/engine'
 import type { LogicalNode, NativeNode, NativePage, NativeProgram } from './driver'
+import { OBSERVED_NAME_LIMIT, OBSERVED_TEXT_LIMIT, resolveExpression } from '@e2e-dev/core/engine'
 import { Element, Page } from '@weapp-vite/miniprogram-automator'
-import { OBSERVED_NAME_LIMIT, OBSERVED_TEXT_LIMIT, resolveExpression } from 'e2e/engine'
 import { currentPage, failure, findNodes, unsupported, xpathLiteral } from './driver'
 
 export interface NodeBinding {

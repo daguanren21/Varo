@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
 import type { ChatClientSnapshot, ToolApprovalInterrupt } from '@tanstack/ai-client'
-import { toolDefinition } from '@tanstack/ai/client'
 import { ChatClient, stream } from '@tanstack/ai-client'
+import { toolDefinition } from '@tanstack/ai/client'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { AgentApproval, AgentComposer, AgentConversation, AgentEventRenderer, AgentFileDiff, AgentMarkdown, AgentThinking } from './components/agent-ui'
-import AgentChat from './components/blocks/agent-chat.vue'
 import { agentConversationHistory } from './components/agent-ui/presentation'
+import AgentChat from './components/blocks/agent-chat.vue'
 
 const approvalTool = toolDefinition({ name: 'registry.inspect', description: 'UI approval fixture', needsApproval: true }).client()
 type ApprovalSnapshot = ChatClientSnapshot<Array<typeof approvalTool>, any>
@@ -21,16 +21,36 @@ function chatSnapshot(update: Partial<ApprovalSnapshot> = {}): ApprovalSnapshot 
 
 function approvalInterrupt(id = 'approval', generation = 1): ToolApprovalInterrupt<typeof approvalTool> {
   return {
-    id, interruptId: id, reason: 'tool-approval', message: '确认发布',
-    kind: 'tool-approval', threadId: 'ui-test', interruptedRunId: 'run', generation,
-    status: 'pending', errors: [], canResolve: true,
-    toolName: 'registry.inspect', toolCallId: 'tool', originalArgs: {},
+    id,
+    interruptId: id,
+    reason: 'tool-approval',
+    message: '确认发布',
+    kind: 'tool-approval',
+    threadId: 'ui-test',
+    interruptedRunId: 'run',
+    generation,
+    status: 'pending',
+    errors: [],
+    canResolve: true,
+    toolName: 'registry.inspect',
+    toolCallId: 'tool',
+    originalArgs: {},
     binding: {
-      v: 1, kind: 'tool-approval', interruptId: id, interruptedRunId: 'run', generation,
-      toolName: 'registry.inspect', toolCallId: 'tool', originalArgs: {},
-      inputSchemaHash: 'input', approvalSchemaHash: 'approval', responseSchemaHash: 'response',
+      v: 1,
+      kind: 'tool-approval',
+      interruptId: id,
+      interruptedRunId: 'run',
+      generation,
+      toolName: 'registry.inspect',
+      toolCallId: 'tool',
+      originalArgs: {},
+      inputSchemaHash: 'input',
+      approvalSchemaHash: 'approval',
+      responseSchemaHash: 'response',
     },
-    cancel: vi.fn(), clearResolution: vi.fn(), resolveInterrupt: vi.fn(),
+    cancel: vi.fn(),
+    clearResolution: vi.fn(),
+    resolveInterrupt: vi.fn(),
   }
 }
 
@@ -53,13 +73,15 @@ describe('H5 Agent UI', () => {
     const interrupt = approvalInterrupt()
     const snapshot = chatSnapshot({
       messages: [{
-        id: 'message', role: 'assistant', parts: [
+        id: 'message',
+        role: 'assistant',
+        parts: [
           { type: 'thinking', content: '检查 Registry' },
           { type: 'tool-call', id: 'tool', name: 'registry.inspect', arguments: '{}', state: 'complete', output: '双端通过' },
           { type: 'text', content: '**发布计划**' },
         ],
       }],
-      interruptState: { interrupts: [interrupt], interruptErrors: [], resuming: false },
+      interruptState: { interrupts: [interrupt], interruptErrors: [], hasPendingInterrupts: true, resuming: false },
     })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
 
@@ -80,7 +102,8 @@ describe('H5 Agent UI', () => {
         { id: 'old', role: 'assistant', parts: [{ type: 'text', content: '上一轮回答' }] },
         { id: 'new', role: 'user', parts: [{ type: 'text', content: '新的问题' }] },
       ],
-      status: 'submitted', isLoading: true,
+      status: 'submitted',
+      isLoading: true,
     })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
@@ -98,7 +121,9 @@ describe('H5 Agent UI', () => {
     const snapshot = chatSnapshot({
       interruptState: {
         interrupts: [{ ...interrupt, canResolve: state !== 'unresolvable', status: state === 'submitting' || state === 'staged' ? state : 'pending' }],
-        interruptErrors: [], resuming: state === 'resuming',
+        interruptErrors: [],
+        hasPendingInterrupts: true,
+        resuming: state === 'resuming',
       },
     })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
@@ -112,7 +137,7 @@ describe('H5 Agent UI', () => {
 
   it('shows an unbound AG-UI pause without pretending that generation is active', () => {
     const interrupt = { ...approvalInterrupt(), kind: 'unbound' as const, binding: undefined, canResolve: false as const }
-    const snapshot = chatSnapshot({ interruptState: { interrupts: [interrupt], interruptErrors: [], resuming: false } })
+    const snapshot = chatSnapshot({ interruptState: { interrupts: [interrupt], interruptErrors: [], hasPendingInterrupts: false, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       expect(wrapper.attributes('data-status')).toBe('waiting')
@@ -122,11 +147,10 @@ describe('H5 Agent UI', () => {
     finally { wrapper.unmount() }
   })
 
-
   it('preserves paused and stopped SDK output while surfacing real generation errors', async () => {
     const snapshot = chatSnapshot({
       messages: [{ id: 'message', role: 'assistant', parts: [{ type: 'text', content: '保留回答' }] }],
-      interruptState: { interrupts: [approvalInterrupt()], interruptErrors: [], resuming: false },
+      interruptState: { interrupts: [approvalInterrupt()], interruptErrors: [], hasPendingInterrupts: true, resuming: false },
     })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
@@ -135,14 +159,14 @@ describe('H5 Agent UI', () => {
       expect(wrapper.find('.agent-loading').exists()).toBe(false)
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 
-      await wrapper.setProps({ snapshot: { ...snapshot, interruptState: { interrupts: [], interruptErrors: [], resuming: false } } })
+      await wrapper.setProps({ snapshot: { ...snapshot, interruptState: { interrupts: [], interruptErrors: [], hasPendingInterrupts: false, resuming: false } } })
       expect(wrapper.get('.agent-stream').attributes('data-status')).toBe('completed')
       expect(wrapper.get('.agent-markdown').text()).toBe('保留回答')
       expect(wrapper.get('.agent-markdown').attributes('data-final')).toBe('true')
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
       expect(wrapper.find('.agent-ui__cursor').exists()).toBe(false)
 
-      await wrapper.setProps({ snapshot: { ...snapshot, status: 'error', error: new Error('连接中断'), interruptState: { interrupts: [], interruptErrors: [], resuming: false } } })
+      await wrapper.setProps({ snapshot: { ...snapshot, status: 'error', error: new Error('连接中断'), interruptState: { interrupts: [], interruptErrors: [], hasPendingInterrupts: false, resuming: false } } })
       expect(wrapper.get('[role="alert"]').text()).toContain('连接中断')
       await wrapper.get('[role="alert"] button').trigger('click')
       expect(wrapper.emitted('retry')).toEqual([[]])
@@ -154,14 +178,14 @@ describe('H5 Agent UI', () => {
 
   it.each(['replacement', 'removal', 'generation'] as const)('rejects an approval callback captured before %s', async (change) => {
     const original = approvalInterrupt('approval-a')
-    const snapshot = chatSnapshot({ interruptState: { interrupts: [original], interruptErrors: [], resuming: false } })
+    const snapshot = chatSnapshot({ interruptState: { interrupts: [original], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       const card = wrapper.getComponent(AgentApproval)
       const approve = card.vm.$.vnode.props!.onApprove as () => void
       const reject = card.vm.$.vnode.props!.onReject as () => void
       const replacement = change === 'generation' ? approvalInterrupt('approval-a', 2) : approvalInterrupt('approval-b')
-      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { interrupts: change === 'removal' ? [] : [replacement], interruptErrors: [], resuming: false } }) })
+      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { interrupts: change === 'removal' ? [] : [replacement], interruptErrors: [], hasPendingInterrupts: change !== 'removal', resuming: false } }) })
       expect(() => { approve(); reject() }).not.toThrow()
       expect(wrapper.emitted('approve')).toBeUndefined()
       expect(wrapper.emitted('reject')).toBeUndefined()
@@ -176,9 +200,16 @@ describe('H5 Agent UI', () => {
   it.each(['expired', 'stale', 'conflict', 'invalid-response-schema'] as const)('does not resolve an ineligible %s approval error', (code) => {
     const interrupt = approvalInterrupt()
     const snapshot = chatSnapshot({ interruptState: { interrupts: [{ ...interrupt, status: 'error', errors: [{
-      scope: 'item', source: 'server', code, message: '当前审批不可提交', retryable: false,
-      interruptId: interrupt.id, threadId: interrupt.threadId, interruptedRunId: interrupt.interruptedRunId, generation: interrupt.generation,
-    }] }], interruptErrors: [], resuming: false } })
+      scope: 'item',
+      source: 'server',
+      code,
+      message: '当前审批不可提交',
+      retryable: false,
+      interruptId: interrupt.id,
+      threadId: interrupt.threadId,
+      interruptedRunId: interrupt.interruptedRunId,
+      generation: interrupt.generation,
+    }] }], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       expect(wrapper.get('[role="alert"]').text()).toContain('当前审批不可提交')
@@ -193,9 +224,19 @@ describe('H5 Agent UI', () => {
     const interrupt = approvalInterrupt()
     const snapshot = chatSnapshot({ interruptState: {
       interrupts: [{ ...interrupt, status: 'error', errors: [{
-        scope: 'item', source: 'client', code: 'invalid-payload', message: '请输入确认说明', retryable: false,
-        interruptId: interrupt.id, threadId: interrupt.threadId, interruptedRunId: interrupt.interruptedRunId, generation: interrupt.generation,
-      }] }], interruptErrors: [], resuming: false,
+        scope: 'item',
+        source: 'client',
+        code: 'invalid-payload',
+        message: '请输入确认说明',
+        retryable: false,
+        interruptId: interrupt.id,
+        threadId: interrupt.threadId,
+        interruptedRunId: interrupt.interruptedRunId,
+        generation: interrupt.generation,
+      }] }],
+      interruptErrors: [],
+      hasPendingInterrupts: true,
+      resuming: false,
     } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
@@ -215,14 +256,29 @@ describe('H5 Agent UI', () => {
     const second = approvalInterrupt('b')
     const snapshot = chatSnapshot({
       messages: [{ id: 'answer', role: 'assistant', parts: [{ type: 'text', content: '保留中断回答' }] }],
-      status: 'error', error: new Error('恢复连接失败'),
+      status: 'error',
+      error: new Error('恢复连接失败'),
       interruptState: { interrupts: [first, { ...second, status: 'error', errors: [{
-        scope: 'item', source: 'server', code: 'conflict', message: '审批状态冲突', retryable: true,
-        interruptId: second.id, threadId: second.threadId, interruptedRunId: second.interruptedRunId, generation: second.generation,
+        scope: 'item',
+        source: 'server',
+        code: 'conflict',
+        message: '审批状态冲突',
+        retryable: true,
+        interruptId: second.id,
+        threadId: second.threadId,
+        interruptedRunId: second.interruptedRunId,
+        generation: second.generation,
       }] }], interruptErrors: [{
-        scope: 'batch', source: 'transport', code: 'transport', message: '恢复请求未送达', retryable: true,
-        threadId: first.threadId, interruptedRunId: first.interruptedRunId, generation: first.generation, interruptIds: [first.id, second.id],
-      }], resuming: false },
+        scope: 'batch',
+        source: 'transport',
+        code: 'transport',
+        message: '恢复请求未送达',
+        retryable: true,
+        threadId: first.threadId,
+        interruptedRunId: first.interruptedRunId,
+        generation: first.generation,
+        interruptIds: [first.id, second.id],
+      }], hasPendingInterrupts: true, resuming: false },
     })
     const wrapper = mount(AgentChat, { props: { snapshot } })
     try {
@@ -297,7 +353,8 @@ describe('H5 Agent UI', () => {
 
   it('keeps generation errors visible when only the application may offer retry', () => {
     const wrapper = mount(AgentEventRenderer, { props: {
-      snapshot: chatSnapshot({ status: 'error', error: new Error('连接中断') }), retryable: false,
+      snapshot: chatSnapshot({ status: 'error', error: new Error('连接中断') }),
+      retryable: false,
     } })
     try {
       expect(wrapper.get('[role="alert"]').text()).toContain('连接中断')
@@ -310,7 +367,7 @@ describe('H5 Agent UI', () => {
   it('keeps every pending approval distinct and never executes SDK actions', () => {
     const a = approvalInterrupt('a')
     const b = approvalInterrupt('b')
-    const wrapper = mount(AgentEventRenderer, { props: { snapshot: chatSnapshot({ interruptState: { interrupts: [a, b], interruptErrors: [], resuming: false } }) } })
+    const wrapper = mount(AgentEventRenderer, { props: { snapshot: chatSnapshot({ interruptState: { interrupts: [a, b], interruptErrors: [], hasPendingInterrupts: true, resuming: false } }) } })
     try {
       const approvals = wrapper.findAllComponents(AgentApproval)
       expect(approvals).toHaveLength(2)

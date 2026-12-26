@@ -370,7 +370,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-stream-markdown-parser@1.2.34
+stream-markdown-parser@1.2.40
 Source: https://raw.githubusercontent.com/Simon-He95/markstream-vue/main/license
 ========================================================================
 MIT License

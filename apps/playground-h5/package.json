@@ -13,24 +13,24 @@
     "test": "vitest run --config ../../vitest.config.ts --dir . --passWithNoTests"
   },
   "dependencies": {
-    "@tanstack/ai": "1.4.0",
-    "@tanstack/ai-client": "1.1.0",
+    "@tanstack/ai": "1.16.0",
+    "@tanstack/ai-client": "1.6.0",
     "@varo-ui/ai": "workspace:^",
     "@varo-ui/h5": "workspace:*",
     "@varo-ui/headless": "workspace:*",
     "@varo-ui/theme": "workspace:*",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.3",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@varo/primitives-h5": "workspace:*",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "dom-accessibility-api": "0.7.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.2",
-    "vue-tsc": "~3.3.14",
+    "vite": "^8.4.6",
+    "vue-tsc": "~3.4.4",
     "zod": "^4.6.7"
   }
 }

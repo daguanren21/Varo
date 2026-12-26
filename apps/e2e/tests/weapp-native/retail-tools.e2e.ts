@@ -10,7 +10,7 @@ async function enter(miniProgram: MiniProgramFixture) {
   await expectRoute(miniProgram, route)
 }
 
-test.describe('native retail tools', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native retail tools', { platforms: nativePlatforms }, () => {
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   test('coupons: application claim acceptance, stale eligibility rejection and controlled selection', async ({ miniProgram, screen }) => {

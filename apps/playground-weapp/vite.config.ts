@@ -1,3 +1,4 @@
+import type { VitestPluginContext } from 'vitest/node'
 import type { WeappCompilerPlugin } from 'weapp-vite/config'
 import { createHash } from 'node:crypto'
 import { readdirSync, realpathSync } from 'node:fs'
@@ -79,6 +80,13 @@ export default defineConfig(({ mode }) => ({
           },
         }),
         weappJsonBlockTestPlugin,
+        {
+          name: 'varo-a2ui-test-transforms',
+          configureVitest({ defineCacheKeyGenerator }: VitestPluginContext) {
+            // Rebuilding the workspace precompiler can change output for unchanged SDK files.
+            defineCacheKeyGenerator(({ id }) => a2ui?.isRuntimeModule(id) ? false : undefined)
+          },
+        },
         ...(a2ui?.plugins ?? []),
       ]
     : a2ui?.plugins ?? [],

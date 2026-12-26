@@ -44,7 +44,7 @@ export async function createVaroDevtools(options: VaroDevtoolsOptions = {}): Pro
       description,
       safety,
       inputSchema: z.toJSONSchema(schema, { io: 'input' }),
-      handler: (args: unknown, context?: { signal: AbortSignal }) => protect(async () => {
+      handler: (args: unknown, context) => protect(async () => {
         const input = schema.parse(args)
         context?.signal.throwIfAborted()
         return handler(input, context?.signal)
