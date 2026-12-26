@@ -8,7 +8,7 @@ import { ChatClient, stream } from '@tanstack/ai-client'
 import { EventType } from '@tanstack/ai/client'
 import { computed, onUnload, onUnmounted, shallowRef } from 'wevu'
 import { availableModel } from '../../components/agent-ui/agent-model-selector.types'
-import { agentCanResolveApproval, agentConversationHistory, agentCurrentMessage, agentSnapshotProjection } from '../../components/agent-ui/presentation'
+import { agentCanResolveApproval, agentConversationHistory, agentCurrentMessage, agentInputBlocked, agentSnapshotProjection } from '../../components/agent-ui/presentation'
 
 const catalog: AgentModelOption[] = [
   { id: 'uppercase', label: '本地大写转换', available: true },
@@ -86,7 +86,7 @@ export function useModelCompareDemo() {
     const snapshot = shallowRef<ChatClientSnapshot>(client.getSnapshot())
     let unsubscribe = client.subscribeSnapshot(() => { snapshot.value = client.getSnapshot() })
     const toolExampleIsCurrent = computed(() => agentCurrentMessage(snapshot.value)?.id === exampleMessageId)
-    const pending = computed(() => snapshot.value.isLoading || snapshot.value.interruptState.resuming || snapshot.value.interruptState.interrupts.length > 0 || snapshot.value.interruptState.interruptErrors.length > 0)
+    const pending = computed(() => agentInputBlocked(snapshot.value))
     const state = computed<AgentCompareState>(() => {
       return {
         label: id === 'left' ? '左侧' : '右侧',

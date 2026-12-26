@@ -7,7 +7,7 @@ import { ChatClient, stream } from '@tanstack/ai-client'
 import { EventType, hashSchemaInput, normalizeApprovalSchema, parseWithStandardSchema, toolDefinition, uiMessagesToWire, withInterruptBinding } from '@tanstack/ai/client'
 import { computed, onUnload, onUnmounted, shallowRef } from 'wevu'
 import { z } from 'zod'
-import { agentCanResolveApproval, agentConversationHistory, agentSnapshotProjection } from '../../components/agent-ui/presentation'
+import { agentCanResolveApproval, agentConversationHistory, agentInputBlocked, agentSnapshotProjection } from '../../components/agent-ui/presentation'
 
 export interface MallProduct {
   accent: string
@@ -445,7 +445,7 @@ export function useMallAgent(): MallAgentController {
   }
   async function send(prompt: string) {
     const value = prompt.trim()
-    if (!value || busy.value || disposed || client.getInterrupts().length) { return }
+    if (!value || disposed || agentInputBlocked(client.getSnapshot())) { return }
     await client.sendMessage(value, { prompt: value })
   }
   async function approve(id: string) {
@@ -471,7 +471,7 @@ export function useMallAgent(): MallAgentController {
     if (!disposed && agentSnapshotProjection(client.getSnapshot()).canCancelInterrupts) { client.cancelInterrupts(); clearApproval() }
   }
   async function saveAddress(address: MallAddressDraft) {
-    if (busy.value || disposed || client.getInterrupts().length) { return }
+    if (disposed || agentInputBlocked(client.getSnapshot())) { return }
     const saved: MallAddress = { ...address, id: address.id ?? nextId('address') }
     addresses.value = address.isDefault ? [saved, ...addresses.value.filter(item => item.id !== saved.id).map(item => ({ ...item, isDefault: false }))] : [saved, ...addresses.value.filter(item => item.id !== saved.id)]
     history.value = [{ detail: saved.detail, id: nextId('history'), time: nowLabel(), title: '收货地址已更新', type: 'address' }, ...history.value]

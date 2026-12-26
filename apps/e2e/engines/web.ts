@@ -1,8 +1,8 @@
+import type { EngineHandle, EngineState, OperationContext } from '@e2e-dev/core/engine'
 import type { WebOptions } from '@e2e-dev/web'
-import type { EngineHandle, EngineState, OperationContext } from 'e2e/engine'
 import type { BrowserContext, ConsoleMessage, Page, WebError } from 'playwright-core'
+import { ConfigurationError, defineEngine, raceAbort } from '@e2e-dev/core/engine'
 import { surfaceOf, web, test as webTest } from '@e2e-dev/web'
-import { ConfigurationError, defineEngine, raceAbort } from 'e2e/engine'
 
 export interface VaroWebOptions extends WebOptions {
   platform: 'h5' | 'weapp-preview'
@@ -13,15 +13,11 @@ export interface WebDiagnostics {
   pageErrors: string[]
 }
 
-/** Browser-only gaps in @e2e-dev/web 0.13.0, recorded by the runner. */
+/** Browser diagnostics and file chooser operations recorded by the runner. */
 export interface WebRuntime {
   diagnostics: () => Promise<WebDiagnostics>
   interceptFileChoosers: () => Promise<void>
   setInputFiles: (selector: string, files: string[]) => Promise<void>
-  emulateMedia: (options: {
-    reducedMotion?: 'reduce' | 'no-preference' | null
-    colorScheme?: 'light' | 'dark' | 'no-preference' | null
-  }) => Promise<void>
 }
 
 export const test = webTest.extend<{ webRuntime: WebRuntime }>()
@@ -138,14 +134,10 @@ export function varoWeb({ platform, ...options }: VaroWebOptions): EngineHandle 
         async setInputFiles(selector, files) {
           await raceAbort(() => live.page().locator(selector).setInputFiles(files), context.signal, 'webRuntime.setInputFiles')
         },
-        async emulateMedia(preferences) {
-          await raceAbort(() => live.page().emulateMedia(preferences), context.signal, 'webRuntime.emulateMedia')
-        },
       }, {
         diagnostics: { kind: 'resource' },
         interceptFileChoosers: { kind: 'resource' },
         setInputFiles: { kind: 'resource', label: selector => selector },
-        emulateMedia: { kind: 'resource', label: preferences => JSON.stringify(preferences) },
       }),
     },
   })

@@ -6,7 +6,7 @@ const stateXPath = '//*[@data-chat-demo="state"]'
 const draftXPath = '//*[@data-chat-demo="draft"]'
 const composerXPath = '//textarea[@placeholder="给 Agent 发送消息…"]'
 
-test.describe('native B1 Chat Blocks', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B1 Chat Blocks', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/chat-blocks/index')
     await expectRoute(miniProgram, '/pages/chat-blocks/index')

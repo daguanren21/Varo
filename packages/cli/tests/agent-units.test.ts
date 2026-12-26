@@ -52,6 +52,9 @@ describe.each(['h5', 'weapp'] as const)('Agent source units for %s', (target) =>
       'components/agent-rag',
     ], { projectRoot, registryRoot, target })
 
+    expect(plan.dependencies.filter(name => name.startsWith('@tanstack/ai-client'))).toEqual([
+      expect.stringMatching(/^@tanstack\/ai-client@\^?\d+\.\d+\.\d+$/),
+    ])
     const destinations = plan.files.map(file => file.to)
     expect(destinations).toEqual([...new Set(destinations)])
     const expected = target === 'h5'
@@ -70,6 +73,6 @@ it('installs native Decision and Inbox without bringing in chat or the SDK', asy
   expect(existsSync(join(projectRoot, 'src/components/agent-ui/AgentDecisionCard.vue'))).toBe(true)
   expect(existsSync(join(projectRoot, 'src/components/blocks/agent-inbox.vue'))).toBe(true)
   expect(existsSync(join(projectRoot, 'src/components/agent-ui/AgentEventRenderer.vue'))).toBe(false)
-  expect(plan.dependencies).not.toContain('@tanstack/ai-client')
+  expect(plan.dependencies.some(name => name.startsWith('@tanstack/ai-client'))).toBe(false)
   expect(plan.dependencies).not.toContain('@varo-ui/ai')
 })

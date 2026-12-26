@@ -1,11 +1,11 @@
 import type { StreamChunk } from '@tanstack/ai'
 import type { ChatClientSnapshot, UIMessage } from '@tanstack/ai-client'
-import { EventType } from '@tanstack/ai/client'
-import { ChatClient, stream } from '@tanstack/ai-client'
 import type { AgentAssistantContext, AgentAssistantResponse } from '../components/blocks/agent-assistant-sheet.types'
 import type { AgentChatHistoryItem } from '../components/blocks/agent-chat.types'
-import { agentConversationHistory, agentCurrentMessage, agentMessageText, agentSnapshotProjection } from '../components/agent-ui/presentation'
+import { ChatClient, stream } from '@tanstack/ai-client'
+import { EventType } from '@tanstack/ai/client'
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
+import { agentConversationHistory, agentCurrentMessage, agentInputBlocked, agentMessageText, agentSnapshotProjection } from '../components/agent-ui/presentation'
 
 const passage = '把复杂任务拆成可以确认的小步骤，保留用户的决定权。'
 const response = '建议草稿：先说明目标，再列出可验证的步骤。每一步由用户确认，助手只提供建议，不替用户执行外部操作。'
@@ -47,7 +47,7 @@ export function useChatBlocksDemo() {
   const lastAction = shallowRef('ready')
   const chunksProduced = shallowRef(0)
   const insertCount = shallowRef(0)
-  const busy = computed(() => snapshot.value.isLoading || snapshot.value.interruptState.resuming || snapshot.value.interruptState.interrupts.length > 0 || snapshot.value.interruptState.interruptErrors.length > 0)
+  const busy = computed(() => agentInputBlocked(snapshot.value))
   const selectedResponse = computed<AgentAssistantResponse | undefined>(() => {
     const message = agentCurrentMessage(snapshot.value)
     if (!busy.value && !snapshot.value.error && message && agentMessageText(message)) { return { id: message.id, content: agentMessageText(message) } }
@@ -57,7 +57,6 @@ export function useChatBlocksDemo() {
   let unsubscribe = client.subscribeSnapshot(() => { snapshot.value = client.getSnapshot() })
   let disposed = false
   let lastPrompt = ''
-
 
   function stop() {
     if (!busy.value) { return }
@@ -174,7 +173,7 @@ export function useChatBlocksDemo() {
 
 function delay(duration: number, signal?: AbortSignal) {
   let resolve!: () => void
-  const promise = new Promise<void>(done => { resolve = done })
+  const promise = new Promise<void>((done) => { resolve = done })
   if (signal?.aborted) { resolve(); return promise }
   const finish = () => { clearTimeout(timer); signal?.removeEventListener('abort', finish); resolve() }
   const timer = setTimeout(finish, duration)

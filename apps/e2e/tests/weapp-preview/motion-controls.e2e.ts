@@ -5,7 +5,7 @@ import { field, readRuntime, runtimeScale, runtimeStyle } from './support'
 test('preview motion controls, toast transitions, reduced motion and layout', { platforms: ['weapp-preview'], timeout: 60_000 }, async ({ app, browser, webRuntime }) => {
   await browser.setViewport({ width: 1280, height: 900 })
   await app.open('/')
-  await webRuntime.emulateMedia({ reducedMotion: 'no-preference' })
+  await browser.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(browser.locator('.preview-frame')).toHaveAttribute('data-state', 'ready')
   const runtime = browser.frameLocator('iframe')
   const state = field(runtime, 'motion-state')
@@ -118,7 +118,7 @@ test('preview motion controls, toast transitions, reduced motion and layout', { 
   await expect(state).toHaveAttribute('data-preview-value', /warning=false/)
   await expect(toasts).toHaveCount(1)
 
-  await webRuntime.emulateMedia({ reducedMotion: 'reduce' })
+  await browser.emulateMedia({ reducedMotion: 'reduce' })
   // Prove the real browser preference reached the child document as well.
   expect(await readRuntime(browser, document => document.defaultView!.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
   await switchControl.scrollIntoView()

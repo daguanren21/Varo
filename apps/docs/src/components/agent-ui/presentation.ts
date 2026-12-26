@@ -121,9 +121,18 @@ export function agentConversationHistory(snapshot: ChatClientSnapshot): UIMessag
   return snapshot.messages.filter(message => message !== current && message.parts.length > 0)
 }
 
+function hasInterrupts({ interruptState }: ChatClientSnapshot): boolean {
+  // Pending client tools block input even when there is no visible approval.
+  return interruptState.hasPendingInterrupts || interruptState.interrupts.length > 0 || interruptState.interruptErrors.length > 0
+}
+
+export function agentInputBlocked(snapshot: ChatClientSnapshot): boolean {
+  return snapshot.isLoading || snapshot.interruptState.resuming || hasInterrupts(snapshot)
+}
+
 export function agentSnapshotStatus(snapshot: ChatClientSnapshot): AgentStreamStatus {
   if (snapshot.error || snapshot.status === 'error') { return 'failed' }
-  if (snapshot.interruptState.resuming || snapshot.interruptState.interrupts.length > 0 || snapshot.interruptState.interruptErrors.length > 0) {
+  if (snapshot.interruptState.resuming || hasInterrupts(snapshot)) {
     return 'waiting'
   }
   if (snapshot.isLoading || snapshot.status === 'submitted' || snapshot.status === 'streaming') {
@@ -336,8 +345,9 @@ export function agentSnapshotProjection(snapshot: ChatClientSnapshot, detail: Ag
   const message = agentCurrentMessage(snapshot)
   const status = agentSnapshotStatus(snapshot)
   const interrupts: readonly ChatUIInterrupt[] = snapshot.interruptState.interrupts
-  const hasInterrupt = interrupts.length > 0 || snapshot.interruptState.interruptErrors.length > 0
-  const selection = selectChatUI({ messages: snapshot.messages, interrupts })
+  const hasInterrupt = hasInterrupts(snapshot)
+  const messages: readonly UIMessage[] = snapshot.messages
+  const selection = selectChatUI({ messages, interrupts })
   const selected = message ? selection.messages.find(item => item.message.id === message.id) : undefined
   const renderedMessage = selected ? renderMessage(selected, hasInterrupt ? 'waiting' : status, detail) : undefined
   const interruptErrors = [

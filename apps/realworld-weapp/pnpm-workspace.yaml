@@ -3,15 +3,10 @@ packages:
   - ../../packages/theme
 
 overrides:
-  vue: 3.5.47
+  vue: 3.5.48
   # Wevu refs and Vue's type checker must share the same reactivity types.
-  '@vue/reactivity': 3.5.47
-  '@vue/runtime-core': 3.5.47
-  undici: 7.30.5
-  # The compiler's declaration plugin supports Vue language tooling 3.3, not 3.4.
-  weapp-vite@7.12.2>@vue/language-core: ~3.3.14
-  weapp-vite@7.12.2>vue-tsc: ~3.3.14
-  '@weapp-vite/volar@2.2.7>@vue/language-core': ~3.3.14
+  '@vue/reactivity': 3.5.48
+  '@vue/runtime-core': 3.5.48
 
 allowBuilds:
   '@parcel/watcher': true

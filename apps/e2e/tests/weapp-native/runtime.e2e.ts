@@ -2,7 +2,7 @@ import type { AgentInspection } from '../../engines/wechat'
 import { expect } from 'e2e'
 import { classXPath, expectRoute, nativePlatforms, test } from './fixtures'
 
-test.describe('native runtime', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native runtime', { platforms: nativePlatforms }, () => {
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   test('region selection stays open until commit and backdrop dismissal preserves the committed value', async ({ miniProgram, screen }) => {

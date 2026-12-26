@@ -131,15 +131,19 @@ describe('native A2UI session', () => {
     expect(app.onAction.mock.calls.map(([message]) => message.action.name)).toEqual(['save', 'other'])
   })
 
-  it('delivers the click-time object context when data changes before the callback runs', async () => {
+  it('delivers each click-time object context even while another action owns capture', async () => {
     const app = setup()
     app.create([{ ...button, id: 'root', action: { event: { name: 'save', context: { order: { '@path': '/order' } } } } }, label], { order: { id: 'A', details: { time: '10:00' } } })
-    const delivery = app.click(app.node('root', 'Button').id)
+    const save = app.node('root', 'Button').id
+    const first = app.click(save)
     app.update('/order/details/time', '11:00')
-    await delivery
-    expect(app.onAction.mock.lastCall?.[0].action.context).toEqual({ order: { id: 'A', details: { time: '10:00' } } })
-    await app.click(app.node('root', 'Button').id)
-    expect(app.onAction.mock.lastCall?.[0].action.context).toEqual({ order: { id: 'A', details: { time: '11:00' } } })
+    const second = app.click(save)
+    app.update('/order/details/time', '12:00')
+    await Promise.all([first, second])
+    expect(app.onAction.mock.calls.map(([message]) => message.action.context)).toEqual([
+      { order: { id: 'A', details: { time: '10:00' } } },
+      { order: { id: 'A', details: { time: '11:00' } } },
+    ])
   })
 
   it('captures an asynchronous Basic Catalog action and delivers the next action separately', async () => {
@@ -372,6 +376,7 @@ describe('native A2UI session', () => {
       { version: '1.0', deleteSurface, type: 'callRendererFunction' },
       { type: 'deleteSurface', version: '1.0', surfaceId },
       { version: '1.0', messages: [{ version: '1.0', deleteSurface }] },
+      { messages: [{ version: '1.0', deleteSurface }] },
       [{ version: '1.0', deleteSurface }],
       { version: 'v0.9', deleteSurface },
     ]) {

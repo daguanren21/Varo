@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { relative, sep } from 'node:path'
 
-const A2UI_PROJECTION_SHA256 = '36c33faa9fbd67e21cc99b985440acde691ce6dc9211960bb825a45324eb9dd5'
-const A2UI_SESSION_SHA256 = '57a28da141e8d0f7449231a7e8fe9230b67b90ce3a659c557cb881aeea7d50cb'
+const A2UI_CATALOG_SHA256 = '1a068100bee855ff824f5d09dc93bbf6ee800c97d4a1d06562cade8a3a6bfc61'
+const A2UI_SESSION_SHA256 = 'e9506aad6089cae0a8e8b8bcf992fb74aee5d112fa45c9e216df2b5f2883c963'
 
 function normalizedRelative(root: string, id: string): string {
   return relative(root, id.split('?')[0]).split(sep).join('/')
@@ -187,7 +187,19 @@ ${code.slice(end)}`
     code = replace(code, 'import { DataBindingSchema, FunctionCallSchema } from \'../schema/common-types.js\';\n', '')
     return replace(code, 'schema: z.object({\n        \'offset\': z.union([DataBindingSchema, FunctionCallSchema, z.coerce.number()]).optional(),\n    }),', 'schema: IndexArgsSchema,')
   }
-  if (name === 'src/resolution/generic-binder.js') { return replace(code, '\'../types/common-types.js\'', '\'@varo/a2ui-precompiled/standards\'') }
+  if (name === 'src/resolution/generic-binder.js') {
+    code = replace(code, '\'../types/common-types.js\'', '\'@varo/a2ui-precompiled/standards\'')
+    // Resolve queued event bindings at click time, but defer dispatch until the
+    // previous action releases the session's single capture slot. Local function
+    // actions have no outbound payload and must execute in queue order.
+    code = replace(code, '            if (isFunctionCall) {', `            if (isFunctionCall) {
+                if (options?.prepareDispatch) return () => closure();`)
+    return replace(code, '            await this.context.dispatchAction(resolved, options?.metadata);', `            if (options?.prepareDispatch) {
+                const snapshot = options.prepareDispatch(resolved);
+                return () => this.context.dispatchAction(snapshot, options.metadata);
+            }
+            await this.context.dispatchAction(resolved, options?.metadata);`)
+  }
   if (name === 'src/validation/payload-validator.js') {
     code = replace(code, '\'../types/common-types.js\'', '\'@varo/a2ui-precompiled/standards\'')
     code = replace(code, 'import { z } from \'zod\';', 'import { unionSchema } from \'@varo/a2ui-precompiled/schema-runtime\';')
@@ -211,26 +223,36 @@ function sha256(code: string): string {
 
 export function transformA2uiSource(code: string, id: string, { a2uiRoot }: Pick<PreparedA2uiRuntime, 'a2uiRoot'>): string | null {
   const name = normalizedRelative(a2uiRoot, id)
-  if (name === 'dist/projection.mjs') {
-    assert.equal(sha256(code), A2UI_PROJECTION_SHA256, 'Pinned @wevu/a2ui projection source changed')
-    return replace(code, '{id:l,componentId:i.componentId,type:i.type,props:u,children:d,actions:f}', '{id:l,componentId:i.componentId,type:i.type,props:u,children:d,actions:f,writableBindings:[...p.keys()]}')
+  if (name === 'dist/catalog.mjs') {
+    assert.equal(sha256(code), A2UI_CATALOG_SHA256, 'Pinned @wevu/a2ui catalog source changed')
+    // Bind the SDK's standard and host functions before constructing the catalog.
+    // Core's copyWith serializes and recompiles the schema, unavailable on device.
+    code = replace(code, 'o=e.fromJson(r)', 'o=loadCatalog(r)')
+    code = replace(code, 'l=o.copyWith({functions:c})', 'l=new e(o.id,o.protocolVersion,[...o.components.values()],c,o)')
+    return `import { loadCatalog } from '@varo/a2ui-precompiled/catalogs'\n${code}`
   }
-  if (name === 'dist/session.mjs') {
+  if (name === 'dist/session/runtime.mjs') {
     assert.equal(sha256(code), A2UI_SESSION_SHA256, 'Pinned @wevu/a2ui session source changed')
-    code = replace(code, 'v.model.dispose(),v.dispose()', 'v.dispose()')
+    code = replace(code, '_.model.dispose(),_.dispose()', '_.dispose()')
     code = replace(code, 'w=Promise.resolve()', 'w=Promise.resolve(),pendingActions=0')
-    // Start the first action immediately for click-time values. Hold its
-    // dispatch capture through async local functions, then release the queue
-    // before awaiting application delivery.
-    return replace(code, 'let a=[],s=w.then(async()=>{if(!x){C=a;try{await i()}finally{C===a&&(C=void 0)}}});w=s.catch(()=>{}),await s;', `let a=[],previous=w,queued=pendingActions++>0,release;
+    // The pinned SDK exposes the bound action as o and its JSON clone as m.
+    // Reserve the queue position before invoking any host function. Release it
+    // even on rejection, without waiting for application delivery.
+    return replace(code, 'let s=[],c=w.then(async()=>{if(!x){C=s;try{await o()}finally{C===s&&(C=void 0)}}});w=c.catch(()=>{});', `let s=[],previous=w,queued=pendingActions++>0,release;
       w=new Promise(resolve=>{release=resolve});
-      try {
-        if(queued)await previous;
-        if(!x&&y.get(e)?.operations.has(t.nodeId)){
-          C=a;
-          try{await i()}finally{C===a&&(C=void 0)}
-        }
-      }finally{pendingActions--;release()}`)
+      let c=(async()=>{
+        try {
+          let dispatch=o;
+          if(queued){
+            try{dispatch=await o({prepareDispatch:m})}
+            finally{await previous}
+          }
+          if(dispatch&&!x&&y.get(e)?.operations.has(t.nodeId)){
+            C=s;
+            try{await dispatch()}finally{C===s&&(C=void 0)}
+          }
+        }finally{pendingActions--;release()}
+      })();`)
   }
   return null
 }

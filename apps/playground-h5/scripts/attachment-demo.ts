@@ -14,7 +14,12 @@ const maxBodyBytes = maxFileBytes + 64 * 1024
 const maxStoredBytes = 32 * 1024 * 1024
 
 class Rejection extends Error {
-  constructor(readonly status: number, message: string) { super(message) }
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
 }
 
 /** Development-only real storage, never part of the product runtime. */

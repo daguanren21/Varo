@@ -17,17 +17,17 @@ function themeTransform(appStyle: string) {
   if (!handler) {
     throw new TypeError('Expected a Vite transform hook')
   }
-  return handler
+  return (source: string, id: string, moduleType: 'css' | 'js') =>
+    handler.call({} as never, source, id, { moduleType, rawId: id, attributes: {}, phase: 'evaluation' })
 }
 
 describe('createVaroWeappThemePlugin', () => {
   it('appends generated page variables to the configured app stylesheet', async () => {
     const appStyle = resolve('/project/src/app.scss')
-    const transformed = await themeTransform(appStyle).call(
-      {} as never,
+    const transformed = await themeTransform(appStyle)(
       '@import "./base.css";',
       `${appStyle}?direct`,
-      { moduleType: 'css' },
+      'css',
     )
 
     expect(transformed).toMatchObject({
@@ -40,11 +40,10 @@ describe('createVaroWeappThemePlugin', () => {
 
   it('leaves unrelated stylesheets unchanged', async () => {
     const appStyle = resolve('/project/src/app.scss')
-    const transformed = await themeTransform(appStyle).call(
-      {} as never,
+    const transformed = await themeTransform(appStyle)(
       '.button { color: red; }',
       resolve('/project/src/button.scss'),
-      { moduleType: 'css' },
+      'css',
     )
 
     expect(transformed).toBeUndefined()
@@ -52,11 +51,10 @@ describe('createVaroWeappThemePlugin', () => {
 
   it('leaves weapp-vite sidecar JavaScript wrappers unchanged', async () => {
     const appStyle = resolve('/project/src/app.scss')
-    const transformed = await themeTransform(appStyle).call(
-      {} as never,
+    const transformed = await themeTransform(appStyle)(
       'export default "@import \'./styles/varo.css\';\\n\\npage {\\n  button {\\n    line-height: inherit;\\n  }\\n}"',
       `${appStyle}?raw&weapp-vite-sidecar-owner=%2Fproject%2Fsrc%2Fapp.vue&weapp-vite-sidecar=style&lang.js`,
-      { moduleType: 'js' },
+      'js',
     )
 
     expect(transformed).toBeUndefined()

@@ -70,7 +70,7 @@ export default defineConfig({
 
 ### weapp-vite 7.12.2 的 pnpm 兼容配置 {#weapp-vite-pnpm-compatibility}
 
-如果项目固定使用 `weapp-vite` 7.12.2（例如该版本对应的 A2UI 组合），在首次安装前将以下条目合入项目根目录的 `pnpm-workspace.yaml`。编译器的声明插件支持 Vue 语言工具 3.3，但上游依赖范围也会解析到 3.4；Varo 工作区的覆盖规则不会随 npm 包传递。
+仅在项目仍固定使用 `weapp-vite` 7.12.2 时，在首次安装前将以下条目合入项目根目录的 `pnpm-workspace.yaml`。该版本的声明插件支持 Vue 语言工具 3.3，但上游依赖范围也会解析到 3.4。使用 [A2UI](../ai/agent-a2ui) 时，按 CLI 输出配套安装编译器和运行时，不要套用以下覆盖。
 
 ```yaml
 overrides:

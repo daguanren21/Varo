@@ -2,7 +2,7 @@ import { expect } from 'e2e'
 import { expectRoute, nativePlatforms, test } from './fixtures'
 
 const root = '//*[@id="data-workspace-demo"]'
-test.describe('native B5 mobile data workspace', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B5 mobile data workspace', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/data-workspace/index')
     await expectRoute(miniProgram, '/blocks-lab/data-workspace/index')

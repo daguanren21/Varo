@@ -5,8 +5,12 @@ import { renderToString } from 'vue/server-renderer'
 import { ImageRoot } from '../src/image'
 
 describe('primitives-h5 image', () => {
-  it('renders image attributes, sizing, and fit metadata', () => {
+  it('renders image attributes, sizing, and fit metadata', ({ onTestFinished }) => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    onTestFinished(() => host.remove())
     const wrapper = mount(ImageRoot, {
+      attachTo: host,
       props: {
         src: '/avatar.png',
         alt: 'Avatar',
@@ -18,16 +22,19 @@ describe('primitives-h5 image', () => {
         round: true,
       },
     })
+    onTestFinished(() => wrapper.unmount())
 
     expect(wrapper.attributes('data-fit')).toBe('cover')
     expect(wrapper.attributes('data-round')).toBe('true')
     expect(wrapper.attributes('style')).toContain('width: 120px')
     expect(wrapper.attributes('style')).toContain('height: 80px')
     expect(wrapper.attributes('style')).toContain('border-radius: 50%')
-    expect(wrapper.get('img').attributes('src')).toBe('/avatar.png')
-    expect(wrapper.get('img').attributes('alt')).toBe('Avatar')
-    expect(wrapper.get('img').attributes('style')).toContain('object-fit: cover')
-    expect(wrapper.get('img').attributes('style')).toContain('object-position: top')
+    const image = wrapper.get('img')
+    expect(image.attributes('src')).toBe('/avatar.png')
+    expect(image.attributes('alt')).toBe('Avatar')
+    const style = getComputedStyle(image.element)
+    expect(style.objectFit).toBe('cover')
+    expect(style.objectPosition).toBe('50% 0%')
   })
 
   it('emits load and error while switching placeholders', async () => {

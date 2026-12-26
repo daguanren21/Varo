@@ -82,6 +82,10 @@ export function createVaroA2uiPlugin(prepared: PreparedA2uiRuntime): VitePlugin 
     resolveId(source, importer) {
       const internal = internalAlias(source, prepared)
       if (internal) { return internal }
+      if (source === '@a2ui/web_core/v1_0' && importer?.startsWith(`${prepared.a2uiRoot}/`)) {
+        // Standard functions only use the regex analyzer, not the schema compiler.
+        return resolve(prepared.coreRoot, 'src/common/regex_subset.js')
+      }
       const core = coreEntry(source, prepared.coreRoot)
       if (core) { return core }
       if (source === 'zod' || source.startsWith('zod/')) {
@@ -91,7 +95,7 @@ export function createVaroA2uiPlugin(prepared: PreparedA2uiRuntime): VitePlugin 
     },
     async load(id) {
       const path = id.split('?')[0]
-      if (!path.startsWith(`${prepared.a2uiRoot}/`) || !/\/dist\/(?:session|projection)\.mjs$/.test(path)) { return null }
+      if (!path.startsWith(`${prepared.a2uiRoot}/`) || !/\/dist\/(?:catalog|session\/runtime)\.mjs$/.test(path)) { return null }
       const code = await readFile(path, 'utf8')
       const transformed = transformA2uiSource(code, path, prepared)
       return transformed === null ? null : { code: transformed, map: null }

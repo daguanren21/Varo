@@ -6,7 +6,7 @@ const send = classXPath('agent-composer__submit')
 
 // These certify native application presentation only. The real OS chooser,
 // permission prompts and upload transport require the connected-device guide.
-test.describe('native B3 Attachment Transfer prerequisites', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B3 Attachment Transfer prerequisites', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/attachments/index')
     await expectRoute(miniProgram, '/blocks-lab/attachments/index')

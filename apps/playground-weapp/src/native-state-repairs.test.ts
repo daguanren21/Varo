@@ -139,13 +139,17 @@ describe('native initialization and state repairs', () => {
 
   it.each(['cancel', 'disabled', 'stationary'])('does not commit a %s swipe', async (mode) => {
     const wrapper = nativeMount(SwipeCell, { leftWidth: 100 })
-    const content = wrapper.get('.varo-swipe-cell__content')
+    const content = wrapper.get<HTMLElement>('.varo-swipe-cell__content')
     await content.trigger('touchstart', { touches: [{ clientX: 0 }] })
-    if (mode !== 'stationary') { await content.trigger('touchmove', { touches: [{ clientX: 80 }] }) }
+    if (mode !== 'stationary') {
+      await content.trigger('touchmove', { touches: [{ clientX: 80 }] })
+      expect(new window.DOMMatrixReadOnly(content.element.style.transform).m41).toBe(80)
+    }
     if (mode === 'disabled') { await wrapper.setProps({ disabled: true }) }
     await content.trigger(mode === 'cancel' ? 'touchcancel' : 'touchend')
     expect(wrapper.attributes('data-open')).toBe('none')
-    expect(content.attributes('style')).toContain('translate3d(0px, 0, 0)')
+    expect(content.element.style.transform).not.toBe('')
+    expect(new window.DOMMatrixReadOnly(content.element.style.transform).isIdentity).toBe(true)
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     expect(wrapper.emitted('close')).toBeUndefined()
   })

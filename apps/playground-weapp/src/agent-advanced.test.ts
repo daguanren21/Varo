@@ -165,14 +165,14 @@ describe('advanced mini-program Agent UI', () => {
 
   it.each(['replacement', 'removal', 'generation'] as const)('rejects a native approval callback captured before %s', async (change) => {
     const original = approvalInterrupt('approval-a')
-    const snapshot = chatSnapshot({ interruptState: { interrupts: [original], interruptErrors: [], resuming: false } })
+    const snapshot = chatSnapshot({ interruptState: { interrupts: [original], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       const card = wrapper.getComponent(AgentApproval)
       const approve = card.vm.$.vnode.props!.onApprove as () => void
       const reject = card.vm.$.vnode.props!.onReject as () => void
       const replacement = change === 'generation' ? approvalInterrupt('approval-a', 2) : approvalInterrupt('approval-b')
-      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { interrupts: change === 'removal' ? [] : [replacement], interruptErrors: [], resuming: false } }) })
+      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { interrupts: change === 'removal' ? [] : [replacement], interruptErrors: [], hasPendingInterrupts: change !== 'removal', resuming: false } }) })
       expect(() => { approve(); reject() }).not.toThrow()
       expect(wrapper.emitted('approve')).toBeUndefined()
       expect(wrapper.emitted('reject')).toBeUndefined()
@@ -186,13 +186,14 @@ describe('advanced mini-program Agent UI', () => {
 
   it.each(['unresolvable', 'staged', 'submitting', 'resuming'] as const)('guards a previously captured native approval when %s', async (state) => {
     const interrupt = approvalInterrupt()
-    const snapshot = chatSnapshot({ interruptState: { interrupts: [interrupt], interruptErrors: [], resuming: false } })
+    const snapshot = chatSnapshot({ interruptState: { interrupts: [interrupt], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       const approve = wrapper.getComponent(AgentApproval).vm.$.vnode.props!.onApprove as () => void
       await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: {
         interrupts: [{ ...interrupt, canResolve: state !== 'unresolvable', status: state === 'staged' || state === 'submitting' ? state : 'pending' }],
         interruptErrors: [],
+        hasPendingInterrupts: true,
         resuming: state === 'resuming',
       } }) })
       approve()
@@ -214,7 +215,7 @@ describe('advanced mini-program Agent UI', () => {
       threadId: interrupt.threadId,
       interruptedRunId: interrupt.interruptedRunId,
       generation: interrupt.generation,
-    }] }], interruptErrors: [], resuming: false } })
+    }] }], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
       expect(wrapper.get('[role="alert"]').text()).toContain('当前审批不可提交')
@@ -240,6 +241,7 @@ describe('advanced mini-program Agent UI', () => {
         generation: interrupt.generation,
       }] }],
       interruptErrors: [],
+      hasPendingInterrupts: true,
       resuming: false,
     } })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
@@ -258,7 +260,7 @@ describe('advanced mini-program Agent UI', () => {
   it('accepts a newly received native approval and offers cancellation after snapshot serialization', async () => {
     const wrapper = mount(AgentEventRenderer, { props: { snapshot: chatSnapshot() } })
     try {
-      const snapshot = chatSnapshot({ interruptState: { interrupts: [approvalInterrupt()], interruptErrors: [], resuming: false } })
+      const snapshot = chatSnapshot({ interruptState: { interrupts: [approvalInterrupt()], interruptErrors: [], hasPendingInterrupts: true, resuming: false } })
       await wrapper.setProps({ snapshot: JSON.parse(JSON.stringify(snapshot)) })
       await wrapper.get('button.agent-approval__approve').trigger('click')
       expect(wrapper.emitted('approve')).toEqual([['approval']])
@@ -295,7 +297,7 @@ describe('advanced mini-program Agent UI', () => {
         interruptedRunId: first.interruptedRunId,
         generation: first.generation,
         interruptIds: [first.id, second.id],
-      }], resuming: false },
+      }], hasPendingInterrupts: true, resuming: false },
     })
     const wrapper = mount(AgentEventRenderer, { props: { snapshot } })
     try {
@@ -511,7 +513,7 @@ describe('advanced mini-program Agent UI', () => {
   it('keeps native pending approval intents separate without executing SDK actions', () => {
     const a = approvalInterrupt('a')
     const b = approvalInterrupt('b')
-    const wrapper = mount(AgentEventRenderer, { props: { snapshot: chatSnapshot({ interruptState: { interrupts: [a, b], interruptErrors: [], resuming: false } }) } })
+    const wrapper = mount(AgentEventRenderer, { props: { snapshot: chatSnapshot({ interruptState: { interrupts: [a, b], interruptErrors: [], hasPendingInterrupts: true, resuming: false } }) } })
     try {
       const approvals = wrapper.findAllComponents(AgentApproval)
       expect(approvals).toHaveLength(2)

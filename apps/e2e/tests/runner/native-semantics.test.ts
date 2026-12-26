@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { LocatorExpression, OperationContext } from 'e2e/engine'
+import type { LocatorExpression, OperationContext } from '@e2e-dev/core/engine'
 import type { HeadlessNode, HeadlessPage, HeadlessProgram, LogicalNode } from '../../engines/wechat/driver'
 import { describe, expect, it } from 'vitest'
 import { NativeSemantics } from '../../engines/wechat/semantics'

@@ -13,7 +13,7 @@ const scenarios = [
 const root = '//*[@id="operations-demo"]'
 const detailSelector = '//*[@data-operations-detail="true"]'
 
-test.describe('native B5 mobile operations', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B5 mobile operations', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/operations/index')
     await expectRoute(miniProgram, '/blocks-lab/operations/index')
@@ -150,7 +150,7 @@ test.describe('native B5 mobile operations', { platforms: nativePlatforms, requi
   })
 })
 
-test.describe('native operations screenshot', { platforms: ['weapp-devtools'], requires: ['miniProgram', 'artifacts'] }, () => {
+test.describe('native operations screenshot', { platforms: ['weapp-devtools'] }, () => {
   test('capture real local CRM detail', async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/blocks-lab/operations/index')
     await expectRoute(miniProgram, '/blocks-lab/operations/index')

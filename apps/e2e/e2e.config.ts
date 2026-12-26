@@ -39,6 +39,29 @@ function browserApp(name: 'h5' | 'weapp-preview', providedUrl: string | undefine
   }
 }
 
+function nativeTarget(mode: 'headless' | 'devtools'): Target {
+  const engine = wechat({
+    mode,
+    ...(mode === 'devtools' && { endpoint: process.env.WECHAT_AUTOMATION_ENDPOINT }),
+  })
+  // Platform selection alone does not check the native suite's required capabilities.
+  if (!engine.capabilities.has('miniProgram')) {
+    throw new Error(`The ${mode} target requires the miniProgram fixture`)
+  }
+  if (mode === 'devtools' && !engine.capabilities.has('artifacts')) {
+    throw new Error('The DevTools target requires screenshot artifacts')
+  }
+  return {
+    name: `weapp-${mode}`,
+    engine,
+    app: {
+      appPath: '../playground-weapp/devtools/build',
+      identity: 'varo-weapp',
+      environment: 'test',
+    },
+  }
+}
+
 const targets: Target[] = suite === 'web'
   ? [
       {
@@ -52,20 +75,7 @@ const targets: Target[] = suite === 'web'
         app: browserApp('weapp-preview', process.env.VARO_E2E_PREVIEW_URL),
       },
     ]
-  : [
-      {
-        name: suite === 'weapp' ? 'weapp-headless' : 'weapp-devtools',
-        engine: wechat({
-          mode: suite === 'weapp' ? 'headless' : 'devtools',
-          ...(suite === 'devtools' && { endpoint: process.env.WECHAT_AUTOMATION_ENDPOINT }),
-        }),
-        app: {
-          appPath: '../playground-weapp/devtools/build',
-          identity: 'varo-weapp',
-          environment: 'test',
-        },
-      },
-    ]
+  : [nativeTarget(suite === 'weapp' ? 'headless' : 'devtools')]
 
 export default {
   projectId: 'varo-e2e',

@@ -7,9 +7,6 @@
     "h5",
     "weapp"
   ],
-  "dependencies": [
-    "@tanstack/ai-client"
-  ],
   "targetDependencies": {
     "h5": ["vue"],
     "weapp": ["wevu"]

@@ -6,7 +6,7 @@ const activityXPath = classXPath('agent-activity__item')
 const hintXPath = classXPath('agent-activity__hint')
 const countXPath = classXPath('agent-activity__count')
 
-test.describe('native B2 Activity Block', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B2 Activity Block', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/pages/agent-activity-demo/index')
     await expectRoute(miniProgram, '/pages/agent-activity-demo/index')

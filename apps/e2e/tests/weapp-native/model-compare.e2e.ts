@@ -12,7 +12,7 @@ const send = classXPath('agent-composer__submit')
 const leftLifecycle = '//*[@data-compare-demo="left-lifecycle"]'
 const rightLifecycle = '//*[@data-compare-demo="right-lifecycle"]'
 
-test.describe('native B3 Model Compare', { platforms: nativePlatforms, requires: ['miniProgram'] }, () => {
+test.describe('native B3 Model Compare', { platforms: nativePlatforms }, () => {
   test.beforeEach(async ({ miniProgram }) => {
     await miniProgram.reLaunch('/blocks-lab/model-compare/index')
     await expectRoute(miniProgram, '/blocks-lab/model-compare/index')

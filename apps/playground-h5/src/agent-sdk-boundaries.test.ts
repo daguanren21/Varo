@@ -1,23 +1,38 @@
 // @vitest-environment node
 import type { StreamChunk } from '@tanstack/ai'
-import { EventType, hashSchemaInput, normalizeApprovalSchema, toolDefinition, withInterruptBinding } from '@tanstack/ai/client'
 import { ChatClient, stream } from '@tanstack/ai-client'
+import { EventType, hashSchemaInput, normalizeApprovalSchema, toolDefinition, withInterruptBinding } from '@tanstack/ai/client'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import {
   agentCanResolveApproval,
   agentConversationHistory,
   agentConversationProjection,
+  agentInputBlocked,
   agentSnapshotProjection,
 } from '../../../registry/components/agent-presentation/presentation'
 
 const approvalTool = toolDefinition({
-  name: 'review.confirm', description: 'Deterministic approval contract', needsApproval: true,
+  name: 'review.confirm',
+  description: 'Deterministic approval contract',
+  needsApproval: true,
   approvalSchema: { approve: z.object({ ticket: z.string() }) },
 }).client()
 const approval = normalizeApprovalSchema(approvalTool.approvalSchema, approvalTool.inputSchema)
 
 describe('TanStack presentation boundaries', () => {
+  it('blocks a new turn without offering approval while a client tool is pending', () => {
+    const client = new ChatClient({ threadId: 'client-tool', connection: stream(async function* () {}) })
+    try {
+      const idle = client.getSnapshot()
+      const pending = { ...idle, interruptState: { ...idle.interruptState, hasPendingInterrupts: true } }
+      expect(agentInputBlocked(pending)).toBe(true)
+      expect(agentSnapshotProjection(pending)).toMatchObject({ status: 'waiting', approvals: [], canCancelInterrupts: false })
+      expect(agentInputBlocked(idle)).toBe(false)
+    }
+    finally { client.dispose() }
+  })
+
   it('preserves ordered historical parts and joins a result from another message', () => {
     const client = new ChatClient({ threadId: 'history', connection: stream(async function* () {}), initialMessages: [
       { id: 'request', role: 'user', parts: [{ type: 'text', content: 'Look up the account' }] },
@@ -61,7 +76,8 @@ describe('TanStack presentation boundaries', () => {
     let resumeAttempts = 0
     const submitted: unknown[] = []
     const client = new ChatClient({
-      threadId: 'validation', tools: [approvalTool],
+      threadId: 'validation',
+      tools: [approvalTool],
       connection: stream(async function* (_messages, _data, _signal, input): AsyncGenerator<StreamChunk> {
         yield { type: EventType.RUN_STARTED, threadId: input.threadId, runId: input.runId }
         if (input.resume?.length) {
@@ -82,12 +98,22 @@ describe('TanStack presentation boundaries', () => {
         yield { type: EventType.TEXT_MESSAGE_END, messageId: 'proposal' }
         yield { type: EventType.RUN_FINISHED, threadId: input.threadId, runId: input.runId, outcome: { type: 'interrupt', interrupts: [
           withInterruptBinding({
-            id: 'approval', toolCallId: 'call', reason: 'tool_call', responseSchema: approval.responseSchema,
+            id: 'approval',
+            toolCallId: 'call',
+            reason: 'tool_call',
+            responseSchema: approval.responseSchema,
             metadata: { kind: 'approval', toolName: approvalTool.name, input: {} },
           }, {
-            v: 1, kind: 'tool-approval', interruptId: 'approval', interruptedRunId: input.runId, generation: 0,
-            toolName: approvalTool.name, toolCallId: 'call', originalArgs: {},
-            inputSchemaHash: hashSchemaInput(approvalTool.inputSchema), approvalSchemaHash: approval.approvalSchemaHash,
+            v: 1,
+            kind: 'tool-approval',
+            interruptId: 'approval',
+            interruptedRunId: input.runId,
+            generation: 0,
+            toolName: approvalTool.name,
+            toolCallId: 'call',
+            originalArgs: {},
+            inputSchemaHash: hashSchemaInput(approvalTool.inputSchema),
+            approvalSchemaHash: approval.approvalSchemaHash,
             responseSchemaHash: approval.responseSchemaHash,
           }),
         ] } }

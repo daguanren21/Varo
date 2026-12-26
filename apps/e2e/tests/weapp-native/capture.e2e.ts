@@ -1,7 +1,7 @@
 import { expect } from 'e2e'
 import { blockEntries, classXPath, dataRecord, expectRoute, showBlock, test } from './fixtures'
 
-test.describe('native screenshot entries', { platforms: ['weapp-devtools'], requires: ['miniProgram', 'artifacts'] }, () => {
+test.describe('native screenshot entries', { platforms: ['weapp-devtools'] }, () => {
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   for (const block of blockEntries) {

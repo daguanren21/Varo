@@ -1,4 +1,4 @@
-import type { EngineAttemptContext, EngineFixtureContext, EngineHandle, Locator, LocatorAction, NodeRef, OperationContext } from 'e2e/engine'
+import type { EngineAttemptContext, EngineFixtureContext, EngineHandle, Locator, LocatorAction, NodeRef, OperationContext } from '@e2e-dev/core/engine'
 import type { NativeNode, NativeProgram } from './driver'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
@@ -6,8 +6,8 @@ import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { ConfigurationError, defineEngine, raceAbort } from '@e2e-dev/core/engine'
 import { Element, InputElement, MiniProgram, ScrollViewElement, TextareaElement } from '@weapp-vite/miniprogram-automator'
-import { ConfigurationError, defineEngine, raceAbort } from 'e2e/engine'
 import { attribute, connectDevtools, currentPage, failure, findNodes, launchHeadless, unsupported } from './driver'
 import { NativeSemantics } from './semantics'
 
