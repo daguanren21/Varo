@@ -24,6 +24,11 @@
   dir: packages/agent-core
   intents:
     - green-suits-cross
+"@varo-ui/ai@3.1.0":
+  dir: packages/agent-core
+  intents:
+    - agent-runtime-refresh
+    - purple-cows-cheer
 "@varo-ui/cli@1.0.0":
   dir: packages/cli
   intents:
@@ -99,6 +104,13 @@
   dir: packages/cli
   intents:
     - green-suits-cross
+"@varo-ui/cli@3.1.0":
+  dir: packages/cli
+  intents:
+    - agent-runtime-refresh
+    - all-laws-agree
+    - purple-cows-cheer
+    - wevu-fixed-nav
 "@varo-ui/h5@1.0.0":
   dir: packages/ui-h5
   intents:
@@ -156,6 +168,10 @@
   dir: packages/ui-h5
   intents:
     - green-suits-cross
+"@varo-ui/h5@3.1.0":
+  dir: packages/ui-h5
+  intents:
+    - purple-cows-cheer
 "@varo-ui/headless@1.0.0":
   dir: packages/primitives-core
   intents:
@@ -297,6 +313,12 @@
   dir: packages/ui-weapp
   intents:
     - green-suits-cross
+"@varo-ui/weapp@3.1.0":
+  dir: packages/ui-weapp
+  intents:
+    - agent-runtime-refresh
+    - all-laws-agree
+    - wevu-fixed-nav
 "@varo/registry@0.0.1":
   dir: packages/registry
   intents:
