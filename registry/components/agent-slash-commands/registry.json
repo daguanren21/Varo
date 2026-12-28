@@ -1,0 +1,18 @@
+{
+  "name": "agent-slash-commands",
+  "type": "component",
+  "title": "Agent Slash Commands",
+  "description": "Controlled AgentComposer with slash command filtering and required prompt template fields.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/agent-conversation", "components/button", "components/input"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-slash-commands/h5.vue", "to": "src/components/agent-ui/AgentSlashCommands.vue" },
+    { "target": "weapp", "from": "registry/components/agent-slash-commands/weapp-vite.vue", "to": "src/components/agent-ui/AgentSlashCommands.vue" },
+    { "target": "weapp", "from": "registry/components/agent-slash-commands/agent-slash-option.weapp-vite.vue", "to": "src/components/agent-ui/agent-slash-option.vue" },
+    { "target": "weapp", "from": "registry/components/agent-slash-commands/agent-slash-editor.weapp-vite.vue", "to": "src/components/agent-ui/agent-slash-editor.vue" },
+    { "target": "h5", "from": "registry/components/agent-slash-commands/agent-slash-commands.types.ts", "to": "src/components/agent-ui/agent-slash-commands.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-slash-commands/agent-slash-commands.types.ts", "to": "src/components/agent-ui/agent-slash-commands.types.ts" }
+  ],
+  "docs": "/ai/agent-slash-commands"
+}

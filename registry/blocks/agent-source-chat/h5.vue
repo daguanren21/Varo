@@ -10,6 +10,7 @@ import { AgentCitations } from '../agent-ui/advanced'
 import { AgentComposerScope, AgentRetrievalProgress, AgentSourceReceipt } from '../agent-ui/workspace'
 import { VButton } from '../ui/button'
 import AgentChat from './agent-chat.vue'
+import { sourceChatResponses } from './agent-source-chat.types'
 
 const props = withDefaults(defineProps<{
   busy?: boolean
@@ -71,19 +72,30 @@ const blockedReason = computed(() => props.disabled
   : !hasScope.value
       ? '请先连接并启用至少一个可用来源；当前不能发送问题。'
       : isBusy.value ? '正在检索；暂不能修改范围或提交新问题，可以停止。' : '')
-const responseLabels: Record<AgentSourceChatResponseState, string> = {
-  'idle': '等待提问',
-  'retrieving': '正在检索知识来源',
-  'answered': '已提供有来源的回答',
-  'empty': '没有找到相关内容',
-  'out-of-scope': '问题超出当前知识范围',
-  'failed': '检索失败，尚未生成回答',
-}
-const responseLabel = computed(() => responseLabels[props.responseState])
+const response = computed(() => sourceChatResponses[props.responseState])
 const responseRole = computed(() => props.responseState === 'failed' ? 'alert' : 'status')
 const canCreateTicket = computed(() => !locked.value && Boolean(props.ticket?.question.trim())
   && props.ticket?.reason === props.responseState
   && (props.responseState === 'empty' || props.responseState === 'out-of-scope' || props.responseState === 'failed'))
+
+const scopeClass = computed(() => hasScope.value
+  ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]'
+  : 'border-[var(--varo-ui-warning)] bg-[var(--varo-ui-warning-soft)] text-[var(--varo-ui-warning-text)]')
+const evidenceClass = String.raw`
+  [&_.agent-composer-scope]:!rounded-none [&_.agent-composer-scope]:!border-0 [&_.agent-composer-scope]:!bg-transparent [&_.agent-composer-scope]:!text-inherit
+  [&_.agent-composer-scope_.agent-workspace-card\_\_body]:!text-[var(--varo-ui-text)] [&_.agent-workspace-card\_\_chip]:!text-xs
+  [&_.agent-composer-scope_.agent-workspace-card\_\_heading_strong]:!text-base [&_.agent-composer-scope_.agent-workspace-card\_\_heading_strong]:!text-inherit
+  [&_.agent-composer-scope\_\_meter]:!grid-cols-[auto_minmax(0,1fr)] [&_.agent-composer-scope\_\_meter]:!items-center [&_.agent-composer-scope\_\_meter]:!px-3 [&_.agent-composer-scope\_\_meter]:!py-2
+  [&_.agent-workspace-card\_\_header]:!min-h-0 [&_.agent-workspace-card\_\_header]:!border-0 [&_.agent-workspace-card\_\_header]:!px-3 [&_.agent-workspace-card\_\_header]:!py-2
+  [&_.agent-workspace-card\_\_heading]:!flex [&_.agent-workspace-card\_\_heading]:!flex-wrap [&_.agent-workspace-card\_\_heading]:!items-baseline [&_.agent-workspace-card\_\_heading]:!gap-x-2
+  [&_.agent-workspace-card\_\_heading_small]:!text-xs [&_.agent-workspace-card\_\_detail]:!text-xs [&_.agent-workspace-card\_\_count]:!text-xs
+  [&_.agent-workspace-card\_\_body]:!grid-cols-1 [&_.agent-workspace-card\_\_body]:!px-1 [&_.agent-workspace-card\_\_body]:!pt-0 [&_.agent-workspace-card\_\_body]:!pb-1
+  [&_.agent-workspace-card\_\_row]:!min-h-0 [&_.agent-workspace-card\_\_row]:!gap-2 [&_.agent-workspace-card\_\_row]:!px-2 [&_.agent-workspace-card\_\_row]:!py-1
+  [&_.agent-workspace-card\_\_copy]:!grid-cols-1 [&_.agent-workspace-card\_\_copy_strong]:!whitespace-normal [&_.agent-workspace-card\_\_copy_strong]:!text-sm
+  [&_.agent-workspace-card\_\_row-main]:!flex-wrap [&_.agent-workspace-card\_\_action]:!min-h-10 [&_.agent-workspace-card\_\_action]:!text-sm [&_.agent-workspace-card\_\_action--primary]:!text-[var(--varo-ui-primary-text)]
+  [&_.agent-retrieval]:!rounded-none [&_.agent-retrieval]:!border-0 [&_.agent-source-receipt]:!rounded-none [&_.agent-source-receipt]:!border-0
+  [&_.agent-citations]:!rounded-none [&_.agent-citations]:!border-0 [&_.agent-citations\_\_copy_strong]:!whitespace-normal [&_.agent-citations\_\_copy_small]:!whitespace-normal
+`
 
 function updatePrompt(value: string) {
   if (!chatDisabled.value && value !== prompt.value) { promptState.current.value = value }
@@ -132,29 +144,48 @@ function stop() {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-4 text-[var(--varo-ui-text)]" :aria-label="title" :aria-busy="isBusy">
-    <AgentComposerScope :sources="sources" :disabled="locked" :usage-percent="contextUsage" title="知识来源范围" @toggle="toggleSource" @connect="connectSource" />
-    <div class="grid gap-2 rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] p-4" :role="responseRole" :data-source-response="responseState">
-      <strong>{{ responseLabel }}</strong>
-      <p v-if="responseDetail" class="m-0 whitespace-pre-wrap break-words">
-        {{ responseDetail }}
-      </p>
-      <p v-if="blockedReason" class="m-0 text-sm text-[var(--varo-ui-text-regular)]">
-        {{ blockedReason }}
-      </p>
+  <section class="box-border grid w-full min-w-0 grid-cols-1 gap-3 text-sm leading-[22px] text-[var(--varo-ui-text)] [overflow-wrap:anywhere]" :aria-label="title" :aria-busy="isBusy">
+    <div class="grid min-w-0 grid-cols-1 gap-3" :class="evidenceClass">
+      <div class="min-w-0 overflow-hidden rounded-r-xl border-l-[3px]" :class="scopeClass">
+        <AgentComposerScope :sources="sources" :disabled="locked" :usage-percent="contextUsage" title="知识来源范围" @toggle="toggleSource" @connect="connectSource" />
+      </div>
+      <div class="grid min-w-0 grid-cols-1 overflow-hidden rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)]">
+        <div class="grid min-w-0 grid-cols-1 gap-1 px-3 py-2">
+          <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <div class="grid min-w-0 flex-1 basis-36 grid-cols-1 gap-1" :role="responseRole" :data-source-response="responseState">
+              <strong class="flex min-w-0 items-center gap-2 text-base font-semibold leading-[22px]" :class="response.tone">
+                <span class="size-1.5 flex-none rounded-full bg-current" aria-hidden="true" />
+                {{ response.label }}
+              </strong>
+              <p v-if="responseDetail" class="m-0 min-w-0 whitespace-pre-wrap text-xs leading-[18px] text-[var(--varo-ui-text-regular)]">
+                {{ responseDetail }}
+              </p>
+              <p v-if="blockedReason" class="m-0 text-xs leading-[18px] text-[var(--varo-ui-text-regular)]">
+                {{ blockedReason }}
+              </p>
+            </div>
+            <VButton tone="default" variant="outline" class="!min-h-10 !shrink-0 !px-3 !text-sm !shadow-none" :disabled="!canCreateTicket" aria-label="创建工单" @click="createTicket">
+              创建工单
+            </VButton>
+          </div>
+          <p v-if="canCreateTicket" class="m-0 text-xs leading-[18px] text-[var(--varo-ui-text-regular)]">
+            仅在应用允许转交时可用；点击只请求创建工单，不代表工单已创建。
+          </p>
+        </div>
+        <div v-if="retrieval.length" class="min-w-0 border-t border-[var(--varo-ui-border-lighter)]">
+          <AgentRetrievalProgress :items="retrieval" :disabled="locked" @retry="retryRetrieval" />
+        </div>
+        <div v-if="receipts.length" class="min-w-0 border-t border-[var(--varo-ui-border-lighter)]">
+          <AgentSourceReceipt :items="receipts" :disabled="locked" @open="openReceipt" @connect="connectReceipt" />
+        </div>
+        <div v-if="citations.length" class="min-w-0 border-t border-[var(--varo-ui-border-lighter)]">
+          <AgentCitations :items="citations" :disabled="locked" default-open title="回答引用" @open="openCitation" />
+        </div>
+      </div>
     </div>
-    <AgentRetrievalProgress :items="retrieval" :disabled="locked" @retry="retryRetrieval" />
-    <AgentSourceReceipt :items="receipts" :disabled="locked" @open="openReceipt" @connect="connectReceipt" />
-    <AgentCitations v-if="citations.length" :items="citations" :disabled="locked" default-open title="回答引用" @open="openCitation" />
-    <div class="grid justify-items-start gap-2">
-      <VButton variant="outline" :disabled="!canCreateTicket" aria-label="创建工单" @click="createTicket">
-        创建工单
-      </VButton>
-      <p class="m-0 text-xs text-[var(--varo-ui-text-regular)]">
-        仅在应用允许转交时可用；点击只请求创建工单，不代表工单已创建。
-      </p>
+    <div class="min-w-0 overflow-hidden rounded-xl [--varo-agent-chat-height:clamp(360px,52dvh,600px)]">
+      <AgentChat layout="page" :model-value="prompt" :busy="isBusy" :disabled="chatDisabled" :messages="messages" :suggestions="suggestions" :title="title" subtitle="" @update:model-value="updatePrompt" @submit="submit" @stop="stop" @close="emit('close')" @new-conversation="newConversation" />
     </div>
-    <AgentChat :model-value="prompt" :busy="isBusy" :disabled="chatDisabled" :messages="messages" :suggestions="suggestions" :title="title" subtitle="仅使用上方已启用且可用的知识来源；连接、检索与工单由应用处理。" @update:model-value="updatePrompt" @submit="submit" @stop="stop" @close="emit('close')" @new-conversation="newConversation" />
   </section>
 </template>
 

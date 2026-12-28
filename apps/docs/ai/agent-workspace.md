@@ -99,6 +99,8 @@ Block 不修改传入的 `versions`、`tasks`、来源或回执数组。选择�
 
 ### 本地演示与运行覆盖
 
+展开「场景设置」可切换工作区的禁用状态、核对分支与执行记录。审批和取消操作留在工作区。
+
 H5 的 `features/WorkspaceDemo.vue` 与原生的 `pages/agent-workspace-demo/index` 使用安装后的 Block 和 Varo 控件。标注为本地演示的页面在内存中选择、分支和固定版本，可接受或拒绝审批。首次词数统计会故意失败，重试后实际统计页面内 8 条短句的 24 个词。取消会清理本地生产者，任务恢复为 `waiting`，再次运行需重新批准。演示不连接服务或持久化结果。
 
 交互回归见 [H5](https://github.com/daguanren21/Varo/blob/main/apps/e2e/tests/h5/workspace.e2e.ts) 与[原生](https://github.com/daguanren21/Varo/blob/main/apps/e2e/tests/weapp-native/workspace.e2e.ts)，覆盖禁用、无变化操作和取消后停止计算。

@@ -25,6 +25,22 @@ export const agentActivityActionLabels: Readonly<Record<AgentActivityAction, str
   cancel: 'Cancel',
 }
 
+export function agentActivityRows(items: readonly AgentActivityTask[], disabled: boolean) {
+  return items.map(item => ({
+    id: item.id,
+    title: item.title,
+    rowClass: item.status === 'waiting' ? 'border-l-2 border-l-[var(--varo-ui-primary-text)] bg-[var(--varo-agent-primary-soft)]' : '',
+    actions: agentActivityActions[item.status].map(action => ({
+      action,
+      label: agentActivityActionLabels[action],
+      ariaLabel: `${agentActivityActionLabels[action]} ${item.title}`,
+      variant: action === 'cancel' ? 'ghost' as const : 'outline' as const,
+      color: action === 'start' || action === 'approve' ? 'var(--varo-ui-primary-text)' : '',
+      disabled: !canRequestAgentActivityAction(item, action, disabled),
+    })),
+  }))
+}
+
 /** Evaluate the current prop item again at activation, not the rendered row snapshot. */
 export function canRequestAgentActivityAction(
   item: AgentActivityTask,

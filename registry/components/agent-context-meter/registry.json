@@ -1,0 +1,17 @@
+{
+  "name": "agent-context-meter",
+  "type": "component",
+  "title": "Agent Context Meter",
+  "description": "Displays application-supplied context usage, budget warnings and token breakdowns with an optional compaction request.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button"],
+  "targetRegistryDependencies": { "weapp": ["components/drawer"] },
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-context-meter/h5.vue", "to": "src/components/agent-ui/AgentContextMeter.vue" },
+    { "target": "weapp", "from": "registry/components/agent-context-meter/weapp-vite.vue", "to": "src/components/agent-ui/AgentContextMeter.vue" },
+    { "target": "h5", "from": "registry/components/agent-context-meter/agent-context-meter.types.ts", "to": "src/components/agent-ui/agent-context-meter.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-context-meter/agent-context-meter.types.ts", "to": "src/components/agent-ui/agent-context-meter.types.ts" }
+  ],
+  "docs": "/ai/agent-context-meter"
+}

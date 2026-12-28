@@ -193,9 +193,18 @@ function record(message: string) {
         </header>
 
         <nav class="pg__links" aria-label="Block scenarios">
+          <a href="?demo=chat-blocks">Chat &amp; Assistant</a>
           <a href="?demo=source-chat">Source Chat</a>
           <a href="?demo=workspace">Workspace</a>
           <a href="?demo=activity">Activity</a>
+          <a href="?demo=agent-console">Agent Console</a>
+          <a href="?demo=agent-inbox">Agent Inbox</a>
+          <a href="?demo=agent-runs">Agent Runs</a>
+          <a href="?demo=agent-voice">Agent Voice</a>
+          <a href="?demo=agent-artifacts">Agent Artifacts</a>
+          <a href="?demo=agent-memory">Agent Memory</a>
+          <a href="?demo=agent-side-question">Side Question</a>
+          <a href="?demo=agent-generative">Generative UI</a>
           <a href="?demo=application-blocks">Application Blocks</a>
           <a href="?demo=marketing-blocks">Marketing Blocks</a>
           <a href="?demo=model-compare">Model Compare</a>

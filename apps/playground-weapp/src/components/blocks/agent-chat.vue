@@ -77,12 +77,18 @@ const promptState = useControllableState<string>({
 })
 const currentPrompt = computed(() => promptState.current.value)
 const statusLabel = computed(() => props.busy ? '处理中' : '就绪')
+const statusClass = computed(() => props.busy
+  ? 'bg-[var(--varo-agent-primary-soft)] text-[var(--varo-ui-primary-text)]'
+  : 'bg-[var(--varo-agent-success-soft)] text-[var(--varo-ui-success-text)]')
 const empty = computed(() => props.messages.length === 0 && (!props.snapshot || agentSnapshotStatus(props.snapshot) === 'idle'))
 const contextMessages = computed(() => props.snapshot?.messages)
 provideAgentToolDisclosure(() => contextMessages.value, () => props.messages, () => empty.value ? null : props.activeHistoryId)
 const historyChoices = computed(() => props.history.map(item => ({
   ...item,
   active: item.id === props.activeHistoryId,
+  buttonClass: item.id === props.activeHistoryId
+    ? '!rounded-full !bg-[var(--varo-agent-primary-soft)] !px-3 !text-sm !text-[var(--varo-ui-primary-text)]'
+    : '!rounded-full !bg-[var(--varo-agent-fill)] !px-3 !text-sm !text-[var(--varo-agent-text)]',
 })))
 const shellClass = computed(() => props.layout === 'page' ? 'rounded-none' : 'rounded-xl')
 const shellStyle = computed(() => ({
@@ -164,6 +170,7 @@ function stop() {
 }
 
 function updatePrompt(value: string) {
+  if (disposed || props.disabled || value === currentPrompt.value) { return }
   promptState.current.value = value
 }
 </script>
@@ -177,39 +184,46 @@ function updatePrompt(value: string) {
     :aria-label="title"
     :aria-busy="busy"
   >
-    <view class="flex min-w-0 items-start gap-4 border-b border-[var(--varo-ui-border-lighter)] p-4">
-      <view class="grid min-w-0 flex-1 grid-cols-1 gap-2">
-        <text class="block break-words text-xl font-semibold leading-7">
-          {{ title }}
-        </text>
-        <text v-if="subtitle" class="block break-words text-xs leading-5 text-[var(--varo-ui-text-regular)]">
+    <view class="flex min-w-0 items-center gap-2 border-b border-[var(--varo-agent-border)] px-3.5 py-2.5">
+      <view class="grid min-w-0 flex-1 grid-cols-1 gap-1">
+        <view class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <text class="min-w-0 break-all text-[17px] font-semibold leading-6">
+            {{ title }}
+          </text>
+          <view class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium leading-[18px]" :class="statusClass" role="status">
+            <view class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+            <text>{{ statusLabel }}</text>
+          </view>
+        </view>
+        <text v-if="subtitle" class="block break-all text-xs leading-[18px] text-[var(--varo-agent-text)]">
           {{ subtitle }}
         </text>
-        <view class="w-fit rounded-md bg-[var(--varo-ui-surface-muted)] px-2 py-1 text-xs leading-5 text-[var(--varo-ui-text-regular)]" role="status">
-          <text>{{ statusLabel }}</text>
-        </view>
       </view>
       <VButton tone="default" variant="ghost" class-name="!min-h-11 !rounded-lg !px-3 !text-sm !shadow-none" :aria-label="closeLabel" @click="emit('close')">
         关闭
       </VButton>
     </view>
 
-    <scroll-view class="agent-chat__viewport box-border min-h-0 w-full min-w-0" scroll-y :scroll-top="scrollTop" :scroll-with-animation="false" @scroll="trackScroll">
-      <view class="agent-chat__content box-border grid min-w-0 gap-6 p-4">
-        <view class="flex flex-wrap gap-2" aria-label="会话历史">
-          <VButton variant="ghost" :disabled="disabled || busy" @click="newConversation">
-            新建会话
-          </VButton>
-          <VButton v-for="item in historyChoices" :key="item.id" class-name="max-w-full !whitespace-normal break-words !text-left" variant="ghost" :aria-pressed="item.active" :disabled="disabled || busy" @click="selectHistory(item.id)">
-            {{ item.title }}
-          </VButton>
-        </view>
+    <scroll-view class="agent-chat__viewport box-border h-full min-h-0 w-full min-w-0" scroll-y :scroll-top="scrollTop" :scroll-with-animation="false" @scroll="trackScroll">
+      <view class="agent-chat__content box-border grid w-full min-w-0 grid-cols-1 gap-3.5 p-3">
+        <scroll-view scroll-x class="w-full min-w-0" aria-label="会话历史">
+          <view class="inline-flex items-center gap-2 whitespace-nowrap">
+            <VButton class="shrink-0" class-name="!rounded-full !bg-[var(--varo-agent-primary-soft)] !px-3 !text-sm !text-[var(--varo-ui-primary-text)]" variant="ghost" :disabled="disabled || busy" @click="newConversation">
+              新建会话
+            </VButton>
+            <VButton v-for="item in historyChoices" :key="item.id" class="shrink-0" :class-name="item.buttonClass" variant="ghost" :aria-pressed="item.active" :aria-label="item.title" :disabled="disabled || busy" @click="selectHistory(item.id)">
+              <text class="block max-w-40 truncate">
+                {{ item.title }}
+              </text>
+            </VButton>
+          </view>
+        </scroll-view>
         <slot name="context" />
-        <view v-if="empty" class="grid gap-2 py-6" data-chat-state="empty">
-          <text class="text-lg font-semibold">
+        <view v-if="empty" class="mx-auto box-border grid max-w-72 justify-items-center gap-2 px-3 py-8 text-center" data-chat-state="empty">
+          <text class="text-[17px] font-semibold leading-6">
             有什么可以帮你？
           </text>
-          <text class="text-[var(--varo-ui-text-regular)]">
+          <text class="text-sm leading-[22px] text-[var(--varo-agent-text)]">
             输入问题，或选择下方建议开始新的对话。
           </text>
         </view>
@@ -223,11 +237,16 @@ function updatePrompt(value: string) {
           @retry="emit('retry')"
           @retryInterrupts="emit('retryInterrupts')"
           @cancelInterrupts="emit('cancelInterrupts')"
-        />
+        >
+          <template #actions>
+            <slot name="actions" />
+          </template>
+        </AgentEventRenderer>
+        <slot />
       </view>
     </scroll-view>
 
-    <view class="box-border w-full min-w-0 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+    <view class="box-border w-full min-w-0 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),12px)]">
       <view v-if="busy" class="mb-2 flex justify-end">
         <VButton variant="outline" aria-label="停止生成" @click="stop">
           停止生成

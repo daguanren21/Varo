@@ -19,7 +19,7 @@ const renderedMessages = computed(() => agentConversationProjection(props.messag
 </script>
 
 <template>
-  <view class="agent-conversation box-border grid w-full min-w-0 max-w-full gap-3 overflow-hidden" role="log" aria-live="polite">
+  <view class="agent-conversation box-border grid w-full min-w-0 max-w-full grid-cols-1 gap-3 overflow-hidden" role="log" aria-role="log" aria-live="polite">
     <AgentMessageParts v-for="message in renderedMessages" :key="message.id" :message="message" :tool-call-previews="toolCallPreviews" />
   </view>
 </template>

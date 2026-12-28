@@ -2,7 +2,7 @@
   "name": "agent-ui",
   "type": "component",
   "title": "Varo Agent UI",
-  "description": "Intentional full Agent UI suite composing conversation, workspace, advanced, RAG, model selection and attachment source units.",
+  "description": "Agent conversations, voice notes, context and memory, run controls, decisions, reviews, workspaces, generated surfaces, advanced components and RAG.",
   "targets": ["h5", "weapp"],
   "registryDependencies": [
     "components/agent-conversation",
@@ -10,9 +10,19 @@
     "components/agent-advanced",
     "components/agent-rag",
     "components/agent-model-selector",
-    "components/agent-attachment-composer"
+    "components/agent-attachment-composer",
+    "components/agent-context-meter",
+    "components/agent-run-controls",
+    "components/agent-slash-commands",
+    "components/agent-decision",
+    "components/agent-voice-note",
+    "components/agent-run-tree",
+    "components/agent-checkpoint",
+    "components/agent-away-summary",
+    "components/agent-artifact-review",
+    "components/agent-memory-panel",
+    "components/agent-generative-ui"
   ],
-  "targetRegistryDependencies": { "weapp": ["components/agent-decision"] },
   "files": [
     { "target": "h5", "from": "registry/components/agent-ui/h5/index.ts", "to": "src/components/agent-ui/index.ts" },
     { "target": "weapp", "from": "registry/components/agent-ui/index.ts", "to": "src/components/agent-ui/index.ts" }

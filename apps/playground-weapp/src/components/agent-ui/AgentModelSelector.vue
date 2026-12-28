@@ -20,7 +20,7 @@ const locked = computed(() => props.disabled || props.loading || Boolean(props.e
 const unavailable = computed(() => Boolean(props.modelValue) && !availableModel(props.models, props.modelValue))
 const selectedDescription = computed(() => {
   const model = props.models.find(item => item.id === props.modelValue)
-  return model ? `${model.label}${model.reason ? ` — ${model.reason}` : ''}` : ''
+  return model?.reason ?? ''
 })
 function select(value: unknown) {
   if (locked.value || typeof value !== 'string' || value === props.modelValue || value === props.excludedId || !availableModel(props.models, value)) { return }
@@ -29,7 +29,7 @@ function select(value: unknown) {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-2" :aria-label="label">
+  <view class="grid min-w-0 grid-cols-1 gap-2" :aria-label="label">
     <text class="text-sm font-semibold">
       {{ label }}
     </text>

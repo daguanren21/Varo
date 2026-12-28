@@ -1,3 +1,9 @@
+.agent-workbench-action.varo-button[data-disabled='true'] {
+  color: var(--varo-ui-text-regular);
+  background: var(--varo-ui-surface-muted);
+  opacity: 0.85;
+}
+
 .agent-native-button.agent-native-button {
   box-sizing: border-box;
   width: auto;

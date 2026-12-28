@@ -1,0 +1,17 @@
+{
+  "name": "agent-away-summary",
+  "type": "component",
+  "title": "Agent Away Summary",
+  "description": "Show counts of changed tasks and request acknowledgement of the displayed update watermark.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "components/card"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-away-summary/h5.vue", "to": "src/components/agent-ui/AgentAwaySummary.vue" },
+    { "target": "h5", "from": "registry/components/agent-away-summary/agent-away-summary.types.ts", "to": "src/components/agent-ui/agent-away-summary.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-away-summary/weapp-vite.vue", "to": "src/components/agent-ui/AgentAwaySummary.vue" },
+    { "target": "weapp", "from": "registry/components/agent-away-summary/agent-away-acknowledge.weapp-vite.vue", "to": "src/components/agent-ui/agent-away-acknowledge.vue" },
+    { "target": "weapp", "from": "registry/components/agent-away-summary/agent-away-summary.types.ts", "to": "src/components/agent-ui/agent-away-summary.types.ts" }
+  ],
+  "docs": "/ai/agent-away-summary"
+}

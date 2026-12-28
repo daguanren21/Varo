@@ -104,6 +104,8 @@ function acceptLocal(action: AgentActivityAction, requested: AgentActivityTask) 
 
 ## 交互演示与回归
 
+展开「场景设置」可调整权限、模拟任务结果并检查应用收到的操作。
+
 H5 playground 的 `/?demo=activity` 与原生 `pages/agent-activity-demo/index` 使用明确标记的确定性本地数据。依次操作 `Start Draft report` → `Require local approval` → `Approve Draft report` → `Mark local failure` → `Retry Draft report` → `Start Draft report` → `Mark local complete`，可以查看应用如何控制整个流程；另一条运行项可取消。
 
 `Restrict start` / `Allow start`、全局禁用、单项锁定和终态展示当前 props 如何影响可用操作。`Reject next request` 让应用拒绝下一次合法请求，状态保持不变；`Clear activity` 传入受控空数组。六种标签、按钮、结果和请求计数均通过实际页面交互观察。

@@ -14,6 +14,11 @@
       "env": ["DOCS_BASE"],
       "outputs": [".vitepress/dist/**"]
     },
+    "@varo/playground-h5#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/fixtures/agent-*.ts"],
+      "outputs": ["dist/**"]
+    },
     "@varo/playground-weapp#build": {
       "cache": false,
       "dependsOn": ["^build"],
@@ -23,6 +28,7 @@
     },
     "@varo/playground-weapp#build:preview": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/fixtures/agent-*.ts"],
       "outputs": ["dist/browser/mp-weixin/**"]
     },
     "@varo/playground-weapp-preview#build": {

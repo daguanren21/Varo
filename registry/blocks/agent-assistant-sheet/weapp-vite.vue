@@ -25,9 +25,12 @@ const props = withDefaults(defineProps<{
   entryLabel?: string
   expanded?: boolean
   history?: AgentChatHistoryItem[]
+  inlineEntry?: boolean
+  isolated?: boolean
   messages?: readonly AgentConversationEntry[]
   modelValue?: string
   open?: boolean
+  inserted?: boolean
   selectedResponse?: AgentAssistantResponse
   snapshot?: ChatClientSnapshot
   suggestions?: string[]
@@ -84,8 +87,10 @@ const currentOpen = computed(() => openState.current.value)
 const currentExpanded = computed(() => expandedState.current.value)
 const currentPrompt = computed(() => promptState.current.value)
 const modeLabel = computed(() => currentExpanded.value ? '返回助手面板' : '展开助手')
-const sheetStyle = computed(() => ({ height: currentExpanded.value ? '88vh' : '70vh' }))
-const canInsert = computed(() => !props.disabled && !props.busy && Boolean(props.selectedResponse?.content.trim()))
+const sheetStyle = computed(() => ({ height: currentExpanded.value ? '88vh' : '78vh' }))
+const entryClass = computed(() => props.inlineEntry || props.isolated ? '' : '!fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-50')
+const insertLabel = computed(() => props.inserted && props.selectedResponse ? '已插入草稿' : '插入到草稿')
+const canInsert = computed(() => !props.isolated && !props.inserted && !props.disabled && !props.busy && Boolean(props.selectedResponse?.content.trim()))
 
 function updateOpen(value: boolean) {
   if (value === currentOpen.value || (value && props.disabled)) { return }
@@ -98,6 +103,7 @@ function toggleExpanded() {
 }
 
 function updatePrompt(value: string) {
+  if (props.isolated || props.disabled || value === currentPrompt.value) { return }
   promptState.current.value = value
 }
 
@@ -111,35 +117,42 @@ function insert() {
 </script>
 
 <template>
-  <VButton v-if="!currentOpen" class-name="!fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-50" :disabled="disabled" :aria-label="entryLabel" @click="updateOpen(true)">
+  <VButton v-if="!currentOpen" :block="inlineEntry" :class-name="entryClass" :disabled="disabled" :aria-label="entryLabel" @click="updateOpen(true)">
     {{ entryLabel }}
   </VButton>
-  <VDrawer class-name="agent-assistant-sheet" :open="currentOpen" :aria-label="title" placement="bottom" :round="!currentExpanded" @update:open="updateOpen">
-    <view class="box-border grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-[env(safe-area-inset-top)]" :style="sheetStyle" :aria-label="title" :data-expanded="currentExpanded">
-      <view class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--varo-ui-border-lighter)] px-4 py-2">
+  <VDrawer v-else class-name="agent-assistant-sheet" :open="currentOpen" :aria-label="title" placement="bottom" :round="!currentExpanded" @update:open="updateOpen">
+    <slot v-if="isolated" name="isolated" />
+    <view v-else class="box-border grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-[env(safe-area-inset-top)]" :style="sheetStyle" :aria-label="title" :data-expanded="currentExpanded">
+      <view class="relative flex flex-wrap items-center justify-between gap-2 border-b border-[var(--varo-ui-border-lighter)] px-3 pt-3 pb-2">
+        <view v-if="!currentExpanded" class="absolute top-1 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-[var(--varo-agent-border-strong)]" aria-hidden="true" />
         <VButton variant="ghost" :disabled="disabled && !currentExpanded" @click="toggleExpanded">
           {{ modeLabel }}
         </VButton>
-        <VButton :disabled="!canInsert" aria-label="插入到草稿" @click="insert">
-          插入到草稿
+        <VButton class-name="agent-workbench-action" :disabled="!canInsert" :aria-label="insertLabel" @click="insert">
+          {{ insertLabel }}
         </VButton>
       </view>
-      <view class="min-h-0 min-w-0 [--varo-agent-chat-height:100%]">
-        <AgentChat :model-value="currentPrompt" fixed layout="page" close-label="关闭助手" :title="title" subtitle="只使用你明确引用的上下文；回答由应用决定是否插入。" :busy="busy" :disabled="disabled" :history="history" :active-history-id="activeHistoryId" :messages="messages" :snapshot="snapshot" :tool-call-previews="toolCallPreviews" :suggestions="suggestions" @update:modelValue="updatePrompt" @close="updateOpen(false)" @submit="emit('submit', $event)" @stop="emit('stop')" @historySelect="emit('historySelect', $event)" @newConversation="emit('newConversation')" @approve="emit('approve', $event)" @reject="emit('reject', $event)" @retry="emit('retry')" @retryInterrupts="emit('retryInterrupts')" @cancelInterrupts="emit('cancelInterrupts')">
+      <view class="h-full min-h-0 min-w-0 [--varo-agent-chat-height:100%]">
+        <AgentChat class="block h-full min-h-0 min-w-0" :model-value="currentPrompt" fixed layout="page" close-label="关闭助手" :title="title" subtitle="只使用你明确引用的上下文；回答由应用决定是否插入。" :busy="busy" :disabled="disabled" :history="history" :active-history-id="activeHistoryId" :messages="messages" :snapshot="snapshot" :tool-call-previews="toolCallPreviews" :suggestions="suggestions" @update:modelValue="updatePrompt" @close="updateOpen(false)" @submit="emit('submit', $event)" @stop="emit('stop')" @historySelect="emit('historySelect', $event)" @newConversation="emit('newConversation')" @approve="emit('approve', $event)" @reject="emit('reject', $event)" @retry="emit('retry')" @retryInterrupts="emit('retryInterrupts')" @cancelInterrupts="emit('cancelInterrupts')">
           <template #context>
-            <view v-if="context" class="grid min-w-0 gap-2 rounded-lg border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface-muted)] p-3" aria-label="引用上下文">
-              <view class="flex items-start justify-between gap-2">
-                <text class="min-w-0 break-words font-semibold">
+            <view v-if="context" class="grid min-w-0 grid-cols-1 gap-1 rounded-r-xl border-l-[3px] border-[var(--varo-agent-primary)] bg-[var(--varo-agent-primary-soft)] px-3 pt-1 pb-3" aria-label="引用上下文">
+              <view class="flex items-center justify-between gap-2">
+                <text class="min-w-0 flex-1 break-all font-semibold text-[var(--varo-ui-primary-text)]">
                   {{ context.label }}
                 </text>
-                <VButton variant="ghost" :disabled="disabled" aria-label="移除引用" @click="removeContext">
+                <VButton class="shrink-0" variant="ghost" :disabled="disabled" aria-label="移除引用" @click="removeContext">
                   移除引用
                 </VButton>
               </view>
-              <text class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                {{ context.text }}
-              </text>
+              <scroll-view scroll-y class="max-h-24 min-w-0">
+                <text class="whitespace-pre-wrap break-all">
+                  {{ context.text }}
+                </text>
+              </scroll-view>
             </view>
+          </template>
+          <template #actions>
+            <slot name="actions" />
           </template>
         </AgentChat>
       </view>

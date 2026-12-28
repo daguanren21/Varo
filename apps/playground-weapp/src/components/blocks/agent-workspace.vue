@@ -92,6 +92,7 @@ const promptState = useControllableState<string>({
 })
 const currentPrompt = computed(() => promptState.current.value)
 const actionsDisabled = computed(() => props.disabled || props.busy)
+const pageClass = computed(() => props.placement === 'page' ? 'min-h-[calc(100vh-56px)]' : '')
 const statusClass = computed(() => props.busy
   ? 'bg-[var(--varo-agent-primary)]'
   : 'bg-[var(--varo-agent-success)]')
@@ -139,21 +140,21 @@ function submit(value: string) {
     @close="emit('close')"
   >
     <view
-      class="agent-workspace box-border grid min-h-0 w-full min-w-0 max-w-full overflow-hidden bg-[var(--varo-agent-surface-strong)]"
+      class="agent-workspace box-border grid w-full min-w-0 max-w-full grid-cols-1 grid-rows-[auto_1fr_auto] gap-3 bg-[var(--varo-agent-surface)] text-sm leading-[22px] [overflow-wrap:anywhere]"
+      :class="pageClass"
       :aria-busy="busy"
       :aria-label="title"
     >
-      <view class="flex min-h-[52px] min-w-0 items-center gap-3 overflow-hidden border-b border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] px-4 py-2">
-        <text class="min-w-0 flex-1 text-xs leading-5 text-[var(--varo-agent-muted)]">
-          {{ subtitle }}
-        </text>
-        <view class="inline-flex flex-none items-center gap-2 text-[11px] font-semibold text-[var(--varo-agent-muted)]" role="status">
-          <text class="h-2 w-2 rounded-full" :class="statusClass" aria-hidden="true" />
-          <text>{{ statusLabel }}</text>
+      <view class="box-border grid min-w-0 grid-cols-1 gap-3 px-3 pt-3">
+        <view class="flex min-w-0 items-center gap-2 text-xs leading-[18px]">
+          <text class="min-w-0 flex-1 text-[var(--varo-agent-text)]">
+            {{ subtitle }}
+          </text>
+          <view class="inline-flex flex-none items-center gap-1.5 rounded-full bg-[var(--varo-agent-primary-soft)] px-2 py-1 font-medium text-[var(--varo-ui-primary-text)]" role="status">
+            <text class="h-1.5 w-1.5 rounded-full" :class="statusClass" aria-hidden="true" />
+            <text>{{ statusLabel }}</text>
+          </view>
         </view>
-      </view>
-
-      <view class="box-border grid min-h-0 w-full min-w-0 max-w-full content-start gap-3 overflow-hidden p-3">
         <AgentComposerScope
           class="block w-full min-w-0 max-w-full overflow-hidden"
           :disabled="actionsDisabled"
@@ -171,6 +172,9 @@ function submit(value: string) {
           @pin="emit('pinVersion', $event)"
           @select="emit('selectVersion', $event)"
         />
+      </view>
+
+      <view class="box-border grid min-h-0 min-w-0 grid-cols-1 content-start gap-3 border-t border-[var(--varo-agent-border)] px-3 pt-3">
         <slot name="execution">
           <AgentConversation class="block w-full min-w-0 max-w-full overflow-hidden" :messages="messages" />
           <AgentRetrievalProgress
@@ -198,7 +202,7 @@ function submit(value: string) {
         </slot>
       </view>
 
-      <view class="box-border w-full min-w-0 max-w-full overflow-hidden border-t border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+      <view class="box-border min-w-0 px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
         <AgentComposer
           :model-value="currentPrompt"
           class="block w-full min-w-0 max-w-full overflow-hidden"

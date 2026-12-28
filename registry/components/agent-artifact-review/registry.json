@@ -1,0 +1,18 @@
+{
+  "name": "agent-artifact-review",
+  "type": "component",
+  "title": "Agent Artifact Review",
+  "description": "Review one artifact version, annotate it, confirm approval or request changes with a reason. The host owns decisions and annotations.",
+  "targets": ["h5", "weapp"],
+  "dependencies": [],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "components/card", "components/input", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-artifact-review/h5.vue", "to": "src/components/agent-ui/AgentArtifactReview.vue" },
+    { "target": "h5", "from": "registry/components/agent-artifact-review/agent-artifact-review.types.ts", "to": "src/components/agent-ui/agent-artifact-review.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-artifact-review/weapp-vite.vue", "to": "src/components/agent-ui/AgentArtifactReview.vue" },
+    { "target": "weapp", "from": "registry/components/agent-artifact-review/agent-artifact-review-editor.weapp-vite.vue", "to": "src/components/agent-ui/agent-artifact-review-editor.vue" },
+    { "target": "weapp", "from": "registry/components/agent-artifact-review/agent-artifact-review.types.ts", "to": "src/components/agent-ui/agent-artifact-review.types.ts" }
+  ],
+  "docs": "/ai/agent-artifact-review"
+}

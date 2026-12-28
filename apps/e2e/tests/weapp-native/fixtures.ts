@@ -38,6 +38,15 @@ export async function expectToast(miniProgram: MiniProgramFixture, xpath: string
   await miniProgram.locator(xpath).tap()
   await expect.poll(async () => (await miniProgram.toasts()).slice(before)).toEqual([title])
 }
+export async function expectFitsWindow(miniProgram: MiniProgramFixture, xpath: string): Promise<void> {
+  if (miniProgram.mode !== 'devtools') { return }
+  const { windowWidth } = await miniProgram.windowInfo()
+  const { left, width } = await miniProgram.geometry(xpath)
+  expect(width).toBeGreaterThan(0)
+  expect(left).toBeGreaterThanOrEqual(0)
+  expect(left + width).toBeLessThanOrEqual(Number(windowWidth) + 1)
+}
+
 export async function touchTarget(miniProgram: MiniProgramFixture, xpath: string): Promise<void> {
   const { width, height } = await miniProgram.geometry(xpath)
   expect(width).toBeGreaterThanOrEqual(44)

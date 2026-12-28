@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'wevu'
 import AgentModelSelector from '../../components/agent-ui/AgentModelSelector.vue'
+import AgentScenario from '../../components/AgentScenario.vue'
 import AgentChat from '../../components/blocks/agent-chat.vue'
 import VButton from '../../components/ui/v-button.vue'
 import AgentModelCompare from '../components/blocks/agent-model-compare.vue'
@@ -11,74 +12,71 @@ const modeLabel = computed(() => ordinaryChat.value ? '显示双侧比较' : '�
 </script>
 
 <template>
-  <view class="box-border grid min-h-screen min-w-0 gap-4 bg-[var(--varo-ui-bg)] p-4 pb-[calc(env(safe-area-inset-bottom)+32px)] text-[var(--varo-ui-text)]" aria-label="模型比较本地演示">
-    <view class="grid gap-2">
-      <text class="text-2xl font-semibold">
-        比较两个独立转换
-      </text>
+  <view class="box-border grid min-h-screen w-full min-w-0 grid-cols-1 content-start gap-3 bg-[var(--varo-ui-bg)] p-3 pb-[calc(env(safe-area-inset-bottom)+32px)] text-[var(--varo-ui-text)]" aria-label="模型比较本地演示">
+    <AgentScenario title="比较两个独立转换" hint="本地文本转换，不调用模型。左侧首次运行会失败，可单独重试。">
       <text>本地确定性异步演示，不是模型回答。大写、逐词反转和 Unicode 字符计数都实际计算；没有模型服务、网络、价格或 token 测量。</text>
       <text class="text-sm">
         左侧首次执行故意失败；重试保留原提示词且只重启左侧。切换模型清空本侧旧结果，不清空另一侧。可在禁用输入后单独停止。
       </text>
-    </view>
-    <view v-if="visible" class="flex flex-wrap gap-2" aria-label="应用演示控制">
-      <VButton variant="outline" :disabled="busy" @click="toggleMode">
-        {{ modeLabel }}
-      </VButton>
-      <VButton variant="outline" @click="disabled = !disabled">
-        {{ disabledLabel }}
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="togglePromptMode">
-        {{ promptModeLabel }}
-      </VButton>
-      <VButton variant="outline" :disabled="busy || uncontrolled" @click="rejectPrompt = !rejectPrompt">
-        {{ rejectionLabel }}
-      </VButton>
-      <VButton variant="outline" :disabled="busy || uncontrolled" @click="clearPrompt">
-        外部清空提示词
-      </VButton>
-      <VButton variant="outline" @click="showMetrics = !showMetrics">
-        {{ metricsLabel }}
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="toggleAvailability">
-        切换左侧可用性
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="setCatalog('loading')">
-        目录加载态
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="setCatalog('error')">
-        目录错误态
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="setCatalog('empty')">
-        空目录
-      </VButton>
-      <VButton variant="outline" :disabled="busy" @click="setCatalog('ready')">
-        恢复目录
-      </VButton>
-      <VButton v-if="!ordinaryChat" variant="outline" :disabled="toolExampleDisabled" @click="advanceToolExample">
-        {{ toolExampleLabel }}
-      </VButton>
-      <VButton v-if="!ordinaryChat && leftState.toolCallPreviews" variant="outline" :disabled="toolExampleDisabled" @click="replaceLeftToolExample">
-        更换左侧工具会话
-      </VButton>
-      <VButton variant="outline" @click="close">
-        关闭并清理比较
-      </VButton>
-    </view>
-    <text class="whitespace-pre-wrap break-words text-sm" role="status" data-compare-demo="notice">
-      {{ notice }}
-    </text>
-    <text class="break-words text-xs" data-compare-demo="selection">
-      {{ selection }}
-    </text>
-    <view class="grid gap-1 text-xs" aria-label="本地资源生命周期">
-      <text data-compare-demo="left-lifecycle">
-        左侧 {{ leftLifecycle }}
+      <view v-if="visible" class="flex flex-wrap gap-2" aria-label="应用演示控制">
+        <VButton variant="outline" :disabled="busy" @click="toggleMode">
+          {{ modeLabel }}
+        </VButton>
+        <VButton variant="outline" @click="disabled = !disabled">
+          {{ disabledLabel }}
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="togglePromptMode">
+          {{ promptModeLabel }}
+        </VButton>
+        <VButton variant="outline" :disabled="busy || uncontrolled" @click="rejectPrompt = !rejectPrompt">
+          {{ rejectionLabel }}
+        </VButton>
+        <VButton variant="outline" :disabled="busy || uncontrolled" @click="clearPrompt">
+          外部清空提示词
+        </VButton>
+        <VButton variant="outline" @click="showMetrics = !showMetrics">
+          {{ metricsLabel }}
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="toggleAvailability">
+          切换左侧可用性
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="setCatalog('loading')">
+          目录加载态
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="setCatalog('error')">
+          目录错误态
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="setCatalog('empty')">
+          空目录
+        </VButton>
+        <VButton variant="outline" :disabled="busy" @click="setCatalog('ready')">
+          恢复目录
+        </VButton>
+        <VButton v-if="!ordinaryChat" variant="outline" :disabled="toolExampleDisabled" @click="advanceToolExample">
+          {{ toolExampleLabel }}
+        </VButton>
+        <VButton v-if="!ordinaryChat && leftState.toolCallPreviews" variant="outline" :disabled="toolExampleDisabled" @click="replaceLeftToolExample">
+          更换左侧工具会话
+        </VButton>
+        <VButton variant="outline" @click="close">
+          关闭并清理比较
+        </VButton>
+      </view>
+      <text class="whitespace-pre-wrap break-words text-sm" role="status" data-compare-demo="notice">
+        {{ notice }}
       </text>
-      <text data-compare-demo="right-lifecycle">
-        右侧 {{ rightLifecycle }}
+      <text class="min-w-0 break-all text-xs" data-compare-demo="selection">
+        {{ selection }}
       </text>
-    </view>
+      <view class="grid min-w-0 grid-cols-1 gap-1 break-all text-xs" aria-label="本地资源生命周期">
+        <text data-compare-demo="left-lifecycle">
+          左侧 {{ leftLifecycle }}
+        </text>
+        <text data-compare-demo="right-lifecycle">
+          右侧 {{ rightLifecycle }}
+        </text>
+      </view>
+    </AgentScenario>
     <template v-if="visible">
       <view v-if="ordinaryChat" class="grid min-w-0 gap-4" data-compare-demo="ordinary-chat">
         <AgentModelSelector :models="models" :model-value="leftState.modelId" :excluded-id="rightState.modelId" label="普通会话模型" :disabled="disabled || busy" :loading="loading" :error="catalogError" @update:modelValue="changeModel({ side: 'left', modelId: $event })" />

@@ -8,7 +8,6 @@ import { varoReactiveRuntime } from '../../lib/varo-primitives'
 import {
   AgentComposer,
   AgentConversation,
-
   AgentEventRenderer,
 } from '../agent-ui/conversation'
 import { agentSnapshotStatus } from '../agent-ui/presentation'
@@ -130,17 +129,20 @@ function stop() {
     :aria-label="title"
     :aria-busy="busy"
   >
-    <header class="flex min-w-0 items-start gap-4 border-b border-[var(--varo-ui-border-lighter)] p-4 sm:px-6">
-      <div class="grid min-w-0 flex-1 grid-cols-1 gap-2">
-        <h2 class="m-0 break-words text-xl font-semibold leading-7">
-          {{ title }}
-        </h2>
-        <p v-if="subtitle" class="m-0 break-words text-xs leading-5 text-[var(--varo-ui-text-regular)]">
+    <header class="flex min-w-0 items-center gap-2 border-b border-[var(--varo-agent-border)] px-3.5 py-2.5 sm:px-5">
+      <div class="grid min-w-0 flex-1 grid-cols-1 gap-1">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 class="m-0 min-w-0 text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">
+            {{ title }}
+          </h2>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium leading-[18px]" :class="busy ? 'bg-[var(--varo-agent-primary-soft)] text-[var(--varo-ui-primary-text)]' : 'bg-[var(--varo-agent-success-soft)] text-[var(--varo-ui-success-text)]'" role="status">
+            <i class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+            {{ statusLabel }}
+          </span>
+        </div>
+        <p v-if="subtitle" class="m-0 text-xs leading-[18px] text-[var(--varo-agent-text)] [overflow-wrap:anywhere]">
           {{ subtitle }}
         </p>
-        <span class="w-fit rounded-md bg-[var(--varo-ui-surface-muted)] px-2 py-1 text-xs leading-5 text-[var(--varo-ui-text-regular)]" role="status">
-          {{ statusLabel }}
-        </span>
       </div>
       <VButton tone="default" variant="ghost" class="!min-h-11 !flex-none !rounded-lg !px-3 !text-sm !shadow-none" :aria-label="closeLabel" @click="emit('close')">
         关闭
@@ -148,21 +150,21 @@ function stop() {
     </header>
 
     <div ref="viewport" class="agent-chat__viewport min-h-0 min-w-0 overflow-y-auto [overflow-anchor:none]" @scroll="trackScroll">
-      <div ref="content" class="agent-chat__content grid min-w-0 content-start gap-6 p-4 sm:p-6">
-        <nav class="flex flex-wrap gap-2" aria-label="会话历史">
-          <VButton variant="ghost" :disabled="disabled || busy" @click="newConversation">
+      <div ref="content" class="agent-chat__content grid min-w-0 grid-cols-1 content-start gap-3.5 p-3 sm:p-5">
+        <nav class="flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-0.5" aria-label="会话历史">
+          <VButton variant="ghost" class="!shrink-0 !rounded-full !bg-[var(--varo-agent-primary-soft)] !px-3 !text-sm !text-[var(--varo-ui-primary-text)]" :disabled="disabled || busy" @click="newConversation">
             新建会话
           </VButton>
-          <VButton v-for="item in historyChoices" :key="item.id" class="max-w-full !whitespace-normal break-words !text-left" variant="ghost" :aria-pressed="item.active" :disabled="disabled || busy" @click="selectHistory(item.id)">
-            {{ item.title }}
+          <VButton v-for="item in historyChoices" :key="item.id" class="!shrink-0 !rounded-full !px-3 !text-sm" :class="item.active ? '!bg-[var(--varo-agent-primary-soft)] !text-[var(--varo-ui-primary-text)]' : '!bg-[var(--varo-agent-fill)] !text-[var(--varo-agent-text)]'" variant="ghost" :aria-pressed="item.active" :aria-label="item.title" :disabled="disabled || busy" @click="selectHistory(item.id)">
+            <span class="max-w-40 truncate">{{ item.title }}</span>
           </VButton>
         </nav>
         <slot name="context" />
-        <div v-if="empty" class="grid gap-2 py-6" data-chat-state="empty">
-          <h3 class="m-0 text-lg font-semibold">
+        <div v-if="empty" class="mx-auto grid max-w-72 justify-items-center gap-2 px-3 py-8 text-center" data-chat-state="empty">
+          <h3 class="m-0 text-[17px] font-semibold leading-6">
             有什么可以帮你？
           </h3>
-          <p class="m-0 text-[var(--varo-ui-text-regular)]">
+          <p class="m-0 text-sm leading-[22px] text-[var(--varo-agent-text)]">
             输入问题，或选择下方建议开始新的对话。
           </p>
         </div>
@@ -184,7 +186,7 @@ function stop() {
       </div>
     </div>
 
-    <footer class="min-w-0 px-4 pb-4 sm:px-6 sm:pb-6">
+    <footer class="min-w-0 px-3 pt-2 pb-3 sm:px-5 sm:pb-5">
       <div v-if="busy" class="mb-2 flex justify-end">
         <VButton variant="outline" aria-label="停止生成" @click="stop">
           停止生成

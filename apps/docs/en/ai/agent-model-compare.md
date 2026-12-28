@@ -21,6 +21,8 @@ Both units explicitly support stable H5 and Weapp; no experimental profile or de
 
 ## Complete local demonstrations
 
+Expand 场景设置 (Scenario settings) to switch to a single chat, simulate catalog states, show timings or inspect cleanup records.
+
 - H5: `/?demo=model-compare`
 - Native: `/blocks-lab/model-compare/index`
 - Application logic: `apps/playground-h5/src/features/useModelCompareDemo.ts` and `apps/playground-weapp/src/blocks-lab/model-compare/useModelCompareDemo.ts`.

@@ -104,6 +104,8 @@ On native WeChat, the activity trail shows completed progress, current work, and
 
 ## Interactive demo and verification boundary
 
+Expand 场景设置 (Scenario settings) to adjust permissions, simulate task outcomes and inspect requests received by the application.
+
 H5 playground `/?demo=activity` and native `pages/agent-activity-demo/index` use explicitly labelled deterministic local data. Follow `Start Draft report` → `Require local approval` → `Approve Draft report` → `Mark local failure` → `Retry Draft report` → `Start Draft report` → `Mark local complete` to see how the application controls the sequence. Another running item can be cancelled.
 
 `Restrict start` / `Allow start`, global disabling, per-item locking, and terminal rows show how current props affect available actions. `Reject next request` makes the application reject the next otherwise legal request, leaving state unchanged. `Clear activity` supplies a controlled empty array. Tests observe labels, controls, results, and request counts through live page interactions rather than copies of the source logic.

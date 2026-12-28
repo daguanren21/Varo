@@ -5,9 +5,12 @@ import { test } from '../../engines/web'
 const lengthModel = '本地逐词长度（Unicode 字符计数，不是 token 数）'
 
 test.describe('H5 B3 Model Compare', { platforms: ['h5'] }, () => {
-  test.beforeEach(async ({ app, browser }) => {
+  test.beforeEach(async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 375, height: 812 })
     await app.open('/?demo=model-compare')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.click()
     await expect(browser.locator('[data-compare-demo="selection"]')).toHaveText('left=uppercase;right=reverse')
   })
   test.afterEach(async ({ webRuntime }) => {

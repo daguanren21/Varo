@@ -17,7 +17,11 @@ Upgrading `@varo-ui/cli` does not update files copied into your project. To upgr
 
 ## Demo
 
+Open `/?demo=chat-blocks` on H5 or `/pages/chat-blocks/index` on WeChat. Expand 场景设置 (Scenario settings) to switch layouts, disable input or simulate a failed request. Quote text below the chat to open the assistant. Only 插入到草稿 (Insert into draft) changes the draft.
+
 <AgentComponentDemo component="agent-chat" locale="en" />
+
+`AgentAssistantSheet` emits an `insert` request. Set `:inserted="true"` only after applying the current response. The button then reads 已插入草稿 (Inserted) and prevents another insertion. Clear the flag when switching responses or removing the inserted text.
 
 ## Basic Usage
 
@@ -103,7 +107,7 @@ The block uses the map for both the active message and history. Key entries by `
 | `submit`            | `string` | Submit                                                                                      |
 | `update:modelValue` | `string` | Update prompt                                                                               |
 
-The application finds that ID with `kind === 'tool-approval'` in `client.getInterrupts()`, checks eligibility, then calls `resolveInterrupt(true)` / `resolveInterrupt(false)`. The UI does not substitute a choice value or tool name for the interrupt ID, perform requests, or execute tools. Business authorization remains with the application and server.
+Find the matching `tool-approval` or `server-tool-approval` in `client.getInterrupts()` and check current eligibility and payload requirements as described in [AgentEventRenderer](./event-renderer). The UI does not substitute a choice value or tool name for the interrupt ID, perform requests, or execute tools. Business authorization remains with the application and server.
 
 ::: info Target notes
 

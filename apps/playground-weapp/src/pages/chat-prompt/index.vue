@@ -26,7 +26,7 @@ function submit(value: string) {
 </script>
 
 <template>
-  <view class="grid min-h-screen min-w-0 gap-4 bg-[var(--varo-ui-bg)] p-4 text-[var(--varo-ui-text)]">
+  <view class="box-border grid min-h-screen w-full min-w-0 grid-cols-1 content-start gap-4 bg-[var(--varo-ui-bg)] p-4 text-[var(--varo-ui-text)]">
     <text class="text-xl font-semibold">
       Chat 输入所有权
     </text>
@@ -53,10 +53,10 @@ function submit(value: string) {
       @submit="submit"
       @stop="busy = false"
     />
-    <text class="whitespace-pre-wrap break-words" data-prompt-demo="offered">
+    <text class="min-w-0 whitespace-pre-wrap break-all" data-prompt-demo="offered">
       {{ offered }}
     </text>
-    <text class="whitespace-pre-wrap break-words" data-prompt-demo="receipt">
+    <text class="min-w-0 whitespace-pre-wrap break-all" data-prompt-demo="receipt">
       {{ receipt }}
     </text>
   </view>

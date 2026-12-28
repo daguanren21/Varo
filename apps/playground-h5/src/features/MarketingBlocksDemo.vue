@@ -12,8 +12,8 @@ const { modes, mode, setMode, loading, disabled, sourceError, available, hero, a
 </script>
 
 <template>
-  <main id="marketing-blocks-demo" class="mx-auto grid w-full max-w-2xl min-w-0 gap-8 p-4 text-[var(--varo-ui-text)]">
-    <header class="grid gap-3">
+  <main id="marketing-blocks-demo" class="mx-auto grid w-full max-w-2xl min-w-0 grid-cols-1 gap-8 p-4 text-[var(--varo-ui-text)]">
+    <header class="grid min-w-0 grid-cols-1 gap-3">
       <h1 class="m-0 text-2xl font-semibold">
         Marketing Blocks lab
       </h1>
@@ -25,7 +25,7 @@ const { modes, mode, setMode, loading, disabled, sourceError, available, hero, a
           {{ item }}
         </VButton>
       </div>
-      <p data-marketing-demo="state" role="status" class="m-0 break-words text-xs">
+      <p data-marketing-demo="state" role="status" class="m-0 min-w-0 break-all text-xs">
         {{ diagnostic }}
       </p>
     </header>

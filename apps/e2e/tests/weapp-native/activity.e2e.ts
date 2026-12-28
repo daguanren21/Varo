@@ -7,9 +7,12 @@ const hintXPath = classXPath('agent-activity__hint')
 const countXPath = classXPath('agent-activity__count')
 
 test.describe('native B2 Activity Block', { platforms: nativePlatforms }, () => {
-  test.beforeEach(async ({ miniProgram }) => {
+  test.beforeEach(async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/pages/agent-activity-demo/index')
     await expectRoute(miniProgram, '/pages/agent-activity-demo/index')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.tap()
     await expect(miniProgram.locator(stateXPath)).toHaveText('requests=0;accepted=0;last=none')
   })
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })

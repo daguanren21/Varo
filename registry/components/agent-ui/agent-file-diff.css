@@ -25,6 +25,7 @@
 .agent-file-diff .agent-native-button { font: inherit; }
 
 .agent-file-diff__header {
+  box-sizing: border-box;
   display: flex;
   gap: 12px;
   align-items: center;

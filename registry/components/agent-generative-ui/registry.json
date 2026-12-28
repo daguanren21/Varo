@@ -1,0 +1,17 @@
+{
+  "name": "agent-generative-ui",
+  "type": "component",
+  "title": "Agent Generative UI",
+  "description": "Validate and display a bounded document of text, metrics, choices and named actions. The application owns selection, permissions and execution.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-generative-ui/h5.vue", "to": "src/components/agent-ui/AgentGenerativeUI.vue" },
+    { "target": "h5", "from": "registry/components/agent-generative-ui/agent-generative-ui.types.ts", "to": "src/components/agent-ui/agent-generative-ui.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-generative-ui/weapp-vite.vue", "to": "src/components/agent-ui/AgentGenerativeUI.vue" },
+    { "target": "weapp", "from": "registry/components/agent-generative-ui/agent-generative-control.weapp-vite.vue", "to": "src/components/agent-ui/agent-generative-control.vue" },
+    { "target": "weapp", "from": "registry/components/agent-generative-ui/agent-generative-ui.types.ts", "to": "src/components/agent-ui/agent-generative-ui.types.ts" }
+  ],
+  "docs": "/ai/agent-generative-ui"
+}

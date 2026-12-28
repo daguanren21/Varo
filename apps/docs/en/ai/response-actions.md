@@ -2,6 +2,8 @@
 
 Response action bar for copy, retry, like, and dislike.
 
+`copy` fires only after a successful write. If clipboard access is missing or denied, H5 prompts the user to copy manually.
+
 ## Demo
 
 <AgentComponentDemo component="response-actions" locale="en" />

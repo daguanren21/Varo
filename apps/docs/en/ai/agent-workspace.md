@@ -99,6 +99,8 @@ The default execution area displays conversation, retrieval, tasks, and receipts
 
 ### Local demo and runtime coverage
 
+Expand 场景设置 (Scenario settings) to disable the workspace or inspect branch and execution records. Approvals and cancellation stay in the workspace.
+
 H5 `features/WorkspaceDemo.vue` and native `pages/agent-workspace-demo/index` use the installed Block and Varo controls. The labelled local demo selects, branches, and pins versions in memory and accepts or rejects approvals. The first word-count attempt deliberately fails; retry counts 24 words from eight in-page sentences. Cancel clears the local producer and returns the task to `waiting`, requiring approval to run again. The demo does not connect to a service or persist results.
 
 `apps/e2e/tests/{h5,weapp-native}/workspace.e2e.ts` exercises these controls and live page states, including disabled/no-op affordances and no later work after cancellation.

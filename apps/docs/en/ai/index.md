@@ -22,14 +22,25 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/agent-workspace
 
 The CLI copies source and lists npm dependencies; install all listed packages separately with `pnpm add` / `pnpm add -D`. `blocks/agent-chat` includes only conversation components and dependencies, excluding advanced, RAG, fine-tune, and workspace UI.
 
-| Registry unit                   | Contents                                                                          | Installed H5 entry                               |
-| ------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `components/agent-presentation` | Shared presentation types, status meanings, and pure helpers; no execution policy | `@/components/agent-ui/presentation`, `types`    |
-| `components/agent-conversation` | Messages, Markdown, streaming, reasoning, tools, approval, and input              | `@/components/agent-ui/conversation`             |
-| `components/agent-workspace`    | Source scope, retrieval progress, tasks, thread versions, and workspace layout    | `@/components/agent-ui/workspace`                |
-| `components/agent-advanced`     | Optional diffs, tables, media, workflows, fine-tune controls, and related UI      | `@/components/agent-ui/advanced`, `supplemental` |
-| `components/agent-rag`          | RAG progress and source-linked answers                                            | `@/components/agent-ui/AgentRagPipeline.vue`     |
-| `components/agent-ui`           | Full suite containing the units above                                             | `@/components/agent-ui`                          |
+| Registry unit                      | Contents                                                                          | Installed H5 entry                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `components/agent-presentation`    | Shared presentation types, status meanings, and pure helpers; no execution policy | `@/components/agent-ui/presentation`, `types`                         |
+| `components/agent-conversation`    | Messages, Markdown, streaming, reasoning, tools, approval, and input              | `@/components/agent-ui/conversation`                                  |
+| `components/agent-workspace`       | Source scope, retrieval progress, tasks, thread versions, and workspace layout    | `@/components/agent-ui/workspace`                                     |
+| `components/agent-advanced`        | Optional diffs, tables, media, workflows, fine-tune controls, and related UI      | `@/components/agent-ui/advanced`, `supplemental`                      |
+| `components/agent-rag`             | RAG progress and source-linked answers                                            | `@/components/agent-ui/AgentRagPipeline.vue`                          |
+| `components/agent-context-meter`   | [Context usage and compaction requests](./agent-context-meter)                    | `@/components/agent-ui/AgentContextMeter.vue`                         |
+| `components/agent-run-controls`    | [Queue and run controls](./agent-run-controls)                                    | `@/components/agent-ui/AgentMessageQueue.vue`, `AgentRunControls.vue` |
+| `components/agent-slash-commands`  | [Slash commands and parameters](./agent-slash-commands)                           | `@/components/agent-ui/AgentSlashCommands.vue`                        |
+| `components/agent-decision`        | [Single, multiple and sequential decisions](./agent-decision)                     | `@/components/agent-ui/AgentDecisionCard.vue`                         |
+| `components/agent-voice-note`      | [Voice capture and send confirmation](./agent-voice-note)                         | `@/components/agent-ui/AgentVoiceNote.vue`                            |
+| `components/agent-run-tree`        | [Parent, subagent and tool execution tree](./agent-run-tree)                      | `@/components/agent-ui/AgentRunTree.vue`                              |
+| `components/agent-checkpoint`      | [Snapshot review and restore requests](./agent-checkpoint)                        | `@/components/agent-ui/AgentCheckpoint.vue`                           |
+| `components/agent-away-summary`    | [Task updates while away](./agent-away-summary)                                   | `@/components/agent-ui/AgentAwaySummary.vue`                          |
+| `components/agent-artifact-review` | [Version-specific comments and review](./agent-artifact-review)                   | `@/components/agent-ui/AgentArtifactReview.vue`                       |
+| `components/agent-memory-panel`    | [View, edit, pause and delete memory entries](./agent-memory-panel)               | `@/components/agent-ui/AgentMemoryPanel.vue`                          |
+| `components/agent-generative-ui`   | [Generated interfaces with an explicit catalog](./agent-generative-ui)            | `@/components/agent-ui/AgentGenerativeUI.vue`                         |
+| `components/agent-ui`              | Full suite containing the units above                                             | `@/components/agent-ui`                                               |
 
 Only when the product needs the full suite:
 
@@ -138,7 +149,7 @@ The host must supply real status, headers, and chunks before the response ends. 
 
 ## Approvals and local demos
 
-Both `approve` and `reject` from `AgentEventRenderer`, and AgentChat forwarding those events, carry an **interrupt ID string**, not a choice value or tool name. The application finds that ID with `kind === 'tool-approval'` in `client.getInterrupts()`, checks `canResolve`, and calls `resolveInterrupt(true)` / `resolveInterrupt(false)`. H5 `useChat` exposes an `interrupts` ref for the same ID lookup. A UI event grants no business permission and executes neither network requests nor tools. The server still authorizes the operation and forwards `parentRunId` / `resume` as described upstream.
+`approve` and `reject` from `AgentEventRenderer` and AgentChat carry only an **interrupt ID string**. Look up the latest matching `tool-approval` or `server-tool-approval` in `client.getInterrupts()`, enforce application policy and call `agentCanResolveApproval(client.getSnapshot(), interrupt)` before resolving. Follow the [approval contract](./approval) for `resolveInterrupt`. H5 `useChat` exposes an `interrupts` ref for this lookup. The server must independently authorize the operation and validate `parentRunId` / `resume` according to the SDK contract.
 
 Local demos may emit standard AG-UI chunks through SDK `stream(async function* ...)`, but must identify themselves as local logic, not provider requests, model reasoning, or actual costs. Business tasks, source scope, and upload acknowledgements remain application-domain state; a chat protocol does not authorize them.
 
@@ -156,7 +167,12 @@ Official references: [Vue API](https://tanstack.com/ai/latest/docs/api/ai-vue), 
 
 - [AgentChat](./agent-chat): conversation, streaming, tools, approvals, and input.
 - [AgentWorkspace](./agent-workspace): sources, retrieval, tasks, versions, and layout.
-- [Agent Decision Card](./agent-decision) and [Agent Inbox](./agent-inbox): native WeChat question cards and a controlled task list without the chat SDK.
+- [Agent Decision Card](./agent-decision) and [Agent Inbox](./agent-inbox) support H5 and WeChat mini programs without the chat SDK. Install the inbox separately as `blocks/agent-inbox`.
+- Open `?demo=agent-console` in the H5 playground or “Agent Console” in the WeChat playground to try context usage, commands, queues and approvals with local data, without a model or remote tools.
+- Install `blocks/agent-task-center` separately for the [task center](./agent-task-center), which combines the away summary and inbox. Open `?demo=agent-runs` or “Agent Runs” in WeChat to explore the run tree, retry reconciliation or restart from a checkpoint. The application owns tasks, read markers and snapshots.
+- Open `?demo=agent-voice` or “Agent Voice” in WeChat to try voice notes. Recording requires browser or WeChat microphone permission. Confirming a send does not upload the recording automatically.
+- Install `blocks/agent-artifact-workspace` for the [artifact workspace](./agent-artifact-workspace) and `blocks/agent-side-question` for [side questions](./agent-side-question). Comments belong to a file version. Side questions do not write to the main conversation.
+- Try “Agent Artifacts”, “Agent Memory”, “Side Question” and “Generative UI” in either playground. H5 routes are `?demo=agent-artifacts`, `?demo=agent-memory`, `?demo=agent-side-question` and `?demo=agent-generative`. The cross-platform generative renderer uses only predefined components. WeChat-specific [A2UI](./agent-a2ui) still requires a separate install and precompilation.
 
 ::: info Platforms
 H5 uses RAF for presentation text pacing and WeChat mini programs use timed frames; both use the same safe Markdown AST. TanStack AI manages chat transport and state. Agent items support only `h5` / `weapp`; experimental compilation of base components does not extend Agent UI support.

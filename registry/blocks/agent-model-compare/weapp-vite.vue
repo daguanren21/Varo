@@ -58,6 +58,11 @@ const panels = computed(() => {
   if (props.right) { result.push(comparisonPanel('right', props.right, props.left)) }
   return result.map(panel => ({ ...panel, retryDisabled: locked.value || !comparisonRetryable(panel.state, props.models) }))
 })
+const comparisonStatus = computed(() => {
+  if (running.value) { return '处理中' }
+  if (locked.value || !validPair.value) { return '' }
+  return panels.value.every(panel => panel.state.outcome || panel.error) ? '已结束' : '就绪'
+})
 function updatePrompt(value: string) {
   if (!selectionLocked.value && value !== currentPrompt.value) { promptState.current.value = value }
 }
@@ -80,28 +85,41 @@ function stop(side: AgentCompareSide) {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-4 text-[var(--varo-ui-text)]" :aria-label="title" :aria-busy="running">
-    <view class="grid gap-2">
-      <text class="text-xl font-semibold">
-        {{ title }}
-      </text>
-      <text class="text-sm text-[var(--varo-ui-text-regular)]">
-        任一侧处理中时不能切换模型或开始新比较；停止与失败重试只影响对应侧。更换模型后的记录由应用处理。
-      </text>
-      <text v-if="!validPair && !loading && !error" class="text-sm" role="status">
+  <view class="box-border grid min-h-[80vh] w-full min-w-0 grid-cols-1 grid-rows-[auto_1fr_auto] gap-3 break-all text-sm leading-[22px] text-[var(--varo-ui-text)]" :aria-label="title" :aria-busy="running">
+    <view class="grid min-w-0 grid-cols-1 gap-2">
+      <view class="flex min-w-0 items-center justify-between gap-2">
+        <text class="min-w-0 text-lg font-semibold leading-6">
+          {{ title }}
+        </text>
+        <view v-if="comparisonStatus" class="inline-flex flex-none items-center gap-1.5 rounded-full bg-[var(--varo-ui-primary-soft)] px-2 py-1 text-xs leading-[18px] text-[var(--varo-ui-primary-text)]" role="status">
+          <view class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+          <text>{{ comparisonStatus }}</text>
+        </view>
+      </view>
+      <text v-if="!validPair && !loading && !error" class="rounded-r-xl border-l-[3px] border-[var(--varo-ui-warning)] bg-[var(--varo-ui-warning-soft)] px-3 py-2 text-[var(--varo-ui-warning-text)]" role="status">
         请选择两个不同的可用模型。
       </text>
     </view>
-    <view class="grid min-w-0 gap-4">
-      <view v-for="panel in panels" :key="panel.id" class="grid min-w-0 gap-3 rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] p-4" :aria-label="panel.state.label" :data-compare-side="panel.id">
-        <AgentModelSelector :models="models" :model-value="panel.state.modelId" :excluded-id="panel.otherModelId" :label="panel.selectorLabel" :disabled="selectionLocked" :loading="loading" :error="error" @update:modelValue="changeModel(panel.id, $event)" />
-        <text class="text-sm" role="status">
-          {{ panel.statusLabel }}
-        </text>
-        <view class="grid gap-1 text-xs text-[var(--varo-ui-text-regular)]" data-compare-metrics="true">
-          <text>{{ panel.latencyLabel }}</text><text>{{ panel.costLabel }}</text>
+    <view class="grid min-w-0 grid-cols-1 content-start items-start gap-3">
+      <view v-for="panel in panels" :key="panel.id" class="grid min-w-0 grid-cols-1 content-start rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] p-3" :aria-label="panel.state.label" :data-compare-side="panel.id">
+        <view class="mb-2 flex min-w-0 items-center gap-2">
+          <view class="grid size-6 flex-none place-items-center rounded-lg bg-[var(--varo-ui-primary-soft)] text-base font-semibold text-[var(--varo-ui-primary-text)]">
+            <text>{{ panel.mark }}</text>
+          </view>
+          <view class="flex min-w-0 flex-1 flex-wrap gap-x-3 font-mono text-xs leading-[18px] tabular-nums text-[var(--varo-ui-text-regular)]" data-compare-metrics="true">
+            <text class="min-w-0">
+              {{ panel.latencyLabel }}
+            </text>
+            <text class="min-w-0">
+              {{ panel.costLabel }}
+            </text>
+          </view>
+          <text class="flex-none rounded-full px-2 py-1 text-xs font-medium leading-[18px]" :class="panel.statusClass" role="status">
+            {{ panel.statusLabel }}
+          </text>
         </view>
-        <text v-if="!panel.state.messages.length && !panel.hasMessage && !panel.running && !panel.error" class="text-sm">
+        <AgentModelSelector :models="models" :model-value="panel.state.modelId" :excluded-id="panel.otherModelId" :label="panel.selectorLabel" :disabled="selectionLocked" :loading="loading" :error="error" @update:modelValue="changeModel(panel.id, $event)" />
+        <text v-if="!panel.state.messages.length && !panel.hasMessage && !panel.running && !panel.error" class="mt-3 text-[var(--varo-ui-text-regular)]">
           尚无比较结果
         </text>
         <AgentCompareTranscript
@@ -113,20 +131,27 @@ function stop(side: AgentCompareSide) {
           @retryInterrupts="emit('retryInterrupts', panel.id)"
           @cancelInterrupts="emit('cancelInterrupts', panel.id)"
         />
-        <text v-if="panel.error && panel.error !== panel.snapshotError" class="whitespace-pre-wrap break-words text-sm" role="alert">
-          {{ panel.error }}
-        </text>
-        <view class="flex flex-wrap gap-2">
-          <VButton v-if="panel.running" variant="outline" :aria-label="panel.stopLabel" @click="stop(panel.id)">
-            {{ panel.stopLabel }}
-          </VButton>
-          <VButton v-if="panel.error" variant="outline" :disabled="panel.retryDisabled" :aria-label="panel.retryLabel" @click="retry(panel.id)">
+        <view v-if="panel.error" class="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-r-xl border-l-[3px] border-[var(--varo-ui-warning)] bg-[var(--varo-ui-warning-soft)] px-3 py-2 text-[var(--varo-ui-warning-text)]">
+          <text v-if="panel.error !== panel.snapshotError" class="min-w-0 flex-1 basis-32 whitespace-pre-wrap" role="alert" aria-role="alert">
+            {{ panel.error }}
+          </text>
+          <text v-else class="min-w-0 flex-1 basis-32 text-xs leading-[18px]">
+            停止与失败重试只影响对应侧。
+          </text>
+          <VButton variant="outline" tone="default" class-name="!min-h-10 !max-w-full !whitespace-normal !break-all !px-3 !py-2 !text-sm !leading-5 !shadow-none" :disabled="panel.retryDisabled" :aria-label="panel.retryLabel" @click="retry(panel.id)">
             {{ panel.retryLabel }}
+          </VButton>
+        </view>
+        <view v-if="panel.running" class="mt-3 flex min-w-0 justify-end">
+          <VButton variant="outline" tone="default" class-name="!min-h-10 !max-w-full !whitespace-normal !break-all !px-3 !py-2 !text-sm !leading-5 !shadow-none" :aria-label="panel.stopLabel" @click="stop(panel.id)">
+            {{ panel.stopLabel }}
           </VButton>
         </view>
       </view>
     </view>
-    <AgentComposer :model-value="currentPrompt" :disabled="composerDisabled" :busy="running" aria-label="共享提示词" placeholder="输入两侧共用的提示词" @update:modelValue="updatePrompt" @submit="run" />
+    <view class="sticky bottom-0 z-10 min-w-0 rounded-2xl bg-[var(--varo-ui-surface)]">
+      <AgentComposer :model-value="currentPrompt" :disabled="composerDisabled" :busy="running" aria-label="共享提示词" placeholder="输入两侧共用的提示词" @update:modelValue="updatePrompt" @submit="run" />
+    </view>
   </view>
 </template>
 

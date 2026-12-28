@@ -4,14 +4,14 @@ import type { ChatClientSnapshot } from '@tanstack/ai-client'
 import type { AgentDiffLine } from '../../components/agent-ui/file-diff'
 import type { AgentContextSource } from '../../components/agent-ui/workspace-types'
 import type { MenuName } from '../../components/ui/menu-context'
-import { EventType } from '@tanstack/ai/client'
 import { ChatClient, stream } from '@tanstack/ai-client'
-import { agentMessageText } from '../../components/agent-ui/presentation'
+import { EventType } from '@tanstack/ai/client'
 import { computed, onUnload, onUnmounted, shallowRef } from 'wevu'
 import AgentComposerScope from '../../components/agent-ui/AgentComposerScope.vue'
 import AgentFileDiff from '../../components/agent-ui/AgentFileDiff.vue'
 import AgentMarkdown from '../../components/agent-ui/AgentMarkdown.vue'
 import AgentStream from '../../components/agent-ui/AgentStream.vue'
+import { agentMessageText } from '../../components/agent-ui/presentation'
 import VButton from '../../components/ui/v-button.vue'
 import VCard from '../../components/ui/v-card.vue'
 import VMenuItem from '../../components/ui/v-menu-item.vue'
@@ -312,6 +312,7 @@ onUnmounted(cleanup)
         <AgentFileDiff
           class="preview-file-diff"
           filename="local-context.ts"
+          wrap
           :lines="diffLines"
           :show-actions="false"
           :show-toolbar="false"

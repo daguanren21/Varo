@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AgentToolPart } from './types'
 import { computed } from 'wevu'
-import VTag from '../ui/tag.vue'
 import { agentToolOutcomeLabels } from './presentation'
 
 const props = withDefaults(
@@ -29,20 +28,20 @@ const mark = computed(() => markClass(props.tool.outcome ? 'waiting' : props.too
 </script>
 
 <template>
-  <VTag class="agent-tool max-w-full gap-2 bg-[var(--varo-agent-surface)] text-[var(--varo-agent-text)]" size="sm" variant="outline" :data-status="tool.status">
-    <text class="h-2 w-2 flex-none rounded-full" :class="mark" aria-hidden="true" />
-    <view class="grid min-w-0 flex-1 gap-px">
-      <text class="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-bold text-[var(--varo-agent-foreground)]">
+  <view class="agent-tool box-border inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] px-3 py-2 text-xs leading-5" :data-status="tool.status">
+    <view class="h-2 w-2 flex-none rounded-full" :class="mark" aria-hidden="true" />
+    <view class="grid min-w-0 grid-cols-1 gap-1">
+      <text class="truncate font-semibold text-[var(--varo-agent-foreground)]">
         {{ tool.name }}
       </text>
-      <text v-if="tool.summary && !compact" class="text-[11px] text-[var(--varo-agent-muted)]">
+      <text v-if="tool.summary && !compact" class="whitespace-pre-wrap break-all text-[var(--varo-agent-text)]">
         {{ tool.summary }}
       </text>
     </view>
-    <text v-if="!compact" class="flex-none text-[11px] text-[var(--varo-agent-muted)]">
+    <text v-if="!compact" class="flex-none text-[var(--varo-agent-muted)]">
       {{ statusLabel }}
     </text>
-  </VTag>
+  </view>
 </template>
 
 <style>

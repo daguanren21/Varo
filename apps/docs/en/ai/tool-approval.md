@@ -18,7 +18,7 @@ import { AgentToolApproval } from '@/components/agent-ui'
 </template>
 ```
 
-The card emits application intents only. `remember` records a user choice; it neither persists permissions nor automatically approves future operations. For TanStack tool approval, the application associates the card with an interrupt ID, finds the current resolvable `tool-approval` in SDK `getInterrupts()`, and maps allow/deny to `resolveInterrupt(true)` / `resolveInterrupt(false)`. Business authorization, remembered-policy handling, and tool execution belong to the application and server. See [AgentEventRenderer](./event-renderer) for renderer events carrying interrupt IDs directly.
+The card emits application intents only. `remember` records a user choice; it neither persists permissions nor automatically approves future operations. For TanStack, associate the card with an interrupt ID and find the current resolvable `tool-approval` or `server-tool-approval` in `getInterrupts()`. Follow [AgentEventRenderer](./event-renderer) to validate and submit the decision. Business authorization, remembered-policy handling and tool execution belong to the application and server.
 
 ## Props
 

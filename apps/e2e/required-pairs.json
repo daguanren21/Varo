@@ -1,5 +1,17 @@
 {
   "web": [
+    { "file": "tests/h5/agent-studio.e2e.ts", "titlePath": ["H5 Agent Studio", "annotations and approvals stay on the selected file version"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-studio.e2e.ts", "titlePath": ["H5 Agent Studio", "edited memory survives pause and resume until confirmed deletion"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-studio.e2e.ts", "titlePath": ["H5 Agent Studio", "quoted questions answer separately while the main task finishes"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-studio.e2e.ts", "titlePath": ["H5 Agent Studio", "only complete supported documents can preview the selected report"], "target": "h5", "disposition": "run" },
+    { "file": "tests/weapp-preview/agent-voice.e2e.ts", "titlePath": ["native voice notes explain the unsupported preview without offering a send"], "target": "weapp-preview", "disposition": "run" },
+    { "file": "tests/h5/agent-runs.e2e.ts", "titlePath": ["H5 Agent Runs", "acknowledgement is bounded and retry recalculates net receipts without publishing"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-runs.e2e.ts", "titlePath": ["H5 Agent Runs", "nested tools collapse and expose only the selected run detail"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-runs.e2e.ts", "titlePath": ["H5 Agent Runs", "checkpoint cancellation preserves the run and confirmed restore can restart it"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-console.e2e.ts", "titlePath": ["H5 Agent Console and Inbox", "commands create a draft and a server review locks input until approval"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-console.e2e.ts", "titlePath": ["H5 Agent Console and Inbox", "a running draft can queue, cancel, interrupt and stop"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-console.e2e.ts", "titlePath": ["H5 Agent Console and Inbox", "context compacts and a failed run can retry"], "target": "h5", "disposition": "run" },
+    { "file": "tests/h5/agent-console.e2e.ts", "titlePath": ["H5 Agent Console and Inbox", "multiple answers advance one question at a time without approving a task"], "target": "h5", "disposition": "run" },
     {
       "file": "tests/h5/blocks.e2e.ts",
       "titlePath": [
@@ -158,6 +170,17 @@
     { "file": "tests/h5/attachments.e2e.ts", "titlePath": ["H5 B3 Attachment Transfer", "text ownership preserves controlled rejection external reset and uncontrolled submission"], "target": "h5", "disposition": "run" }
   ],
   "weapp": [
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "annotations and approvals stay on the selected file version"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "edited memory survives pause and resume until confirmed deletion"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "quoted questions answer separately while the main task finishes"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "only complete supported documents can preview the selected report"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "acknowledgement is bounded and retry recalculates net receipts without publishing"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "nested tools collapse and expose only the selected run detail"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "checkpoint cancellation preserves the run and confirmed restore can restart it"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "commands create a draft and a server review locks input until approval"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "a running draft can queue, cancel, interrupt and stop"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "context compacts and a failed run can retry"], "target": "weapp-headless", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "multiple answers advance one question at a time without approving a task"], "target": "weapp-headless", "disposition": "run" },
     {
       "file": "tests/weapp-native/chat-prompt.e2e.ts",
       "titlePath": [
@@ -367,6 +390,17 @@
     { "file": "tests/weapp-native/attachments.e2e.ts", "titlePath": ["native B3 Attachment Transfer prerequisites", "native disabled composition preserves draft and cannot accept a message"], "target": "weapp-headless", "disposition": "run" }
   ],
   "devtools": [
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "annotations and approvals stay on the selected file version"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "edited memory survives pause and resume until confirmed deletion"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "quoted questions answer separately while the main task finishes"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-studio.e2e.ts", "titlePath": ["native Agent Studio", "only complete supported documents can preview the selected report"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "acknowledgement is bounded and retry recalculates net receipts without publishing"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "nested tools collapse and expose only the selected run detail"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-runs.e2e.ts", "titlePath": ["native Agent Runs", "checkpoint cancellation preserves the run and confirmed restore can restart it"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "commands create a draft and a server review locks input until approval"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "a running draft can queue, cancel, interrupt and stop"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "context compacts and a failed run can retry"], "target": "weapp-devtools", "disposition": "run" },
+    { "file": "tests/weapp-native/agent-console.e2e.ts", "titlePath": ["native Agent Console and Inbox", "multiple answers advance one question at a time without approving a task"], "target": "weapp-devtools", "disposition": "run" },
     {
       "file": "tests/weapp-native/chat-prompt.e2e.ts",
       "titlePath": [

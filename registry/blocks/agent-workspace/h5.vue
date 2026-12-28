@@ -128,21 +128,21 @@ function submit(value: string) {
     @close="emit('close')"
   >
     <section
-      class="agent-workspace grid min-h-0 bg-[var(--varo-agent-surface-strong)]"
+      class="agent-workspace grid min-w-0 grid-cols-1 grid-rows-[auto_1fr_auto] gap-3 bg-[var(--varo-agent-surface)] text-sm leading-[22px] [overflow-wrap:anywhere]"
+      :class="{ 'min-h-[calc(100vh-56px)]': placement === 'page' }"
       :aria-busy="busy"
       :aria-label="title"
     >
-      <header class="flex min-h-[52px] items-center gap-3 border-b border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] px-4 py-2">
-        <p class="m-0 min-w-0 flex-1 text-xs leading-5 text-[var(--varo-agent-muted)]">
-          {{ subtitle }}
-        </p>
-        <span class="inline-flex flex-none items-center gap-2 text-[11px] font-semibold text-[var(--varo-agent-muted)]" role="status">
-          <i class="h-2 w-2 rounded-full" :class="statusClass" aria-hidden="true" />
-          {{ statusLabel }}
-        </span>
-      </header>
-
-      <div class="grid min-h-0 min-w-0 content-start gap-3 p-3 sm:p-4">
+      <div class="grid min-w-0 grid-cols-1 gap-3 px-3 pt-3">
+        <header class="flex min-w-0 items-center gap-2 text-xs leading-[18px]">
+          <p class="m-0 min-w-0 flex-1 text-[var(--varo-agent-text)]">
+            {{ subtitle }}
+          </p>
+          <span class="inline-flex flex-none items-center gap-1.5 rounded-full bg-[var(--varo-agent-primary-soft)] px-2 py-1 font-medium text-[var(--varo-ui-primary-text)]" role="status">
+            <i class="h-1.5 w-1.5 rounded-full" :class="statusClass" aria-hidden="true" />
+            {{ statusLabel }}
+          </span>
+        </header>
         <AgentComposerScope
           :disabled="actionsDisabled"
           :sources="sources"
@@ -158,6 +158,9 @@ function submit(value: string) {
           @pin="emit('pinVersion', $event)"
           @select="emit('selectVersion', $event)"
         />
+      </div>
+
+      <div class="grid min-h-0 min-w-0 grid-cols-1 content-start gap-3 border-t border-[var(--varo-agent-border)] px-3 pt-3">
         <slot name="execution">
           <AgentConversation :messages="messages" />
           <AgentRetrievalProgress
@@ -182,7 +185,7 @@ function submit(value: string) {
         </slot>
       </div>
 
-      <footer class="border-t border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-3">
+      <footer class="min-w-0 px-3 pb-3">
         <AgentComposer
           :model-value="currentPrompt"
           :busy="busy"

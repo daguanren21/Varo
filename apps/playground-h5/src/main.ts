@@ -3,9 +3,18 @@ import { createTheme, VaroConfigProvider } from '@varo-ui/theme'
 import { createApp, h } from 'vue'
 import App from './App.vue'
 import ActivityDemo from './features/ActivityDemo.vue'
+import AgentArtifactsDemo from './features/AgentArtifactsDemo.vue'
+import AgentConsoleDemo from './features/AgentConsoleDemo.vue'
 import AgentDisclosureDemo from './features/AgentDisclosureDemo.vue'
+import AgentGenerativeDemo from './features/AgentGenerativeDemo.vue'
+import AgentInboxDemo from './features/AgentInboxDemo.vue'
+import AgentMemoryDemo from './features/AgentMemoryDemo.vue'
+import AgentRunsDemo from './features/AgentRunsDemo.vue'
+import AgentSideQuestionDemo from './features/AgentSideQuestionDemo.vue'
+import AgentVoiceDemo from './features/AgentVoiceDemo.vue'
 import ApplicationBlocksDemo from './features/ApplicationBlocksDemo.vue'
 import AttachmentDemo from './features/AttachmentDemo.vue'
+import ChatBlocksDemo from './features/ChatBlocksDemo.vue'
 import DataWorkspaceDemo from './features/DataWorkspaceDemo.vue'
 import FileTypeDemo from './features/FileTypeDemo.vue'
 import MarketingBlocksDemo from './features/MarketingBlocksDemo.vue'
@@ -30,7 +39,8 @@ const theme = createTheme({
 
 const demo = new URLSearchParams(window.location.search).get('demo')
 let root: Component = App
-if (demo === 'source-chat') { root = SourceChatDemo }
+if (demo === 'chat-blocks') { root = ChatBlocksDemo }
+else if (demo === 'source-chat') { root = SourceChatDemo }
 else if (demo === 'workspace') { root = WorkspaceDemo }
 else if (demo === 'activity') { root = ActivityDemo }
 else if (demo === 'application-blocks') { root = ApplicationBlocksDemo }
@@ -43,6 +53,14 @@ else if (demo === 'component-navigation') { root = NavigationUpgradeDemo }
 else if (demo === 'time-field') { root = TimeFieldDemo }
 else if (demo === 'file-type') { root = FileTypeDemo }
 else if (demo === 'agent-disclosure') { root = AgentDisclosureDemo }
+else if (demo === 'agent-console') { root = AgentConsoleDemo }
+else if (demo === 'agent-inbox') { root = AgentInboxDemo }
+else if (demo === 'agent-runs') { root = AgentRunsDemo }
+else if (demo === 'agent-voice') { root = AgentVoiceDemo }
+else if (demo === 'agent-artifacts') { root = AgentArtifactsDemo }
+else if (demo === 'agent-memory') { root = AgentMemoryDemo }
+else if (demo === 'agent-side-question') { root = AgentSideQuestionDemo }
+else if (demo === 'agent-generative') { root = AgentGenerativeDemo }
 else if (demo === 'signature-history') { root = SignatureHistoryDemo }
 
 const componentDemos: Record<string, true> = {
@@ -50,6 +68,14 @@ const componentDemos: Record<string, true> = {
   'time-field': true,
   'file-type': true,
   'agent-disclosure': true,
+  'agent-console': true,
+  'agent-inbox': true,
+  'agent-runs': true,
+  'agent-voice': true,
+  'agent-artifacts': true,
+  'agent-memory': true,
+  'agent-side-question': true,
+  'agent-generative': true,
   'signature-history': true,
 }
 const surface = Object.hasOwn(componentDemos, demo ?? '')

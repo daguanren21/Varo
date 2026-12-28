@@ -19,9 +19,11 @@ const props = withDefaults(defineProps<{
   expanded?: boolean
   history?: AgentChatHistoryItem[]
   inlineEntry?: boolean
+  isolated?: boolean
   messages?: readonly AgentConversationEntry[]
   modelValue?: string
   open?: boolean
+  inserted?: boolean
   selectedResponse?: AgentAssistantResponse
   snapshot?: ChatClientSnapshot
   suggestions?: string[]
@@ -83,7 +85,8 @@ const prompt = computed({
 })
 const modeLabel = computed(() => expanded.value ? '返回助手面板' : '展开助手')
 const sheetStyle = computed(() => ({ height: expanded.value ? '100dvh' : 'min(80dvh, 640px)' }))
-const canInsert = computed(() => !props.disabled && !props.busy && Boolean(props.selectedResponse?.content.trim()))
+const insertLabel = computed(() => props.inserted && props.selectedResponse ? '已插入草稿' : '插入到草稿')
+const canInsert = computed(() => !props.isolated && !props.inserted && !props.disabled && !props.busy && Boolean(props.selectedResponse?.content.trim()))
 
 function updateOpen(value: boolean) {
   if (value === open.value || (value && props.disabled)) { return }
@@ -106,17 +109,19 @@ function insert() {
 
 <template>
   <!-- Keep the opener mounted beneath the modal so Drawer can restore focus. -->
-  <VButton :class="inlineEntry ? undefined : '!fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-50'" :disabled="disabled" :aria-label="entryLabel" @click="updateOpen(true)">
+  <VButton :class="inlineEntry || isolated ? undefined : '!fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-50'" :disabled="disabled" :aria-label="entryLabel" @click="updateOpen(true)">
     {{ entryLabel }}
   </VButton>
   <VDrawer class="agent-assistant-sheet" :open="open" :aria-label="title" placement="bottom" :round="!expanded" @update:open="updateOpen">
-    <section class="box-border grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-[env(safe-area-inset-top)]" :style="sheetStyle" :aria-label="title" :data-expanded="expanded">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--varo-ui-border-lighter)] px-4 py-2">
+    <slot v-if="isolated" name="isolated" />
+    <section v-else class="box-border grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-[env(safe-area-inset-top)]" :style="sheetStyle" :aria-label="title" :data-expanded="expanded">
+      <div class="relative flex flex-wrap items-center justify-between gap-2 border-b border-[var(--varo-ui-border-lighter)] px-3 pt-3 pb-2">
+        <span v-if="!expanded" class="absolute top-1 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-[var(--varo-agent-border-strong)]" aria-hidden="true" />
         <VButton variant="ghost" :disabled="disabled && !expanded" @click="toggleExpanded">
           {{ modeLabel }}
         </VButton>
-        <VButton :disabled="!canInsert" aria-label="插入到草稿" @click="insert">
-          插入到草稿
+        <VButton :disabled="!canInsert" :aria-label="insertLabel" @click="insert">
+          {{ insertLabel }}
         </VButton>
       </div>
       <AgentChat
@@ -126,14 +131,14 @@ function insert() {
         @retry-interrupts="emit('retryInterrupts')" @cancel-interrupts="emit('cancelInterrupts')"
       >
         <template #context>
-          <aside v-if="context" class="grid min-w-0 gap-2 rounded-lg border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface-muted)] p-3" aria-label="引用上下文">
-            <div class="flex items-start justify-between gap-2">
-              <strong class="min-w-0 break-words">{{ context.label }}</strong>
-              <VButton variant="ghost" :disabled="disabled" aria-label="移除引用" @click="removeContext">
+          <aside v-if="context" class="grid min-w-0 grid-cols-1 gap-1 rounded-r-xl border-l-[3px] border-[var(--varo-agent-primary)] bg-[var(--varo-agent-primary-soft)] px-3 pt-1 pb-3" aria-label="引用上下文">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="min-w-0 flex-1 text-[var(--varo-ui-primary-text)] [overflow-wrap:anywhere]">{{ context.label }}</strong>
+              <VButton class="shrink-0" variant="ghost" :disabled="disabled" aria-label="移除引用" @click="removeContext">
                 移除引用
               </VButton>
             </div>
-            <blockquote class="m-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+            <blockquote class="m-0 max-h-24 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
               {{ context.text }}
             </blockquote>
           </aside>

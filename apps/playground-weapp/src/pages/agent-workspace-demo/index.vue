@@ -3,6 +3,7 @@ import type { AgentThreadVersion } from '@varo-ui/ai'
 import type { AgentConversationMessage, AgentTask, AgentToolPart } from '../../components/agent-ui/types'
 import { computed, onUnload, onUnmounted, shallowRef } from 'wevu'
 import AgentToolChip from '../../components/agent-ui/AgentToolChip.vue'
+import AgentScenario from '../../components/AgentScenario.vue'
 import AgentWorkspace from '../../components/blocks/agent-workspace.vue'
 import VButton from '../../components/ui/v-button.vue'
 
@@ -103,19 +104,16 @@ onUnmounted(clearWork)
 </script>
 
 <template>
-  <view class="box-border grid min-h-screen min-w-0 gap-4 bg-[var(--varo-ui-bg)] p-4 pb-[calc(env(safe-area-inset-bottom)+80px)] text-[var(--varo-ui-text)]" aria-label="Workspace 演示">
-    <view class="grid gap-2">
-      <text class="text-xl font-semibold">
-        分支、版本与执行决定
-      </text>
+  <view class="box-border grid min-h-screen w-full min-w-0 grid-cols-1 content-start gap-3 bg-[var(--varo-ui-bg)] p-3 pb-[calc(env(safe-area-inset-bottom)+24px)] text-[var(--varo-ui-text)]" aria-label="Workspace 演示">
+    <AgentScenario title="分支、版本与执行决定">
       <text>确定性本地演示；不连接模型、网络或存储。分支和固定仅保存在当前页面，审批由本页应用决定。</text>
-    </view>
-    <VButton variant="outline" @click="disabled = !disabled">
-      {{ disabledLabel }}
-    </VButton>
-    <text class="break-words text-xs" data-workspace-demo="state">
-      {{ diagnostic }}
-    </text>
+      <VButton variant="outline" @click="disabled = !disabled">
+        {{ disabledLabel }}
+      </VButton>
+      <text class="min-w-0 break-all rounded-lg bg-[var(--varo-ui-surface-muted)] p-3 font-mono text-xs leading-5 text-[var(--varo-ui-text-regular)]" data-workspace-demo="state">
+        {{ diagnostic }}
+      </text>
+    </AgentScenario>
     <view v-if="approvalPending" class="grid gap-2" role="group" aria-label="本地执行审批">
       <text>仅授权读取页面内短句。首轮会注入本地错误，用于演示重试；不会访问外部服务。</text>
       <view class="flex flex-wrap gap-2">

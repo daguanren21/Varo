@@ -2,6 +2,8 @@
 
 复制、重试、赞与踩的回答操作栏。
 
+仅复制成功时发出 `copy`。H5 浏览器未提供剪贴板或拒绝访问时，组件提示手动复制。
+
 ## 案例
 
 <AgentComponentDemo component="response-actions" locale="zh" />

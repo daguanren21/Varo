@@ -68,6 +68,13 @@ export async function connectDevtools(endpoint: string, timeout: number): Promis
 export function isDevtoolsPage(page: NativePage): page is Page {
   return page instanceof Page
 }
+export async function nativeWindowInfo(program: NativeProgram, timeout: number): Promise<unknown> {
+  // DevTools waits for a success callback through callWxMethod, but getWindowInfo is synchronous.
+  return program instanceof MiniProgram
+    ? program.evaluateWithOptions('() => wx.getWindowInfo()', { timeout })
+    : program.callWxMethodWithOptions('getWindowInfo', { timeout })
+}
+
 export async function attribute(node: NativeNode, name: string): Promise<string | undefined> {
   const value: unknown = node instanceof Element ? await node.attribute(name) : await node.attr(name)
   return value == null ? undefined : String(value)
@@ -77,10 +84,26 @@ export function xpathLiteral(value: string): string {
   if (!value.includes('\'')) { return `'${value}'` }
   return `concat(${value.split('"').map(part => `"${part}"`).join(',\'"\',')})`
 }
+export const MAX_QUERY_NODES = 8192
+
 export async function findNodes(page: NativePage, xpath: string, timeout: number): Promise<NativeNode[]> {
-  return isDevtoolsPage(page)
-    ? page.getElementsByXpath(xpath, { timeout, fallback: false })
-    : page.getElementsByXpath(xpath)
+  if (!isDevtoolsPage(page)) { return page.getElementsByXpath(xpath) }
+  // The IDE's XPath index omits datasets, even though Element.attribute exposes them.
+  // Only split a single complete attribute predicate; preserve other XPath semantics.
+  const dataset = /^(\/\/(?:\*|[\w-]+))\[@(data-[\w-]+)(?:=(?:"([^"]*)"|'([^']*)'))?\]$/.exec(xpath)
+  const nodes = await page.getElementsByXpath(dataset?.[1] ?? xpath, { timeout, fallback: false })
+  if (!dataset) { return nodes }
+  if (nodes.length > MAX_QUERY_NODES) { throw failure('ENGINE_FAILURE', 'Native query exceeds the 8192-node safety bound') }
+  const expected = dataset[3] ?? dataset[4]
+  const matches: Element[] = []
+  for (let offset = 0; offset < nodes.length; offset += 16) {
+    const batch = nodes.slice(offset, offset + 16).filter(node => !node.tagName.startsWith('#'))
+    const values = await Promise.all(batch.map(node => attribute(node, dataset[2]!)))
+    for (const [index, value] of values.entries()) {
+      if (value !== undefined && (expected === undefined || value === expected)) { matches.push(batch[index]!) }
+    }
+  }
+  return matches
 }
 export async function currentPage(program: NativeProgram, timeout: number): Promise<NativePage> {
   // The pinned SDK calls this option "retries", but counts total dispatches.

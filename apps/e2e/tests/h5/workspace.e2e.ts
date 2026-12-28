@@ -3,10 +3,14 @@ import { expect } from 'e2e'
 import { test } from '../../engines/web'
 
 test.describe('H5 B2 Workspace', { platforms: ['h5'] }, () => {
-  test.beforeEach(async ({ app, browser }) => {
+  test.beforeEach(async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 375, height: 812 })
     await app.open('/?demo=workspace')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.click()
     await expect(browser.locator('[data-workspace-demo="state"]')).toContainText('action=ready')
+    expect(await browser.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   })
   test.afterEach(async ({ webRuntime }) => {
     const diagnostics = await webRuntime.diagnostics()

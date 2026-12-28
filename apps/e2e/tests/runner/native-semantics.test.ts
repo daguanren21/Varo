@@ -54,6 +54,12 @@ describe('native visual visibility and accessibility hiding', () => {
     expect(live.semantic.states?.hidden).toBe(false)
   })
 
+  it('honors the native aria-role even when a node has a different default role', async () => {
+    const { semantics, program } = fixture([node('target', { 'aria-role': 'button' }), node('other', { 'role': 'button', 'aria-role': 'alert' })])
+    const matches = await semantics.locate(program, buttons, operation)
+    expect(matches.map(item => item.attributes?.id)).toEqual(['target'])
+  })
+
   it('excludes aria-hidden nodes and descendants from role queries without hiding their pixels', async () => {
     const { semantics, program } = fixture([
       node('target', { 'aria-hidden': 'true', 'role': 'button' }, [

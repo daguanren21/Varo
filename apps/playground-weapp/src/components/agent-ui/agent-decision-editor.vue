@@ -5,79 +5,53 @@ import VButton from '../ui/v-button.vue'
 import VCard from '../ui/v-card.vue'
 import VInput from '../ui/v-input.vue'
 import AgentDecisionOption from './agent-decision-option.vue'
+import { decisionAnswerLabel, decisionChoices, decisionSubmission, isDecisionAnswered, toggleDecisionOption } from './agent-decision.types'
 
+defineOptions({ properties: { decision: { type: null, value: null } } })
 const props = withDefaults(defineProps<{
-  decision: AgentDecision
+  decision: AgentDecision | null
   disabled?: boolean
 }>(), { disabled: false })
 const emit = defineEmits<{ answer: [intent: AgentDecisionIntent] }>()
-const decisionId = props.decision.id
+// Bind this keyed editor to its first supplied question, not to the native initialization value.
+let decisionId: string | undefined
 
 const draft = shallowRef<AgentDecisionAnswer | undefined>(undefined)
 const submitting = computed(() => props.decision?.status === 'submitting')
-const answered = computed(() => props.decision?.status === 'answered' || props.decision?.answer != null)
-const locked = computed(() => props.disabled || !props.decision || submitting.value || answered.value)
-
-watch([() => props.decision?.id, answered], () => { draft.value = undefined }, { flush: 'sync' })
-
-function findOption(id: string) {
-  return props.decision?.options.find(option => option.id === id)
-}
-
-const selectedOptionId = computed(() => {
-  const current = draft.value
-  if (current?.kind !== 'option') { return undefined }
-  const option = findOption(current.optionId)
-  return option && !option.disabled ? option.id : undefined
-})
+const answered = computed(() => !!props.decision && isDecisionAnswered(props.decision))
+const locked = computed(() => !props.decision || props.disabled || submitting.value || answered.value)
+const selection = computed(() => draft.value?.kind === 'text' ? undefined : draft.value)
 const customText = computed(() => draft.value?.kind === 'text' ? draft.value.text : '')
-const trimmedText = computed(() => props.decision?.allowCustom ? customText.value.trim() : '')
-const submitDisabled = computed(() => locked.value || (selectedOptionId.value == null && !trimmedText.value))
-const unavailable = computed(() => props.decision && !props.decision.allowCustom
-  && !props.decision.options.some(option => !option.disabled))
+const submission = computed(() => props.decision && decisionSubmission(props.decision, draft.value))
+const submitDisabled = computed(() => locked.value || !submission.value)
+const unavailable = computed(() => !!props.decision && !props.decision.allowCustom && !props.decision.options.some(option => !option.disabled))
 const errorMessage = computed(() => props.decision?.status === 'error' ? props.decision.error || '回答提交失败，请重试。' : '')
-const acceptedLabel = computed(() => {
-  const answer = props.decision?.answer
-  if (!answer) { return '' }
-  return answer.kind === 'text' ? answer.text : findOption(answer.optionId)?.label ?? answer.optionId
-})
+const acceptedLabel = computed(() => props.decision ? decisionAnswerLabel(props.decision) : '')
+const options = computed(() => props.decision ? decisionChoices(props.decision, selection.value, locked.value) : [])
 
-const options = computed(() => props.decision?.options.map((option) => {
-  const selected = selectedOptionId.value === option.id
-  const recommendation = option.recommended ? '推荐' : ''
-  const availability = option.disabled ? '不可用' : selected ? '已选中' : ''
-  const statusText = recommendation && availability ? `${recommendation} · ${availability}` : recommendation || availability
-  return {
-    key: JSON.stringify([props.decision.id, option.id]),
-    id: option.id,
-    label: option.label,
-    description: option.description ?? '',
-    selected,
-    disabled: locked.value || Boolean(option.disabled),
-    statusText,
-    ariaLabel: `${option.label}${recommendation ? '，推荐' : ''}${option.disabled ? '，不可用' : ''}${option.description ? `。${option.description}` : ''}`,
-  }
-}) ?? [])
+watch([() => props.decision?.id, answered], ([id]) => {
+  decisionId ??= id
+  draft.value = undefined
+}, { flush: 'sync', immediate: true })
+
+watch(() => draft.value?.kind === 'text'
+  ? !props.decision?.allowCustom
+  : !submitting.value && !submission.value, (invalid) => {
+  if (invalid) { draft.value = undefined }
+}, { flush: 'sync' })
 
 function selectOption({ decisionId, optionId }: { decisionId: string, optionId: string }) {
-  if (locked.value || props.decision.id !== decisionId || selectedOptionId.value === optionId) { return }
-  const option = findOption(optionId)
-  if (option && !option.disabled) { draft.value = { kind: 'option', optionId } }
+  if (locked.value || props.decision?.id !== decisionId) { return }
+  draft.value = toggleDecisionOption(props.decision, draft.value, optionId)
 }
 
 function editText(text: string) {
-  if (decisionId !== props.decision.id) { return }
-  if (!locked.value && props.decision.allowCustom) { draft.value = { kind: 'text', text } }
+  if (!locked.value && props.decision?.allowCustom && decisionId === props.decision.id) { draft.value = { kind: 'text', text } }
 }
 
 function submit() {
-  if (decisionId !== props.decision.id) { return }
-  if (submitDisabled.value) { return }
-  const optionId = selectedOptionId.value
-  emit('answer', {
-    decisionId,
-    answer: optionId != null ? { kind: 'option', optionId } : { kind: 'text', text: trimmedText.value },
-  })
+  if (decisionId === undefined || decisionId !== props.decision?.id || locked.value || !submission.value) { return }
+  emit('answer', { decisionId, answer: submission.value })
 }
 </script>
 
@@ -103,9 +77,12 @@ function submit() {
       </view>
       <template v-else>
         <view v-if="options.length" class="grid min-w-0 gap-2" role="group" aria-label="回答选项">
+          <text v-if="decision.multiple" class="text-sm text-[var(--varo-agent-text)]">
+            可多选，再次选择可取消
+          </text>
           <AgentDecisionOption
             v-for="option in options"
-            :key="option.key"
+            :key="option.id"
             :decision-id="decision.id"
             :option-id="option.id"
             :label="option.label"

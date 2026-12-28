@@ -1,64 +1,65 @@
 # Agent Decision Card 决策卡
 
-用 `AgentDecisionCard` 收集一个选项或自定义回答。组件只发出回答请求，是否接受、保存或继续后续流程由应用决定。
+在 Vue H5 或 Wevu 小程序中收集单选、多选和自定义回答。组件只发出回答请求；接受、保存和继续流程由应用负责。
 
-## 安装（Wevu 小程序）
+## 安装
+
+按目标选择一条命令，再安装 CLI 列出的 npm 依赖。无需 Agent SDK 或完整的 `agent-ui`。
 
 ```bash
+pnpm dlx @varo-ui/cli add --target h5 components/agent-decision
 pnpm dlx @varo-ui/cli add --target weapp components/agent-decision
 ```
 
-安装 CLI 列出的 npm 依赖。此单元仅支持 Weapp，独立安装不需要完整的 `agent-ui` 套件。按 [Wevu Registry](/guide/shadcn-mode) 配置全局 `weapp.styles`：先加载 `src/styles/varo.css`，再加载组件 CSS 和 `themes/agent` 安装的 `src/styles/varo-agent.css`，均使用 `include: 'app.vue'`。不要在组件内导入全局样式。
+两端都安装 `src/components/agent-ui/AgentDecisionCard.vue` 和 `agent-decision.types.ts`。H5 源码导入依赖样式。小程序按 [Wevu Registry](/guide/shadcn-mode) 配置 `weapp.styles`：在 `app.vue` 中先加载 `varo.css`，再加载组件 CSS 和 `varo-agent.css`，不要在组件内导入全局样式。
 
-- `src/components/agent-ui/AgentDecisionCard.vue`：展示问题、草稿和应用提供的结果。
-- `src/components/agent-ui/agent-decision.types.ts`：导出 `AgentDecision`、`AgentDecisionOption`、`AgentDecisionAnswer` 和 `AgentDecisionIntent`。
+## 接口
 
-## 接口与状态归属
+- `decision`：一个 `AgentDecision` 或按顺序排列的 `readonly AgentDecision[]`。每题提供唯一的 `id`、`title`、`status`、`options`，可选 `description`、`multiple`、`allowCustom`、`error` 和 `answer`。选项提供稳定的 `id`、`label`，可设 `description`、`recommended` 或 `disabled`。推荐不会预选。
+- `disabled`：禁用编辑和提交。`@answer` 仅在点击「提交回答」时发出一个 `AgentDecisionIntent`：`{ decisionId, answer }`。
+- 默认单选：`{ kind: 'option', optionId }`。设置 `multiple: true` 可反复选择或取消，提交 `{ kind: 'options', optionIds }`，按选择顺序保留至少一个有效选项，不含重复 ID。
+- `allowCustom: true` 允许改用 `{ kind: 'text', text }`。文本去掉首尾空白后不能为空；输入文本与选择选项会互相清除。
 
-| 输入或事件  | 约定                                                                                                                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `:decision` | 应用提供的 `AgentDecision`：`id`、`title`、`options`、`status`，以及可选的 `description`、`allowCustom`、`error`、`answer`。每个问题使用不同的 `id`；同一问题的选项使用唯一且稳定的 `id`。 |
-| `:disabled` | 可选。禁用编辑和提交。                                                                                                                                                                     |
-| `@answer`   | 只在用户点击「提交回答」时发出单个 `AgentDecisionIntent`：`{ decisionId, answer }`。`answer` 是 `{ kind: 'option', optionId }` 或 `{ kind: 'text', text }`。                               |
+数组只展示已回答的前几题和首个未回答的问题。`pending` 可编辑；异步提交前将当前题置为 `submitting` 以锁定编辑。`error` 保留可用草稿供修改，不会自动重试。应用回填 `answer` 或设置 `answered` 后显示只读结果，再展示下一题。已接受的选项若已移除，显示其 ID。切换问题 ID 会清空草稿。
 
-- `pending` 没有默认答案；「推荐」只是提示。选择选项会清除自定义草稿。在允许自定义回答时，编辑「自定义回答」会取消选项选择。只有最新且未禁用的选项，或去掉首尾空白后非空的自定义文本才能提交。
-- `submitting` 禁止编辑和再次提交。`error` 展示错误并保留草稿，可再次点击「提交回答」；组件不会自动重试。
-- `answered` 或应用提供的 `answer` 显示「已回答」并停止编辑。只显示应用接受的答案；若当前选项列表已没有对应选项，则显示已接受的 `optionId`。切换问题 ID 或接受答案会清除草稿。
+## 连续问答
 
-应用应检查最新的问题 ID、状态和回答有效性。如需异步提交，应用先置为 `submitting`，在收到有效结果后才设置 `answered` 和 `answer`，并忽略已更换问题的迟到结果。组件的禁用和校验仅用于界面交互，不等于授权；组件不执行工具、不发起网络请求，也不批准操作。
-
-## 本地受控示例
+以下代码放在 `src/` 下的 H5 页面中；小程序将 `shallowRef` 改从 `wevu` 导入。应用先核对当前问题，再用 `decisionSubmission` 检查状态、选项和文本。异步回填前也要核对问题和请求是否仍有效。回答不等于审批或授权。
 
 ```vue
 <script setup lang="ts">
 import type { AgentDecision, AgentDecisionIntent } from './components/agent-ui/agent-decision.types'
-import { shallowRef } from 'wevu'
+import { shallowRef } from 'vue'
+import { decisionSubmission, isDecisionAnswered } from './components/agent-ui/agent-decision.types'
 import AgentDecisionCard from './components/agent-ui/AgentDecisionCard.vue'
 
-const decision = shallowRef<AgentDecision>({
-  id: 'format',
-  title: '报告使用什么格式？',
-  options: [{ id: 'checklist', label: '核对清单', recommended: true }],
-  allowCustom: true,
-  status: 'pending',
-})
+const questions = shallowRef<AgentDecision[]>([
+  {
+    id: 'sections',
+    title: '包含哪些内容？',
+    multiple: true,
+    status: 'pending',
+    options: [{ id: 'summary', label: '摘要' }, { id: 'risks', label: '风险' }],
+  },
+  {
+    id: 'audience',
+    title: '主要读者是谁？',
+    allowCustom: true,
+    status: 'pending',
+    options: [{ id: 'team', label: '项目组' }],
+  },
+])
 
-function acceptAnswer({ decisionId, answer }: AgentDecisionIntent) {
-  const current = decision.value
-  if (current.id !== decisionId || current.status !== 'pending') { return }
-  if (answer.kind === 'option') {
-    if (!current.options.some(option => option.id === answer.optionId && !option.disabled)) { return }
-    decision.value = { ...current, status: 'answered', answer }
-    return
-  }
-  const text = answer.text.trim()
-  if (current.allowCustom && text) {
-    decision.value = { ...current, status: 'answered', answer: { kind: 'text', text } }
-  }
+function accept(intent: AgentDecisionIntent) {
+  const current = questions.value.find(item => !isDecisionAnswered(item))
+  if (!current || current.id !== intent.decisionId) { return }
+  const answer = decisionSubmission(current, intent.answer)
+  if (!answer) { return }
+  questions.value = questions.value.map(item => item.id === current.id ? { ...item, status: 'answered', answer } : item)
 }
 </script>
 
 <template>
-  <AgentDecisionCard :decision="decision" @answer="acceptAnswer" />
+  <AgentDecisionCard :decision="questions" @answer="accept" />
 </template>
 ```

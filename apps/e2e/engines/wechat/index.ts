@@ -8,7 +8,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { ConfigurationError, defineEngine, raceAbort } from '@e2e-dev/core/engine'
 import { Element, InputElement, MiniProgram, ScrollViewElement, TextareaElement } from '@weapp-vite/miniprogram-automator'
-import { attribute, connectDevtools, currentPage, failure, findNodes, launchHeadless, unsupported } from './driver'
+import { attribute, connectDevtools, currentPage, failure, findNodes, launchHeadless, nativeWindowInfo, unsupported } from './driver'
 import { NativeSemantics } from './semantics'
 
 export interface WechatOptions { mode: 'headless' | 'devtools', endpoint?: string }
@@ -93,6 +93,7 @@ export function wechat(options: WechatOptions): EngineHandle {
   let projectPath = ''
   let projectId = ''
   let appConfigPath = ''
+  let entryRoute = ''
   let attempt: EngineAttemptContext | undefined
   let program: NativeProgram | undefined
   let fixtureRoot: string | undefined
@@ -180,8 +181,8 @@ export function wechat(options: WechatOptions): EngineHandle {
         program = await connectDevtools(options.endpoint, 30_000)
         signal.throwIfAborted()
         await verifyIdentity(program, 10_000)
-        // Only the verified, explicitly supplied local app is restarted, never user cache/storage.
-        await program.compile({ force: true })
+        // The IDE owns compilation. Reset the verified project's page stack without clearing user storage.
+        await program.reLaunch(entryRoute)
         await program.waitForAppReady(30_000)
         await verifyIdentity(program, 10_000)
       }
@@ -263,7 +264,7 @@ export function wechat(options: WechatOptions): EngineHandle {
       if (!(native instanceof MiniProgram)) { unsupported('Headless runtime has no measured viewport scrolling') }
       const page = await currentPage(native, context.timeoutMs)
       if (!('scrollTop' in page)) { unsupported('Native page has no measured scroll position') }
-      const info = record(await native.callWxMethod('getWindowInfo'), 'Window info')
+      const info = record(await nativeWindowInfo(native, context.timeoutMs), 'Window info')
       const scrollTop = Number(await page.scrollTop())
       await operation(context, () => native.pageScrollTo(Math.max(0, scrollTop + Number(info.windowHeight) * 0.75 * (action.direction === 'down' ? 1 : -1))), true)
       return
@@ -315,7 +316,7 @@ export function wechat(options: WechatOptions): EngineHandle {
     if (!base64) { throw failure('ENGINE_FAILURE', 'DevTools returned no screenshot bytes') }
     const bytes = Buffer.from(base64, 'base64')
     if (bytes.length < 24 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') { throw failure('ENGINE_FAILURE', 'DevTools screenshot is not PNG evidence') }
-    const window = record(await native.callWxMethodWithOptions('getWindowInfo', { timeout: context.timeoutMs }), 'Screenshot window')
+    const window = record(await nativeWindowInfo(native, context.timeoutMs), 'Screenshot window')
     const width = bytes.readUInt32BE(16)
     const height = bytes.readUInt32BE(20)
     const scale = width / Number(window.windowWidth)
@@ -418,7 +419,7 @@ export function wechat(options: WechatOptions): EngineHandle {
           return String(await node.style(property))
         })
       },
-      async windowInfo() { return operation(context.operation(), async () => record(await active().callWxMethodWithOptions('getWindowInfo', { timeout: context.timeouts.action }), 'Window info')) },
+      async windowInfo() { return operation(context.operation(), async () => record(await nativeWindowInfo(active(), context.timeouts.action), 'Window info')) },
       async screenshot(label) {
         const path = await operation(context.operation(30_000), () => screenshot(label, context.operation(30_000)))
         context.attachArtifact('screenshot', path)
@@ -468,7 +469,7 @@ export function wechat(options: WechatOptions): EngineHandle {
       const app = record(JSON.parse(await readFile(resolve(root, 'app.json'), 'utf8')), 'Compiled app config')
       const pages = app.pages
       if (!Array.isArray(pages) || typeof pages[0] !== 'string') { throw new ConfigurationError('INVALID_CONFIG', 'Compiled native application has no entry route') }
-      routePath(typeof app.entryPagePath === 'string' ? app.entryPagePath : pages[0])
+      entryRoute = routePath(typeof app.entryPagePath === 'string' ? app.entryPagePath : pages[0])
     },
     async startAttempt(context) { attempt = context; screenshotCount = 0; await begin(context.signal) },
     async endAttempt() { await cleanup(); attempt = undefined },

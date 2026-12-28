@@ -5,6 +5,7 @@ import { computed, shallowRef } from 'wevu'
 import VButton from '../ui/v-button.vue'
 import VCard from '../ui/v-card.vue'
 import { agentShieldAlertIcon } from './agent-icons'
+import { agentApprovalChoiceAllowed, agentApprovalPreviewRows } from './presentation'
 
 defineOptions({
   properties: {
@@ -21,6 +22,7 @@ const props = withDefaults(
     disabled?: boolean
     preview?: AgentApprovalPreview
     rejectText?: string
+    statusText?: string
     title: string
     value?: string
     warning?: string
@@ -32,6 +34,7 @@ const props = withDefaults(
     description: '',
     disabled: false,
     rejectText: '拒绝',
+    statusText: '需要你的确认',
     value: undefined,
     warning: '',
   },
@@ -45,6 +48,8 @@ const emit = defineEmits<{
 
 const internalValue = shallowRef(props.value ?? props.defaultValue)
 const currentValue = computed(() => props.value ?? internalValue.value)
+const canApprove = computed(() => !props.disabled && agentApprovalChoiceAllowed(props.choices, currentValue.value))
+const previewRows = computed(() => agentApprovalPreviewRows(props.preview))
 const renderedChoices = computed(() =>
   props.choices.map((choice) => {
     const disabled = props.disabled || Boolean(choice.disabled)
@@ -64,13 +69,13 @@ const renderedChoices = computed(() =>
 )
 
 function select(value: string) {
-  if (props.disabled || props.choices.find(choice => choice.value === value)?.disabled) { return }
+  if (props.disabled || !props.choices.length || !agentApprovalChoiceAllowed(props.choices, value)) { return }
   if (props.value == null) { internalValue.value = value }
   emit('update:value', value)
 }
 
 function approve() {
-  if (!props.disabled && (!props.choices.length || currentValue.value)) { emit('approve', currentValue.value) }
+  if (canApprove.value) { emit('approve', currentValue.value) }
 }
 
 function reject() {
@@ -86,8 +91,8 @@ function reject() {
           <image class="agent-approval__icon-image" :src="agentShieldAlertIcon" mode="aspectFit" />
         </view>
         <view class="agent-approval__heading">
-          <text class="agent-approval__eyebrow">
-            需要你的确认
+          <text class="agent-approval__eyebrow" role="status">
+            {{ statusText }}
           </text>
           <text class="agent-approval__title">
             {{ title }}
@@ -98,15 +103,9 @@ function reject() {
         </view>
       </view>
 
-      <view v-if="preview" class="flex min-w-0 flex-col gap-1">
-        <text v-if="preview.requestedBy" class="agent-approval__description whitespace-pre-wrap break-all">
-          发起方：{{ preview.requestedBy }}
-        </text>
-        <text v-if="preview.action" class="agent-approval__description whitespace-pre-wrap break-all">
-          操作：{{ preview.action }}
-        </text>
-        <text v-if="preview.impact" class="agent-approval__description whitespace-pre-wrap break-all">
-          影响范围：{{ preview.impact }}
+      <view v-if="previewRows.length" class="flex min-w-0 flex-col gap-1">
+        <text v-for="row in previewRows" :key="row" class="agent-approval__description whitespace-pre-wrap break-all">
+          {{ row }}
         </text>
       </view>
 
@@ -148,7 +147,7 @@ function reject() {
         <VButton class="agent-approval__reject" tone="default" variant="outline" :disabled="disabled" @click="reject">
           {{ rejectText }}
         </VButton>
-        <VButton class="agent-approval__approve" :disabled="disabled || (choices.length > 0 && !currentValue)" @click="approve">
+        <VButton class="agent-approval__approve" :disabled="!canApprove" @click="approve">
           {{ approveText }}
         </VButton>
       </view>
@@ -166,8 +165,11 @@ function reject() {
 
 .agent-approval__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  min-width: 0;
   padding: 16px;
+  overflow-wrap: anywhere;
 }
 
 .agent-approval__header {
@@ -295,6 +297,7 @@ function reject() {
 
 .agent-approval__footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
 }

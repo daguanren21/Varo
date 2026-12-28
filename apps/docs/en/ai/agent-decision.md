@@ -1,64 +1,65 @@
 # Agent Decision Card
 
-Use `AgentDecisionCard` to collect one option or a custom answer. The card emits an answer request; the application decides whether to accept it, save it, or continue the workflow.
+Collect single, multiple or custom answers in Vue H5 and Wevu mini programs. The card emits an answer request. Your application accepts and saves answers and controls progression.
 
-## Install (Wevu mini program)
+## Installation
+
+Choose one target, then install the npm dependencies reported by the CLI. Neither the Agent SDK nor the full `agent-ui` suite is required.
 
 ```bash
+pnpm dlx @varo-ui/cli add --target h5 components/agent-decision
 pnpm dlx @varo-ui/cli add --target weapp components/agent-decision
 ```
 
-Install the npm dependencies listed by the CLI. This is a Weapp-only unit and does not require the full `agent-ui` suite. Follow the [Wevu Registry guide](/en/guide/shadcn-mode) to register global `weapp.styles`: `src/styles/varo.css` first, then the component CSS and `src/styles/varo-agent.css` installed by `themes/agent`, all with `include: 'app.vue'`. Do not import global styles from inside the component.
+Both targets install `src/components/agent-ui/AgentDecisionCard.vue` and `agent-decision.types.ts`. H5 source imports its dependency styles. For mini programs, follow [Wevu Registry](/en/guide/shadcn-mode) to configure `weapp.styles` for `app.vue`: load `varo.css` first, then component CSS and `varo-agent.css`. Do not import global styles inside the component.
 
-- `src/components/agent-ui/AgentDecisionCard.vue`: displays the question, draft, and application-supplied result.
-- `src/components/agent-ui/agent-decision.types.ts`: exports `AgentDecision`, `AgentDecisionOption`, `AgentDecisionAnswer`, and `AgentDecisionIntent`.
+## API
 
-## API and state ownership
+- `decision`: one `AgentDecision` or an ordered `readonly AgentDecision[]`. Each question has a unique `id`, `title`, `status` and `options`, plus optional `description`, `multiple`, `allowCustom`, `error` and `answer`. Options have stable `id` and `label` fields and optional `description`, `recommended` and `disabled` fields. Recommendations do not preselect an answer.
+- `disabled`: prevents editing and submission. `@answer` emits one `AgentDecisionIntent` (`{ decisionId, answer }`) only on explicit submission.
+- Single selection emits `{ kind: 'option', optionId }`. Set `multiple: true` to toggle choices and submit `{ kind: 'options', optionIds }` with one or more distinct, enabled IDs in selection order.
+- `allowCustom: true` enables `{ kind: 'text', text }` instead. Text must be nonempty after trimming. Typing clears choices; picking an option clears text.
 
-| Input or event | Contract                                                                                                                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `:decision`    | Application-supplied `AgentDecision`: `id`, `title`, `options`, `status`, and optional `description`, `allowCustom`, `error`, `answer`. Use a distinct `id` for each question and unique, stable option IDs within the question. |
-| `:disabled`    | Optional. Disables editing and submission.                                                                                                                                                                                       |
-| `@answer`      | Emits a single `AgentDecisionIntent` (`{ decisionId, answer }`) only when the user taps Submit answer (`提交回答`). `answer` is `{ kind: 'option', optionId }` or `{ kind: 'text', text }`.                                      |
+A sequence displays the accepted prefix and the first unanswered question. `pending` is editable. Set `submitting` before asynchronous work to lock editing. `error` keeps valid drafts for correction without automatic retries. Supplying `answer` or setting `answered` displays a read-only result and reveals the next question. Removed options display their accepted IDs. Changing the question ID clears the draft.
 
-- `pending` has no default answer. A recommendation is only a label. Selecting an option clears the custom draft. Editing the custom answer (`自定义回答`), when allowed, clears the option selection. Submission requires an option still present and enabled, or custom text that is nonempty after trimming.
-- `submitting` blocks editing and resubmission. `error` displays the error and preserves the draft so the user can submit again; the card never retries on its own.
-- `answered` or an application-supplied `answer` shows Answered (`已回答`) and stops editing. The summary uses only the accepted answer; if its option is no longer listed, the card displays the accepted `optionId`. Changing the decision ID or accepting an answer clears the draft.
+## Sequential questions
 
-In the application, recheck the current decision ID, status, and answer. If submission is asynchronous, set `submitting` before starting, set `answered` and `answer` only after acceptance, and ignore late results for a replaced decision. UI validation and disabling are not authorization. The card does not execute tools, make network requests, or approve actions.
-
-## Local controlled example
+Use this in an H5 page under `src/`. In Wevu, import `shallowRef` from `wevu` instead. Check the current question before `decisionSubmission` validates state, options and text. For asynchronous results, recheck the question and request before updating state. An answer does not grant approval or authorization.
 
 ```vue
 <script setup lang="ts">
 import type { AgentDecision, AgentDecisionIntent } from './components/agent-ui/agent-decision.types'
-import { shallowRef } from 'wevu'
+import { shallowRef } from 'vue'
+import { decisionSubmission, isDecisionAnswered } from './components/agent-ui/agent-decision.types'
 import AgentDecisionCard from './components/agent-ui/AgentDecisionCard.vue'
 
-const decision = shallowRef<AgentDecision>({
-  id: 'format',
-  title: 'Which format should the report use?',
-  options: [{ id: 'checklist', label: 'Checklist', recommended: true }],
-  allowCustom: true,
-  status: 'pending',
-})
+const questions = shallowRef<AgentDecision[]>([
+  {
+    id: 'sections',
+    title: 'Which sections should we include?',
+    multiple: true,
+    status: 'pending',
+    options: [{ id: 'summary', label: 'Summary' }, { id: 'risks', label: 'Risks' }],
+  },
+  {
+    id: 'audience',
+    title: 'Who will read the report?',
+    allowCustom: true,
+    status: 'pending',
+    options: [{ id: 'team', label: 'Project team' }],
+  },
+])
 
-function acceptAnswer({ decisionId, answer }: AgentDecisionIntent) {
-  const current = decision.value
-  if (current.id !== decisionId || current.status !== 'pending') { return }
-  if (answer.kind === 'option') {
-    if (!current.options.some(option => option.id === answer.optionId && !option.disabled)) { return }
-    decision.value = { ...current, status: 'answered', answer }
-    return
-  }
-  const text = answer.text.trim()
-  if (current.allowCustom && text) {
-    decision.value = { ...current, status: 'answered', answer: { kind: 'text', text } }
-  }
+function accept(intent: AgentDecisionIntent) {
+  const current = questions.value.find(item => !isDecisionAnswered(item))
+  if (!current || current.id !== intent.decisionId) { return }
+  const answer = decisionSubmission(current, intent.answer)
+  if (!answer) { return }
+  questions.value = questions.value.map(item => item.id === current.id ? { ...item, status: 'answered', answer } : item)
 }
 </script>
 
 <template>
-  <AgentDecisionCard :decision="decision" @answer="acceptAnswer" />
+  <AgentDecisionCard :decision="questions" @answer="accept" />
 </template>
 ```

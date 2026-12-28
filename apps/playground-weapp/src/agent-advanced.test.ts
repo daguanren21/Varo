@@ -111,6 +111,22 @@ describe('advanced mini-program Agent UI', () => {
     expect(image.text()).toContain('68%')
   })
 
+  it('only exposes response actions on a completed answer', async () => {
+    const messages = [{ id: 'reply', role: 'assistant' as const, parts: [{ type: 'text' as const, content: '答复' }] }]
+    const wrapper = mount(AgentEventRenderer, {
+      props: { snapshot: chatSnapshot({ messages, status: 'streaming', isLoading: true }) },
+      slots: { actions: '收藏答复' },
+    })
+    try {
+      expect(wrapper.text()).not.toContain('收藏答复')
+      await wrapper.setProps({ snapshot: chatSnapshot({ messages }) })
+      expect(wrapper.text()).toContain('收藏答复')
+      await wrapper.setProps({ snapshot: chatSnapshot({ messages: [] }) })
+      expect(wrapper.text()).not.toContain('收藏答复')
+    }
+    finally { wrapper.unmount() }
+  })
+
   it('renders streaming Agent text without a scoped-slot feedback loop', async () => {
     const snapshot = chatSnapshot({
       messages: [{ id: 'stream', role: 'assistant', parts: [
@@ -270,6 +286,27 @@ describe('advanced mini-program Agent UI', () => {
     finally { wrapper.unmount() }
   })
 
+  it('rejects a disabled or removed native choice even when it was selected internally', async () => {
+    const publish = { label: '发布', value: 'publish' }
+    const draft = { label: '草稿', value: 'draft' }
+    const wrapper = mount(AgentApproval, { props: { title: '文档', choices: [publish, draft] } })
+    try {
+      await wrapper.get('button[role="radio"]').trigger('click')
+      const confirm = wrapper.findAll<HTMLButtonElement>('button').at(-1)!
+      expect(confirm.element.disabled).toBe(false)
+      for (const choices of [[{ ...publish, disabled: true }, draft], [draft], []]) {
+        await wrapper.setProps({ choices })
+        expect(confirm.element.disabled).toBe(true)
+        await confirm.trigger('click')
+      }
+      expect(wrapper.emitted('approve')).toBeUndefined()
+      await wrapper.setProps({ choices: [draft], value: 'draft' })
+      await confirm.trigger('click')
+      expect(wrapper.emitted('approve')).toEqual([['draft']])
+    }
+    finally { wrapper.unmount() }
+  })
+
   it('shows all native interrupt failures and guards transaction recovery independently of generation retry', async () => {
     const first = approvalInterrupt('a')
     const second = approvalInterrupt('b')
@@ -306,6 +343,9 @@ describe('advanced mini-program Agent UI', () => {
       expect(wrapper.text()).toContain('审批状态冲突')
       expect(wrapper.text()).toContain('恢复请求未送达')
       expect(wrapper.text()).not.toContain('生成失败')
+      expect(wrapper.text()).not.toContain('重试中断')
+      expect(wrapper.text()).toContain('取消中断')
+      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { ...snapshot.interruptState, interrupts: [first, second] } }) })
       const controls = wrapper.getComponent(AgentInterruptControls)
       const retry = controls.vm.$.vnode.props!.onRetryInterrupts as (key: string) => void
       const cancel = controls.vm.$.vnode.props!.onCancelInterrupts as (key: string) => void

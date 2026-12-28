@@ -62,6 +62,7 @@ export function useChatBlocksDemo() {
   const lastAction = shallowRef('ready')
   const chunksProduced = shallowRef(0)
   const insertCount = shallowRef(0)
+  const lastInsertedId = shallowRef('')
   const busy = computed(() => agentInputBlocked(snapshot.value))
   const selectedResponse = computed<AgentAssistantResponse | undefined>(() => {
     const message = agentCurrentMessage(snapshot.value)
@@ -139,8 +140,15 @@ export function useChatBlocksDemo() {
     lastAction.value = 'context-removed'
   }
 
+  const inserted = computed(() => {
+    const response = selectedResponse.value
+    return Boolean(response && response.id === lastInsertedId.value && draft.value.includes(response.content))
+  })
+
   function insert(value: AgentAssistantResponse) {
-    if (disabled.value || busy.value) { return }
+    const current = selectedResponse.value
+    if (disabled.value || busy.value || inserted.value || !current || current.id !== value.id || current.content !== value.content) { return }
+    lastInsertedId.value = value.id
     draft.value = `${draft.value}\n${value.content}`
     insertCount.value += 1
     lastAction.value = `inserted:${value.id}`
@@ -184,7 +192,7 @@ export function useChatBlocksDemo() {
   onUnload(dispose)
   onUnmounted(dispose)
 
-  return { activeHistoryId, busy, cancelInterrupts, chatVisible, close, closeChat, context, diagnostic, disabled, disabledLabel, draft, expanded, fail, history, insert, layout, messages, newConversation, open, prompt, quote, removeContext, retry, retryInterrupts, selectedResponse, selectHistory, send, snapshot, stop, toolCallPreviews }
+  return { activeHistoryId, busy, cancelInterrupts, chatVisible, close, closeChat, context, diagnostic, disabled, disabledLabel, draft, expanded, fail, history, insert, inserted, layout, messages, newConversation, open, prompt, quote, removeContext, retry, retryInterrupts, selectedResponse, selectHistory, send, snapshot, stop, toolCallPreviews }
 }
 
 function delay(duration: number, signal?: AbortSignal) {

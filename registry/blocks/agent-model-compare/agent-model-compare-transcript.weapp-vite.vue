@@ -15,13 +15,18 @@ const emit = defineEmits<{
   cancelInterrupts: []
 }>()
 const contextMessages = computed(() => props.state.snapshot?.messages)
+const transcriptSpacing = computed(() => {
+  const { messages, snapshot } = props.state
+  if (messages.length && snapshot) { return 'mt-3 gap-3' }
+  return messages.length || snapshot ? 'mt-3' : ''
+})
 provideAgentToolDisclosure(() => contextMessages.value, () => props.state.messages, () => props.state.sessionId, () => props.state.modelId)
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3">
+  <view class="grid max-h-[40vh] min-w-0 auto-rows-max grid-cols-1 overflow-y-auto" :class="transcriptSpacing">
     <AgentConversation :messages="state.messages" :context-messages="contextMessages" :tool-call-previews="state.toolCallPreviews" />
-    <view :data-compare-output="side">
+    <view class="min-w-0" :data-compare-output="side">
       <AgentEventRenderer
         v-if="state.snapshot"
         :snapshot="state.snapshot"

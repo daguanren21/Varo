@@ -1,0 +1,17 @@
+{
+  "name": "agent-memory-panel",
+  "type": "component",
+  "title": "Agent Memory Panel",
+  "description": "Review application-owned memories and request revision-specific edits, pauses, resumes and confirmed deletions.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "components/card", "components/input", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-memory-panel/h5.vue", "to": "src/components/agent-ui/AgentMemoryPanel.vue" },
+    { "target": "h5", "from": "registry/components/agent-memory-panel/agent-memory-panel.types.ts", "to": "src/components/agent-ui/agent-memory-panel.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-memory-panel/weapp-vite.vue", "to": "src/components/agent-ui/AgentMemoryPanel.vue" },
+    { "target": "weapp", "from": "registry/components/agent-memory-panel/agent-memory-row.weapp-vite.vue", "to": "src/components/agent-ui/agent-memory-row.vue" },
+    { "target": "weapp", "from": "registry/components/agent-memory-panel/agent-memory-panel.types.ts", "to": "src/components/agent-ui/agent-memory-panel.types.ts" }
+  ],
+  "docs": "/ai/agent-memory-panel"
+}

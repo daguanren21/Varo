@@ -198,7 +198,7 @@ function statusDotClass(status: AgentActivityStatus) {
 <style>
 .agent-activity__trigger {
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0;
   margin: 0;
   color: inherit;
@@ -228,87 +228,82 @@ function statusDotClass(status: AgentActivityStatus) {
   transform: rotate(180deg);
 }
 
-.agent-activity__hint,
-.agent-activity__detail {
-  overflow-wrap: anywhere;
-}
-
 .agent-activity {
+  min-width: 0;
   overflow: hidden;
-  background: var(--varo-agent-surface, #fff);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 16px;
+  color: var(--varo-agent-foreground);
+  overflow-wrap: anywhere;
+  background: var(--varo-agent-surface);
+  border: 1px solid var(--varo-agent-border);
+  border-radius: var(--varo-agent-radius);
 }
 
 .agent-activity__header {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: flex-start;
   justify-content: space-between;
-  min-height: 52px;
-  padding: 12px 14px 11px;
-  border-bottom: 1px solid var(--varo-agent-border, #dbe3ea);
+  padding: 12px;
+  border-bottom: 1px solid var(--varo-agent-border);
 }
 
-.agent-activity__heading {
+.agent-activity__heading,
+.agent-activity__copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
 
-.agent-activity__title {
-  font-size: 13px;
-  font-weight: 760;
-  line-height: 18px;
-  color: var(--varo-agent-foreground, #172033);
+.agent-activity__title,
+.agent-activity__name {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .agent-activity__hint,
 .agent-activity__count,
-.agent-activity__duration,
-.agent-activity__detail {
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--varo-agent-muted, #667085);
+.agent-activity__meta,
+.agent-advanced__status {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--varo-agent-text);
 }
 
-.agent-activity__count,
-.agent-activity__duration {
+.agent-activity__count {
   flex: none;
+  padding: 4px 10px;
   font-variant-numeric: tabular-nums;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-agent-primary-soft);
+  border-radius: 999px;
 }
 
 .agent-activity__body {
   display: grid;
-  padding: 8px 10px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 12px 4px 23px;
 }
 
 .agent-activity__item {
-  display: flex;
-  gap: 10px;
-  min-height: 58px;
-  padding: 9px 10px;
-  border-radius: 12px;
-}
-
-.agent-activity__item.is-running {
-  background: var(--varo-agent-primary-soft, #ccfbf1);
-}
-
-.agent-activity__item.is-failed {
-  background: var(--varo-agent-danger-soft, #fee2e2);
+  position: relative;
+  min-width: 0;
+  padding: 8px 0 8px 20px;
+  border-left: 2px solid var(--varo-agent-border);
 }
 
 .agent-activity__kind {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  background: var(--varo-agent-fill, #f1f5f9);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 9px;
+  position: absolute;
+  top: 8px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--varo-agent-primary-soft);
+  border-radius: 50%;
 }
 
 .agent-activity__kind-icon {
@@ -316,44 +311,20 @@ function statusDotClass(status: AgentActivityStatus) {
   height: 14px;
 }
 
-.agent-activity__item.is-reasoning .agent-activity__kind {
-  background: var(--varo-agent-primary-soft, #ccfbf1);
-  border-color: var(--varo-agent-primary, #0f766e);
+.agent-activity__item.is-failed .agent-activity__kind {
+  background: var(--varo-agent-danger-soft);
 }
 
-.agent-activity__item.is-search .agent-activity__kind {
-  background: var(--varo-agent-source-blue-soft, #eff6ff);
-  border-color: var(--varo-agent-source-blue, #2563eb);
-}
-
-.agent-activity__item.is-tool .agent-activity__kind {
-  background: var(--varo-agent-source-violet-soft, #f5f3ff);
-  border-color: var(--varo-agent-source-violet, #7c3aed);
-}
-
-.agent-activity__copy {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
+.agent-activity__item.is-cancelled .agent-activity__kind {
+  background: var(--varo-agent-fill);
 }
 
 .agent-activity__row {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  gap: 8px;
+  align-items: baseline;
   justify-content: space-between;
-}
-
-.agent-activity__name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  color: var(--varo-agent-foreground, #172033);
-  white-space: nowrap;
 }
 
 .agent-advanced__status {
@@ -361,9 +332,7 @@ function statusDotClass(status: AgentActivityStatus) {
   flex: none;
   gap: 6px;
   align-items: center;
-  font-size: 11px;
-  font-weight: 750;
-  color: var(--varo-agent-muted, #667085);
+  font-weight: 500;
 }
 
 .agent-activity__status-dot {
@@ -387,17 +356,15 @@ function statusDotClass(status: AgentActivityStatus) {
 
 .agent-activity__meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.agent-activity__kind-label {
-  padding: 1px 7px;
-  font-size: 10px;
-  font-weight: 750;
-  color: var(--varo-agent-muted, #667085);
-  background: var(--varo-agent-fill, #f1f5f9);
-  border-radius: 999px;
+.agent-activity__detail {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--varo-agent-text);
 }
 
 .agent-activity__running {

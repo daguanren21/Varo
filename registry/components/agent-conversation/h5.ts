@@ -1,12 +1,12 @@
 import type { ChatClientSnapshot, UIMessage } from '@tanstack/ai-client'
 import type { PropType } from 'vue'
 import type { ClassValue } from '../../lib/cn'
-import type { AgentRenderedMessage } from './presentation'
+import type { AgentApprovalPreview, AgentRenderedMessage } from './presentation'
 import type { AgentChoice, AgentConversationEntry, AgentPartStatus, AgentStreamStatus, AgentToolPart, AgentTraceStep } from './types'
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, watch } from 'vue'
 import { cn } from '../../lib/cn'
 import { AgentMarkdown } from './AgentMarkdown'
-import { agentCanResolveApproval, agentConversationProjection, agentPartStatusLabels, agentSnapshotProjection, agentStreamIsFinal, agentStreamNotice, agentToolOutcomeLabels, agentTraceDetail, agentTraceDuration } from './presentation'
+import { agentApprovalChoiceAllowed, agentApprovalPreviewRows, agentCanResolveApproval, agentCanRetryInterrupts, agentConversationProjection, agentInputBlocked, agentPartStatusLabels, agentSnapshotProjection, agentStreamIsFinal, agentStreamNotice, agentToolOutcomeLabels, agentTraceDetail, agentTraceDuration } from './presentation'
 import '../../styles/varo.css'
 import '../../styles/varo-agent.css'
 import './agent-conversation.css'
@@ -87,22 +87,22 @@ export const AgentMessage = defineComponent({
       'class': ['agent-message flex w-full min-w-0 items-start gap-2.5', props.role === 'user' && 'justify-end'],
       'data-role': props.role,
     }, [
-      props.role !== 'user' ? h('span', { 'class': 'grid h-8 w-8 flex-none place-items-center rounded-[10px] bg-[var(--varo-agent-primary)] text-xs font-black text-[var(--varo-agent-primary-foreground)]', 'aria-hidden': 'true' }, 'V') : null,
-      h('div', { class: ['agent-message__column grid min-w-0 max-w-[82%] gap-1', props.role === 'user' && 'justify-items-end'] }, [
+      props.role !== 'user' ? h('span', { 'class': 'grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-[var(--varo-agent-primary-soft)] text-xs font-bold text-[var(--varo-ui-primary-text)]', 'aria-hidden': 'true' }, 'V') : null,
+      h('div', { class: ['agent-message__column grid min-w-0 max-w-[85%] grid-cols-1 gap-1', props.role === 'user' && 'justify-items-end'] }, [
         props.label || props.timestamp
-          ? h('header', { class: 'flex w-full items-center justify-between gap-3 px-1 text-[11px] text-[var(--varo-agent-muted)]' }, [
+          ? h('header', { class: 'flex w-full min-w-0 flex-wrap items-center justify-between gap-1 px-1 text-xs text-[var(--varo-agent-text)] [overflow-wrap:anywhere]' }, [
               h('span', props.label || (props.role === 'assistant' ? 'Varo Agent' : props.role === 'user' ? '你' : '系统')),
               props.timestamp ? h('time', props.timestamp) : null,
             ])
           : null,
         h('div', {
           class: [
-            'min-w-11 max-w-full overflow-hidden break-words border px-3.5 py-2.5 shadow-sm',
+            'min-w-11 max-w-full border px-3.5 py-2.5 text-sm leading-[22px] [overflow-wrap:anywhere]',
             props.role === 'user'
-              ? 'rounded-[16px_4px_16px_16px] border-[var(--varo-agent-primary)] bg-[var(--varo-agent-primary)] text-[var(--varo-agent-primary-foreground)]'
+              ? 'rounded-[14px_4px_14px_14px] border-transparent bg-[var(--varo-agent-primary-soft)] text-[var(--varo-agent-foreground)]'
               : props.role === 'system'
                 ? 'rounded-[4px_16px_16px_16px] border-dashed border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface-strong)] text-[var(--varo-agent-foreground)]'
-                : 'rounded-[4px_16px_16px_16px] border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] text-[var(--varo-agent-foreground)]',
+                : 'rounded-[4px_14px_14px_14px] border-transparent bg-[var(--varo-agent-fill)] text-[var(--varo-agent-foreground)]',
           ],
         }, slots.default?.()),
       ]),
@@ -256,11 +256,15 @@ export const AgentApproval = defineComponent({
   props: {
     approveText: { type: String, default: '确认' },
     choices: { type: Array as PropType<AgentChoice[]>, default: () => [] },
+    defaultValue: { type: String, default: '' },
     description: String,
     disabled: Boolean,
+    preview: Object as PropType<AgentApprovalPreview>,
     rejectText: { type: String, default: '拒绝' },
+    statusText: { type: String, default: '需要你的确认' },
     title: { type: String, required: true },
-    value: { type: String, default: '' },
+    value: String,
+    warning: String,
   },
   emits: {
     'approve': (_value: string) => true,
@@ -268,6 +272,21 @@ export const AgentApproval = defineComponent({
     'update:value': (_value: string) => true,
   },
   setup(props, { emit, slots }) {
+    const previewRows = computed(() => agentApprovalPreviewRows(props.preview))
+    const internalValue = shallowRef(props.value ?? props.defaultValue)
+    const currentValue = computed(() => props.value ?? internalValue.value)
+    const canApprove = computed(() => !props.disabled && agentApprovalChoiceAllowed(props.choices, currentValue.value))
+    const groupName = useId()
+    function select(value: string, event: Event) {
+      if (props.value != null) {
+        // Native radios switch before change fires. The host may decline the new selection.
+        const group = (event.currentTarget as HTMLInputElement).closest('.agent-approval__choices')
+        group?.querySelectorAll('input').forEach((radio) => { radio.checked = radio.value === props.value })
+      }
+      if (props.disabled || value === currentValue.value || !props.choices.length || !agentApprovalChoiceAllowed(props.choices, value)) { return }
+      if (props.value == null) { internalValue.value = value }
+      emit('update:value', value)
+    }
     return () => h('section', { 'class': 'agent-approval', 'role': 'group', 'aria-label': props.title }, [
       h('header', { class: 'agent-approval__header' }, [
         h('span', { 'class': 'agent-approval__icon', 'aria-hidden': 'true' }, [
@@ -284,29 +303,32 @@ export const AgentApproval = defineComponent({
           ]),
         ]),
         h('span', { class: 'agent-approval__heading' }, [
-          h('small', { class: 'agent-approval__eyebrow' }, '需要你的确认'),
+          h('small', { class: 'agent-approval__eyebrow', role: 'status' }, props.statusText),
           h('strong', { class: 'agent-approval__title' }, props.title),
           props.description
             ? h('span', { class: 'agent-approval__description' }, props.description)
             : null,
         ]),
       ]),
+      previewRows.value.length
+        ? h('div', { class: 'agent-approval__preview' }, previewRows.value.map(row => h('span', { class: 'agent-approval__description' }, row)))
+        : null,
       props.choices.length > 0
         ? h('div', { class: 'agent-approval__choices' }, props.choices.map(choice =>
             h('label', {
               'class': 'agent-approval__choice',
               'data-disabled': String(Boolean(choice.disabled)),
-              'data-selected': String(choice.value === props.value),
+              'data-selected': String(choice.value === currentValue.value),
               'key': choice.value,
             }, [
               h('input', {
                 class: 'agent-approval__radio',
-                checked: choice.value === props.value,
+                checked: choice.value === currentValue.value,
                 disabled: props.disabled || choice.disabled,
-                name: `agent-approval-${props.title}`,
+                name: groupName,
                 type: 'radio',
                 value: choice.value,
-                onChange: () => { if (!props.disabled && !choice.disabled) { emit('update:value', choice.value) } },
+                onChange: (event: Event) => select(choice.value, event),
               }),
               h('span', { class: 'agent-approval__choice-copy' }, [
                 h('strong', choice.label),
@@ -317,6 +339,7 @@ export const AgentApproval = defineComponent({
             ]),
           ))
         : null,
+      props.warning ? h('p', { class: 'm-0 whitespace-pre-wrap break-all text-sm text-[var(--varo-ui-warning-text)]', role: 'alert' }, props.warning) : null,
       slots.default?.(),
       h('footer', { class: 'agent-approval__footer' }, [
         h('button', {
@@ -327,9 +350,9 @@ export const AgentApproval = defineComponent({
         }, props.rejectText),
         h('button', {
           class: 'agent-approval__approve',
-          disabled: props.disabled || (props.choices.length > 0 && !props.value),
+          disabled: !canApprove.value,
           type: 'button',
-          onClick: () => { if (!props.disabled && (!props.choices.length || props.value)) { emit('approve', props.value) } },
+          onClick: () => { if (canApprove.value) { emit('approve', currentValue.value) } },
         }, props.approveText),
       ]),
     ])
@@ -385,7 +408,7 @@ export const AgentComposer = defineComponent({
     }
     return () => h('div', { class: 'agent-composer grid w-full min-w-0 grid-cols-1 gap-2.5' }, [
       h(AgentPromptSuggestions, { disabled: props.busy || props.disabled || props.submitDisabled, suggestions: props.suggestions, onSelect: submit }),
-      h('div', { class: 'agent-composer__shell flex min-h-14 min-w-0 items-center gap-2 rounded-[18px] border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-2 shadow-lg' }, [
+      h('div', { class: 'agent-composer__shell flex min-h-14 min-w-0 items-center gap-2 rounded-[18px] border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-2 shadow-sm' }, [
         slots.leading?.(),
         h('textarea', {
           'aria-label': props.ariaLabel,
@@ -483,20 +506,36 @@ export const AgentResponseActions = defineComponent({
   props: { content: { type: String, default: '' }, disabled: Boolean },
   emits: { copy: () => true, dislike: () => true, like: () => true, retry: () => true },
   setup(props, { emit }) {
-    const copied = shallowRef(false)
+    const feedback = shallowRef('')
     let timer: ReturnType<typeof setTimeout> | undefined
-    const copy = async () => {
-      if (props.disabled) { return }
-      await navigator.clipboard.writeText(props.content)
-      copied.value = true
+    let revision = 0
+    function invalidate() {
+      revision++
       clearTimeout(timer)
-      timer = setTimeout(() => { copied.value = false }, 1200)
+      feedback.value = ''
+    }
+    watch(() => [props.content, props.disabled], invalidate, { flush: 'sync' })
+    onBeforeUnmount(invalidate)
+    const copy = async () => {
+      if (props.disabled || !props.content) { return }
+      invalidate()
+      const request = revision
+      try {
+        await navigator.clipboard.writeText(props.content)
+      }
+      catch {
+        if (request === revision) { feedback.value = '复制失败，请手动复制' }
+        return
+      }
+      if (request !== revision) { return }
+      feedback.value = '已复制'
+      timer = setTimeout(() => { feedback.value = '' }, 1200)
       emit('copy')
     }
-    onBeforeUnmount(() => clearTimeout(timer))
     const action = (label: string, value: string, handler: () => void) => h('button', { 'aria-label': label, 'class': quietButton, 'disabled': props.disabled, 'type': 'button', 'onClick': handler }, value)
     return () => h('div', { 'class': 'flex flex-wrap gap-1.5', 'role': 'toolbar', 'aria-label': '回答操作' }, [
-      action('复制回答', copied.value ? '已复制' : '复制', copy),
+      action('复制回答', '复制', copy),
+      feedback.value ? h('span', { class: 'self-center text-xs text-[var(--varo-ui-text-regular)]', role: 'status' }, feedback.value) : null,
       action('重新生成', '重试', () => emit('retry')),
       action('有帮助', '赞', () => emit('like')),
       action('没有帮助', '踩', () => emit('dislike')),
@@ -575,33 +614,44 @@ export const AgentEventRenderer = defineComponent({
   },
   emits: { approve: (_value: string) => true, reject: (_value: string) => true, retry: () => true, retryInterrupts: () => true, cancelInterrupts: () => true },
   setup(props, { emit, slots }) {
-    const projection = computed(() => agentSnapshotProjection(props.snapshot))
-    const retry = () => { if (props.retryable) { emit('retry') } }
+    const clock = shallowRef(Date.now())
+    watch(() => props.snapshot.interruptState.interrupts, () => { clock.value = Date.now() })
+    const projection = computed(() => agentSnapshotProjection(props.snapshot, 'full', clock.value))
+    watch(projection, ({ nextApprovalExpiry }, _, onCleanup) => {
+      if (nextApprovalExpiry === undefined) { return }
+      const timer = setTimeout(() => { clock.value = Date.now() }, Math.min(nextApprovalExpiry - Date.now(), 2_147_483_647))
+      onCleanup(() => clearTimeout(timer))
+    }, { immediate: true })
+    const retry = () => {
+      if (props.retryable && projection.value.status === 'failed' && !agentInputBlocked(props.snapshot)) { emit('retry') }
+    }
 
     return () => {
       const display = projection.value
       const transactionKey = display.transactionKey
       const recover = (action: 'retryInterrupts' | 'cancelInterrupts') => {
-        const current = agentSnapshotProjection(props.snapshot)
+        const current = projection.value
         if (current.transactionKey !== transactionKey) { return }
-        if (action === 'retryInterrupts' && current.canRetryInterrupts) { emit('retryInterrupts') }
+        if (action === 'retryInterrupts' && current.canRetryInterrupts && agentCanRetryInterrupts(props.snapshot)) { emit('retryInterrupts') }
         if (action === 'cancelInterrupts' && current.canCancelInterrupts) { emit('cancelInterrupts') }
       }
       return h('div', { 'class': 'grid gap-3', 'data-status': display.status }, [
         display.renderedMessage
           ? h(AgentMessageParts, { message: display.renderedMessage, stream: true, error: display.error, retryable: props.retryable, onRetry: retry }, { actions: slots.actions })
           : display.error ? h(AgentStream, { error: display.error, status: 'failed', retryable: props.retryable, onRetry: retry }) : null,
-        display.status === 'waiting' && !display.message && !display.error && !display.approvals.length
-          ? h('p', { class: 'text-xs text-[var(--varo-agent-muted)]', role: 'status' }, agentStreamNotice(display.status))
+        display.interruptNotice
+          ? h('p', { class: 'text-xs text-[var(--varo-agent-muted)]', role: 'status' }, display.interruptNotice)
           : null,
         display.status === 'streaming' && !display.messageText ? h(AgentLoading, { label: '正在生成回答' }) : null,
         ...display.approvals.map(approval => h(AgentApproval, {
-          key: JSON.stringify([approval.id, approval.threadId, approval.interruptedRunId, approval.generation]),
+          key: approval.key,
           description: approval.description,
           title: approval.title,
+          preview: approval.preview,
+          statusText: approval.statusText,
           disabled: !approval.canResolve,
-          onApprove: () => { if (agentCanResolveApproval(props.snapshot, approval)) { emit('approve', approval.id) } },
-          onReject: () => { if (agentCanResolveApproval(props.snapshot, approval)) { emit('reject', approval.id) } },
+          onApprove: () => { if (approval.canResolve && agentCanResolveApproval(props.snapshot, approval)) { emit('approve', approval.id) } },
+          onReject: () => { if (approval.canResolve && agentCanResolveApproval(props.snapshot, approval)) { emit('reject', approval.id) } },
         })),
         ...display.interruptErrors.map(error => h('p', { key: error, role: 'alert', class: 'whitespace-pre-wrap break-words text-xs text-[var(--varo-agent-danger)]' }, error)),
         display.canRetryInterrupts || display.canCancelInterrupts

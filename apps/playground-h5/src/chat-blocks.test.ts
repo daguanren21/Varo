@@ -6,9 +6,9 @@ import { mount } from '@vue/test-utils'
 import { computeAccessibleName } from 'dom-accessibility-api'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
+import { agentCurrentMessage, agentMessageText } from './components/agent-ui/presentation'
 import AgentAssistantSheet from './components/blocks/agent-assistant-sheet.vue'
 import AgentChat from './components/blocks/agent-chat.vue'
-import { agentCurrentMessage, agentMessageText } from './components/agent-ui/presentation'
 import ChatBlocksDemo from './features/ChatBlocksDemo.vue'
 import { useAgentDemo } from './features/useAgentDemo'
 
@@ -236,10 +236,43 @@ describe('real local demo state', () => {
     expect(chat.text()).toContain('有什么可以帮你？')
   })
 
+  it('keeps the conversation and writing draft when toggling developer controls', async () => {
+    const wrapper = mount(ChatBlocksDemo)
+    mounted.push(wrapper)
+    const input = wrapper.get<HTMLTextAreaElement>('.agent-composer textarea')
+    const draft = wrapper.get<HTMLTextAreaElement>('textarea[aria-label="草稿"]')
+    await input.setValue('保留提问')
+    await draft.setValue('保留草稿')
+    expect(wrapper.find('[data-chat-demo="state"]').exists()).toBe(false)
+    await button(wrapper, '场景设置').trigger('click')
+    expect(wrapper.get('[data-chat-demo="draft"]').text()).toBe('保留草稿')
+    await button(wrapper, '收起设置').trigger('click')
+    expect(wrapper.get<HTMLTextAreaElement>('.agent-composer textarea').element.value).toBe('保留提问')
+    expect(wrapper.get<HTMLTextAreaElement>('textarea[aria-label="草稿"]').element.value).toBe('保留草稿')
+  })
+
+  it('acknowledges one insertion across the conversation and sheet and permits reinsertion after removal', async () => {
+    const wrapper = mount(ChatBlocksDemo)
+    mounted.push(wrapper)
+    await button(wrapper, '已保存的写作建议').trigger('click')
+    await button(wrapper, '插入到草稿').trigger('click')
+    await button(wrapper, '打开助手').trigger('click')
+    const applied = button(wrapper, '已插入草稿')
+    expect(applied.attributes('disabled')).toBeDefined()
+    await applied.trigger('click')
+    await wrapper.get('[aria-label="关闭助手"]').trigger('click')
+    const draft = wrapper.get<HTMLTextAreaElement>('textarea[aria-label="草稿"]')
+    expect(draft.element.value).toBe('我的草稿：\n先写清楚目标，再说明下一步。')
+    await draft.setValue('重新整理')
+    await button(wrapper, '插入到草稿').trigger('click')
+    expect(draft.element.value).toBe('重新整理\n先写清楚目标，再说明下一步。')
+  })
+
   it('stops generation and retains stable SDK state without later chunks', async () => {
     vi.useFakeTimers()
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await button(wrapper, '写一段建议').trigger('click')
     await vi.advanceTimersByTimeAsync(360)
     expect(wrapper.get('[data-chat-demo="state"]').text()).toContain('status=streaming')
@@ -255,6 +288,7 @@ describe('real local demo state', () => {
   it('selects history, quotes/removes context, inserts the supplied response into the draft and clears a conversation', async () => {
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await button(wrapper, '已保存的写作建议').trigger('click')
     await button(wrapper, '引用此段').trigger('click')
     expect(wrapper.get('[data-chat-demo="state"]').text()).toContain('context=passage')
@@ -272,6 +306,7 @@ describe('real local demo state', () => {
     vi.useFakeTimers()
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await wrapper.get('.agent-composer textarea').setValue('保留这次回答')
     await wrapper.get('.agent-composer button[aria-label="发送"]').trigger('click')
     await vi.advanceTimersByTimeAsync(5000)
@@ -293,6 +328,7 @@ describe('real local demo state', () => {
   it('closes and reopens the standalone conversation without discarding its history', async () => {
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await button(wrapper, '已保存的写作建议').trigger('click')
     await wrapper.get('button[aria-label="关闭 Agent"]').trigger('click')
     expect(wrapper.findComponent(AgentChat).exists()).toBe(false)
@@ -304,6 +340,7 @@ describe('real local demo state', () => {
     vi.useFakeTimers()
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await button(wrapper, '打开助手').trigger('click')
     await button(wrapper, '写一段建议').trigger('click')
     await vi.advanceTimersByTimeAsync(5000)
@@ -320,6 +357,7 @@ describe('real local demo state', () => {
     vi.useFakeTimers()
     const wrapper = mount(ChatBlocksDemo)
     mounted.push(wrapper)
+    await button(wrapper, '场景设置').trigger('click')
     await button(wrapper, '禁用输入').trigger('click')
     await button(wrapper, '写一段建议').trigger('click')
     expect(wrapper.get('[data-chat-demo="state"]').text()).toContain('status=ready')
