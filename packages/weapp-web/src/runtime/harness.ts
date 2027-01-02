@@ -8,6 +8,7 @@ import { createWxHost } from './wx-host.ts'
 
 export interface WxHost {
   wx: Record<string, unknown>
+  ownsImageUrl?: (url: string) => boolean
   dispose: () => void
 }
 

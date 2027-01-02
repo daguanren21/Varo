@@ -4,6 +4,23 @@
   "title": "Retail Order List",
   "description": "Controlled order list block with status filtering, product preview, totals, empty state, detail, payment, receipt, rebuy, and service actions.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "utils/retail",
+        "components/button",
+        "components/empty",
+        "components/order-card",
+        "components/segmented"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-order-list/react.tsx", "to": "src/components/blocks/retail-order-list.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": ["wevu"]

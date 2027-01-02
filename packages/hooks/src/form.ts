@@ -257,7 +257,13 @@ function normalizeRule<TValues extends FormValues>(
   if (!rule) { return [] }
   if (typeof rule === 'string') { return normalizeStringRule(rule) }
   if (typeof rule === 'function') { return [{ validator: rule }] }
-  if (Array.isArray(rule)) { return rule.flatMap(item => normalizeRule<TValues>(item)) }
+  if (Array.isArray(rule)) {
+    const result: NormalizedRule<TValues>[] = []
+    for (const item of rule) {
+      for (const entry of normalizeRule<TValues>(item)) { result.push(entry) }
+    }
+    return result
+  }
 
   if (typeof rule.validator === 'function') {
     return [
@@ -366,6 +372,8 @@ export function useForm<TValues extends FormValues = FormValues>(
   const dirty = runtime.ref<FormMeta>({})
   const submitCount = runtime.ref(0)
   const fields = new Map<string, FieldRegistration<TValues>>()
+  // Only the latest field run may publish errors. Each run already owns a unique result array.
+  const validatingFields = new Map<string, string[]>()
   const validateOnChange = options.validateOnChange ?? preset.validateOnChange ?? false
   let validatingAll = false
 
@@ -436,6 +444,7 @@ export function useForm<TValues extends FormValues = FormValues>(
       return field satisfies UseFieldReturn<TValue>
     },
     reset(nextValues?: TValues) {
+      validatingFields.clear()
       values.value = { ...(nextValues ?? initialValues) } as TValues
       errors.value = {}
       touched.value = {}
@@ -444,12 +453,14 @@ export function useForm<TValues extends FormValues = FormValues>(
     },
     rules,
     setFieldError(name: string, error?: string) {
+      validatingFields.delete(name)
       errors.value = mergeErrors(errors.value, name, error)
     },
     setFieldTouched(name: string, nextTouched: boolean) {
       touched.value = mergeMeta(touched.value, name, nextTouched)
     },
     setFieldValue<TValue = unknown>(name: string, value: TValue) {
+      validatingFields.delete(name)
       values.value = setByPath(values.value, name, value)
       dirty.value = mergeMeta(dirty.value, name, true)
 
@@ -511,6 +522,7 @@ export function useForm<TValues extends FormValues = FormValues>(
       const normalizedRules = normalizeRule(fieldRules).filter(rule => matchesTrigger(rule, trigger))
       const fieldErrors: string[] = []
       const value = form.getFieldValue(name)
+      validatingFields.set(name, fieldErrors)
 
       for (const rule of normalizedRules) {
         const validator
@@ -535,7 +547,9 @@ export function useForm<TValues extends FormValues = FormValues>(
         if (schemaError && !fieldErrors.includes(schemaError)) { fieldErrors.push(schemaError) }
       }
 
-      form.setFieldError(name, fieldErrors[0])
+      if (validatingFields.get(name) === fieldErrors) {
+        form.setFieldError(name, fieldErrors[0])
+      }
 
       return {
         errors: fieldErrors,

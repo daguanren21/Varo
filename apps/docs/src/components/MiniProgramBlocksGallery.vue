@@ -44,10 +44,6 @@ function isCategoryFilter(value: string | null): value is CategoryFilter {
   return categoryOptions.value.some(option => option.id === value)
 }
 
-function isBlockTarget(value: string | null): value is BlockTarget {
-  return value === 'h5' || value === 'weapp'
-}
-
 function syncGalleryQuery() {
   const url = new URL(window.location.href)
 
@@ -85,8 +81,9 @@ function restoreGalleryQuery() {
   category.value = isCategoryFilter(requestedCategory) ? requestedCategory : 'all'
 
   const block = blockGalleryDefinitions.find(item => item.id === params.get('block'))
-  const target = params.get('target')
-  if (block && isBlockTarget(target) && block.targets.includes(target)) {
+  const requestedTarget = params.get('target')
+  const target = block?.targets.find(item => item === requestedTarget)
+  if (block && target) {
     selectedBlockId.value = block.id
     selectedTarget.value = target
   }

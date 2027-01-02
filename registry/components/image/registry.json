@@ -1,5 +1,25 @@
 {
   "name": "image",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/image/react.tsx",
+          "to": "src/components/ui/image.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/image/react.css",
+          "to": "src/styles/varo-image.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VImage",
   "description": "Image wrapper with loading, fallback, fit, and aspect-ratio states.",

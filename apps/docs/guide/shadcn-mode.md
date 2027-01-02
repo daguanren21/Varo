@@ -1,6 +1,75 @@
-# Wevu Registry 模式
+# 用 Registry 自建组件库
 
-CLI 将支持所选 profile 的原生 Wevu 源码复制到项目中，可从 `src/components/ui/*` 导入并修改。profile 列表与实验性支持范围见 [安装指南](/guide/installation#安装-profile-与支持边界)。
+**要掌握设计和源码，先用 CLI。** 像 shadcn 一样把组件复制到自己的项目，维护自己的名字、接口、主题和发布节奏。`@varo-ui/headless` 提供交互规则，不要求采用 Varo 外观。只想使用现成控件、不想维护组件库时，再选[成品包](/guide/installation)：Vue 3 H5 用 `@varo-ui/h5`，Wevu 小程序用 `@varo-ui/weapp`，微信 React 用 `@varo-ui/react`。
+
+## 从一个品牌组件开始 {#ui-kit}
+
+在已有工程中选一条命令。`templates/ui-kit` 不安装成品组件包，也不会覆盖项目配置。按 CLI 输出补齐 `Dependencies` 和 `Dev dependencies`。同一个项目要一起安装的条目放在一次 `add` 中，避免重复写入共享文件。
+
+```bash
+# 微信 React：函数组件和 Hooks，使用动态模板
+pnpm dlx @varo-ui/cli add --target weapp-react templates/ui-kit utils/react-page
+
+# 微信 Vue SFC 语法：运行时是 Wevu，不引入 Vue DOM
+pnpm dlx @varo-ui/cli add --target weapp templates/ui-kit
+
+# 浏览器 Vue 3
+pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
+```
+
+- 修改 `src/components/ui/brand.styles.ts` 的 `primary`、`quiet`、`disabled`，用 [weapp-stylex](https://stylex.weapp.dev/zh/styles/) 维护品牌和状态。不要把 `stylex.create` 的映射对象放入页面数据。
+- 在 `brand-button.tsx` 或 `v-brand-button.vue` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
+- `src/ui-kit.css` 是全局工具类入口。已有 Tailwind 配置时合并到现有入口，保留扫描范围，不要引入两份工具类。无需导入 Varo 的全量样式。`--force` 会覆盖本地修改，不会自动合并。
+
+### 微信：React 和 Wevu 共用构建配置
+
+两个目标都用 [weapp-tailwindcss](https://github.com/weapp-vite/weapp-vite/blob/main/website/integration/tailwindcss.md) 编译工具类、[weapp-stylex](https://stylex.weapp.dev/zh/wevu/) 输出原子 WXSS。把下面的设置合并到 `weapp-vite` 配置中，按目标修改 `react`。已有插件时追加到对应数组；两处 StyleX 注册必须来自同一个实例。
+
+```ts
+import { resolve } from 'node:path'
+import { createStylex } from 'weapp-stylex/weapp-vite'
+import { defineConfig } from 'weapp-vite/config'
+
+const react = true // Wevu 改为 false
+const sx = createStylex()
+export default defineConfig({
+  plugins: sx.vitePlugins,
+  weapp: {
+    srcRoot: 'src',
+    platform: 'weapp',
+    ...(react
+      ? { react: { renderMode: 'dynamic' as const, compiler: false as const } }
+      : { vue: { enable: true }, styles: [{ source: 'ui-kit.css', include: 'app.vue' }] }),
+    compilerPlugins: [sx.compilerPlugin],
+    tailwindcss: {
+      appType: 'weapp-vite',
+      cssEntries: [resolve(import.meta.dirname, 'src/ui-kit.css')],
+      cssOptions: { cssPreflight: false, rem2rpx: true, cssRemoveActivePseudoClass: true },
+      ignoreCallExpressionIdentifiers: ['cn'],
+    },
+  },
+})
+```
+
+**React** 在 `src/app.css` 加 `@import './ui-kit.css';`。按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/index/view.tsx` 使用本地组件。组件将 `stylex.props()` 的 `className` 与工具类合并，同时绑定 `style`。
+
+<<< ../../../scripts/consumer-fixtures/ui-kit/view.tsx
+
+**Wevu** 已在上面的 `weapp.styles` 全局加载入口。保留 `apply-shared`；`computed` 重算 `stylex.attrs()`，同时绑定 `class` 与 `style`。在 `src/pages/index/index.vue` 中使用：
+
+<<< ../../../scripts/consumer-fixtures/ui-kit/index.vue
+
+### Vue 3 H5
+
+浏览器不需要小程序的转义和 rpx 转换。用 `@tailwindcss/vite` 和 `weapp-stylex/compiler` 的 Web 输出，在 `src/main.ts` 导入 `./ui-kit.css`。以下为 Vite 配置与 `src/App.vue`：
+
+<<< ../../../scripts/consumer-fixtures/ui-kit/vite.config.mjs
+
+<<< ../../../scripts/consumer-fixtures/ui-kit/App.vue
+
+### 由本地组件扩展为库
+
+先在本地调整 `brand.styles.ts` 和组件的 `tone` 联合类型，再把相同规则复用到其他控件。分发源码时按目标端区分源文件。若选择修改 Varo 已有皮肤而不是从空白品牌开始，下面是 Wevu 普通组件的接入方式。
 
 ## 一次性接入 Wevu 工程
 

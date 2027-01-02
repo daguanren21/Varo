@@ -1,0 +1,10 @@
+.varo-icon--masked {
+  background-color: currentcolor;
+  mask: var(--varo-icon-mask) center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .varo-icon.varo-spin-true {
+    animation: none;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "table",
+  "type": "component",
+  "title": "VTable",
+  "description": "WeChat React data table with sortable columns, keyed cross-page selection and optional horizontal scrolling.",
+  "docs": "/components/table",
+  "exportName": "VTable",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host", "components/checkbox", "components/icon"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/table/react.tsx",
+          "to": "src/components/ui/table.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/table/table-order.ts",
+          "to": "src/components/ui/table-order.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/table/react.css",
+          "to": "src/styles/varo-table.css"
+        }
+      ]
+    }
+  }
+}

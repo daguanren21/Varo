@@ -1,0 +1,23 @@
+{
+  "name": "order-card",
+  "type": "component",
+  "title": "VOrderCard",
+  "description": "Controlled WeChat React order summary with a status, an exact total in cents and independent detail and primary actions.",
+  "docs": "/components/order-card",
+  "exportName": "VOrderCard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/tag", "components/image", "components/price"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/order-card/react.tsx", "to": "src/components/ui/order-card.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/order-card/react.css", "to": "src/styles/varo-order-card.css" }
+      ]
+    }
+  }
+}

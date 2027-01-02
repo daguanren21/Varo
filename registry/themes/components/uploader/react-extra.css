@@ -1,0 +1,118 @@
+.varo-uploader {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.varo-uploader__item {
+  box-sizing: border-box;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+}
+
+.varo-uploader__file-icon.varo-file-type {
+  display: flex;
+  width: 40px;
+  color: var(--varo-file-type-color);
+  background: var(--varo-file-type-background);
+}
+
+.varo-uploader__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.varo-uploader__item .varo-uploader__status {
+  grid-column: 3;
+}
+
+.varo-uploader .varo-uploader__delete,
+.varo-uploader .varo-uploader__action,
+.varo-uploader .varo-uploader__trigger {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.varo-uploader .varo-uploader__delete {
+  grid-column: 4;
+  color: var(--varo-ui-danger-text);
+  border-radius: var(--varo-ui-radius-sm);
+}
+
+.varo-uploader .varo-uploader__action {
+  grid-column: 1 / -1;
+  width: 100%;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-surface-muted);
+  border-radius: var(--varo-ui-radius-sm);
+}
+
+.varo-uploader .varo-uploader__action[disabled] {
+  opacity: 0.5;
+}
+
+.varo-uploader .varo-uploader__trigger {
+  display: flex;
+  width: 100%;
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-uploader__delete::after,
+.varo-uploader__action::after,
+.varo-uploader__trigger::after {
+  border: 0;
+}
+
+.varo-uploader__progress {
+  grid-column: 1 / -1;
+}
+
+.varo-uploader__error {
+  font-size: 13px;
+  color: var(--varo-ui-danger-text);
+}
+
+.varo-uploader.varo-list-type-card {
+  grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
+}
+
+.varo-uploader.varo-list-type-card .varo-uploader__item {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  padding: 10px;
+  text-align: center;
+}
+
+.varo-uploader.varo-list-type-card .varo-uploader__trigger {
+  justify-content: center;
+  width: 100%;
+}
+
+.varo-uploader.varo-list-type-card .varo-uploader__delete {
+  position: static;
+  grid-column: 1;
+  color: var(--varo-ui-danger-text);
+  background: var(--varo-ui-danger-soft);
+  opacity: 1;
+  transform: none;
+}
+
+.varo-uploader.varo-list-type-card .varo-uploader__status {
+  grid-column: 1;
+}
+
+.varo-uploader.varo-list-type-card .varo-uploader__error {
+  grid-column: 1 / -1;
+}

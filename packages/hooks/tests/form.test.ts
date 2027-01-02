@@ -208,6 +208,31 @@ describe('form hooks', () => {
     expect(form.errors.value).toEqual({})
   })
 
+  it('returns each async result without letting an older edit replace the current field error', async () => {
+    let complete!: (message: string) => void
+    const slow = new Promise<string>((resolve) => { complete = resolve })
+    const form = useForm({
+      initialValues: { item: 'old' },
+      rules: { item: { trigger: 'change', validator: value => value === 'old' ? slow : 'current error' } },
+    })
+    const first = form.validateField('item', 'change')
+    form.setFieldValue('item', 'new')
+    await form.validateField('item', 'change')
+    complete('obsolete error')
+    expect((await first).errors).toEqual(['obsolete error'])
+    expect(form.errors.value).toEqual({ item: 'current error' })
+  })
+
+  it.each(['reset', 'unregister'])('does not resurrect an async field error after %s', async (action) => {
+    const form = useForm({ initialValues: { item: 'A' } })
+    const field = form.registerField('item', { rules: async () => 'obsolete error' })
+    const result = field.validate()
+    if (action === 'reset') { form.reset() }
+    else { field.unregister() }
+    await result
+    expect(form.errors.value).toEqual({})
+  })
+
   it('filters field validation by rule trigger', async () => {
     const form = useForm({
       initialValues: {

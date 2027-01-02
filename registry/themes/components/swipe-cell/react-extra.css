@@ -1,0 +1,9 @@
+.varo-swipe-cell.varo-open-none.varo-dragging-false > .varo-swipe-cell__actions {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .varo-swipe-cell__content {
+    transition: none;
+  }
+}

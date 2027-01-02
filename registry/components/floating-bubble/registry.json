@@ -1,0 +1,31 @@
+{
+  "name": "floating-bubble",
+  "type": "component",
+  "title": "VFloatingBubble",
+  "description": "WeChat React floating action with two-axis movement and optional edge snapping.",
+  "docs": "/components/floating-bubble",
+  "exportName": "VFloatingBubble",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config", "utils/react-host", "components/drag"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/floating-bubble/react.tsx",
+          "to": "src/components/ui/floating-bubble.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/floating-bubble/react.css",
+          "to": "src/styles/varo-floating-bubble.css"
+        }
+      ]
+    }
+  }
+}

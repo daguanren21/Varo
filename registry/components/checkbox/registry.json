@@ -1,6 +1,30 @@
 {
   "name": "checkbox",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/checkbox/react.tsx",
+          "to": "src/components/ui/checkbox.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/checkbox/checkbox-bulk-key.ts",
+          "to": "src/components/ui/checkbox-bulk-key.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/checkbox/react.css",
+          "to": "src/styles/varo-checkbox.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCheckbox",
   "description": "Single and grouped checkbox controls with indeterminate, invalid, readonly, disabled, and selection-limit states.",

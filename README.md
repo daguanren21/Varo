@@ -4,14 +4,17 @@
 
 [Documentation](https://varo.weapp.dev/) · [DeepWiki](https://deepwiki.com/daguanren21/Varo) · [GitHub Release](https://github.com/daguanren21/Varo/releases/tag/v1.0.1) · [npm organization](https://www.npmjs.com/org/varo-ui)
 
-Varo provides components and Blocks for Vue 3 mobile H5 applications and `weapp-vite` mini programs. Install source for your target through the Registry, then edit and maintain it in your application.
+Build your own Vue or React library with the [shadcn-style Registry](./apps/docs/en/guide/shadcn-mode.md#ui-kit). `varo add --target weapp-react templates/ui-kit` installs an editable brand button and styles. Use `weapp` for Wevu or `h5` for Vue 3 in the browser. Mini programs combine `weapp-tailwindcss` and [weapp-stylex](https://stylex.weapp.dev/) with `@varo-ui/headless` behavior, without depending on a styled component package.
 
-## Published packages
+If you prefer not to maintain a library, use the ready-made `@varo-ui/h5`, `@varo-ui/weapp` or `@varo-ui/react` components.
+
+## Packages
 
 - [`@varo-ui/cli`](https://www.npmjs.com/package/@varo-ui/cli) — installs editable Registry source for the selected deployment profile
 - [`@varo-ui/headless`](https://www.npmjs.com/package/@varo-ui/headless) — framework- and DOM-neutral state machines, events, controlled-state contracts, and utilities
 - [`@varo-ui/h5`](https://www.npmjs.com/package/@varo-ui/h5) — tree-shakeable Vue components for mobile H5 products
 - [`@varo-ui/weapp`](https://www.npmjs.com/package/@varo-ui/weapp) — native Wevu `.vue` source and a resolver for the `weapp-vite` compiler, not a Vue render runtime
+- [`@varo-ui/react`](./packages/ui-react/package.json) — React function components for WeChat via `@weapp-vite/react`, sharing `@varo-ui/headless` with Wevu and H5
 - [`@varo-ui/theme`](https://www.npmjs.com/package/@varo-ui/theme) — shared theme tokens and providers
 - [`@varo-ui/ai`](https://www.npmjs.com/package/@varo-ui/ai) — safe Markdown models, text pacing, and thread-version helpers; chat state and transport come directly from TanStack AI
 
@@ -37,7 +40,7 @@ Varo provides components and Blocks for Vue 3 mobile H5 applications and `weapp-
 
 ## Source ownership
 
-Write components in `registry/components/**`, Blocks in `registry/blocks/**`, and styles in `registry/themes/**`. Run `pnpm sync:registry` to generate `packages/ui-h5/src`, `packages/ui-weapp/native`, playground copies, and the docs Agent source and support catalog. Make changes in the Registry source; generated files should not be edited directly.
+Write components in `registry/components/**`, Blocks in `registry/blocks/**`, and styles in `registry/themes/**`. Run `pnpm sync:registry` to generate `packages/ui-h5/src`, `packages/ui-weapp/native`, `packages/ui-react/src`, playground copies, and the docs Agent source and support catalog. Make changes in the Registry source; generated files should not be edited directly.
 
 `packages/shared` defines the shared `ReactiveRuntime` interface. `@varo-ui/headless` provides framework- and platform-neutral interaction logic. H5 handles DOM rendering, focus, and body-scroll locking; native SFCs use the headless logic through `wevu`, without Vue render primitives.
 
@@ -49,6 +52,7 @@ Write components in `registry/components/**`, Blocks in `registry/blocks/**`, an
 | --------------- | -------- | ----------------- | --------------------------------------- |
 | `h5`            | `h5`     | Browser build     | Browser / stable                        |
 | `weapp`         | `weapp`  | `weapp`           | WeChat mini program / stable            |
+| `weapp-react`   | `weapp`  | `weapp`           | React on WeChat / experimental          |
 | `alipay`        | `weapp`  | `alipay`          | Alipay mini program / experimental      |
 | `tt`            | `weapp`  | `tt`              | Douyin mini program / experimental      |
 | `xhs`           | `weapp`  | `xhs`             | Xiaohongshu mini program / experimental |
@@ -56,7 +60,9 @@ Write components in `registry/components/**`, Blocks in `registry/blocks/**`, an
 | `donut-ios`     | `weapp`  | `weapp`           | Donut iOS / experimental                |
 | `donut-ohos`    | `weapp`  | `weapp`           | Donut OpenHarmony / experimental        |
 
-To install one of the six experimental profiles, the selected components and every dependency must explicitly support it. If any item does not, the CLI fails before writing files instead of falling back to Weapp. Representative supported components are `button`, `input`, `input-otp`, `form`, `checkbox`, `switch`, `drawer`, `card`, and `icon`, with their required utilities and themes. Check the manifests for the exact list. This does not certify the full catalog or Agent UI on those platforms.
+For [React on WeChat](./apps/docs/en/guide/installation.md#weapp-react), use `varo add --target weapp-react utils/react-page button input switch` for editable source or import controls from `@varo-ui/react` and `createReactPage` from `@varo-ui/react/page`. The [example](./apps/playground-react) uses the dynamic renderer, not a cross-file native bridge. Build it with `pnpm exec turbo run build --filter=@varo/playground-react`.
+
+Every experimental profile requires explicit admission of every dependency. The CLI rejects unsupported items before writing files. The six experimental Wevu profiles include `button`, `input`, `input-otp`, `form`, `checkbox`, `switch`, `drawer`, `card`, and `icon` with their required utilities and themes. Check the manifests for the exact list.
 
 Native AI clients enable the [Web Runtime configuration](https://vite.weapp.dev/config/web-runtime-globals): `weapp.appPrelude.webRuntime: { enabled: true, networkDefaults: { request: { enableChunked: true } } }`. Use TanStack's standard fetch adapter, not a bespoke `wx.request` transport. Streaming requires real status, headers, and incremental chunks from the host. Donut uses the WeChat compiler and selects its host through `mini-android`, `mini-ios`, or `mini-ohos` metadata, not a separate compiler target. See [runtime evidence limits](https://varo.weapp.dev/en/guide/installation#deterministic-e2e-and-evidence-boundaries) for SDK, IDE, AppID, signing, and device requirements.
 

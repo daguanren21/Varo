@@ -1,0 +1,23 @@
+{
+  "name": "wizard",
+  "type": "component",
+  "title": "VWizard",
+  "description": "WeChat React step navigation with controlled or local progress, custom step content and explicit finish and close actions.",
+  "docs": "/components/wizard",
+  "exportName": "VWizard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/button", "components/progress"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/wizard/react.tsx", "to": "src/components/ui/wizard.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/wizard/react.css", "to": "src/styles/varo-wizard.css" }
+      ]
+    }
+  }
+}

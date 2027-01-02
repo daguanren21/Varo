@@ -25,7 +25,9 @@
   </article>
 </div>
 
-Registry 是默认采用路径；从[安装指南](/guide/installation)开始，再按目标生成源码。
+Registry 是默认采用路径；从[安装指南](/guide/installation)开始，再按目标生成源码。微信 React 项目可用 `weapp-react` 安装[零售首页](/components/product-card#retail-home)、[零售分类](/components/product-card#retail-category)、[商品列表](/components/product-card#product-list)、[商品详情](/components/product-gallery#retail-product-detail)、[购物车](/components/cart-item#retail-cart)、[结算确认](/components/address-card#retail-checkout)、[订单列表](/components/order-card#retail-order-list)和[会员中心](/components/member-card#retail-profile)的可编辑 TSX。
+
+[订单筛选](/blocks/order-filter#order-filter-react)和[资料卡片](/blocks/profile-edit#profile-card-react)可单独安装，放在页面根部时无需宿主插件。[登录表单](/blocks/build-your-own#login-form-react)的密码掩码和[资料编辑](/blocks/profile-edit#profile-edit-react)的原生输入框需要 `varoReactHosts()`。
 
 ## H5 与小程序实时预览
 
@@ -39,7 +41,7 @@ H5 标签运行可直接操作的 `@varo-ui/h5` 浏览器组件；小程序标�
 
 六个双端 Block 的 H5 截图也于同日更新。选择 H5 会同时切换图片、安装命令与使用代码。
 
-截图只记录采集时的版本，不能作为当前源码的回归结果、其他目标的运行证据，或六个实验性 profile 与真机的认证。当前准入和编译检查范围见[安装指南](/guide/installation#安装-profile-与支持边界)。
+在商品列表或任一零售卡片（包括零售首页和零售分类）中展开「代码」，切换到「微信 React」可查看对应的安装命令和 TSX 示例，截图仍来自 Wevu。截图只记录采集时的版本，不证明其他目标或真机行为。当前准入和编译检查范围见[安装指南](/guide/installation#安装-profile-与支持边界)。
 
 <MiniProgramBlocksGallery locale="zh" />
 

@@ -13,7 +13,7 @@ overrides:
 
 versioning:
   fixed:
-    - ['@varo-ui/ai', '@varo-ui/cli', '@varo-ui/h5', '@varo-ui/headless', '@varo-ui/theme', '@varo-ui/weapp']
+    - ['@varo-ui/ai', '@varo-ui/cli', '@varo-ui/h5', '@varo-ui/headless', '@varo-ui/react', '@varo-ui/theme', '@varo-ui/weapp']
   changelog:
     storage: repository
 

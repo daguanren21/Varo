@@ -14,6 +14,7 @@ apps/docs/.vitepress/cache/
 **/.weapp-vite/
 **/.varo/a2ui/
 .worktrees/
+apps/playground-react/devtools/
 apps/playground-weapp/devtools/
 apps/playground-weapp/project.local.json
 apps/e2e/.e2e/

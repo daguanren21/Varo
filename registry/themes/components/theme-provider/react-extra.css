@@ -1,0 +1,9 @@
+.varo-theme-provider {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  color: var(--varo-ui-text);
+  background-color: var(--varo-ui-bg);
+}

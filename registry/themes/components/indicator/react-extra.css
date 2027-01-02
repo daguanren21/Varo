@@ -1,0 +1,32 @@
+.varo-indicator {
+  flex-wrap: wrap;
+  gap: 0;
+  max-width: 100%;
+}
+
+.varo-indicator .varo-indicator__trigger {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--varo-ui-button-height-sm);
+  min-width: 0;
+  height: var(--varo-ui-button-height-sm);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+
+.varo-indicator__trigger::after {
+  border: 0;
+}
+
+.varo-indicator__item {
+  pointer-events: none;
+}
+
+.varo-indicator.varo-disabled-true {
+  opacity: 0.5;
+}

@@ -5,6 +5,18 @@
   "description": "Controlled multi-step text, choice and boolean form; validation, navigation acceptance and submission belong to the application.",
   "docs": "/blocks/application-blocks#step-form",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/wizard", "components/input", "components/selector", "components/switch"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/step-form/react.tsx", "to": "src/components/blocks/step-form.tsx" },
+        { "target": "weapp", "from": "registry/blocks/step-form/step-form-actions.ts", "to": "src/components/blocks/step-form-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button", "components/input", "components/switch"],

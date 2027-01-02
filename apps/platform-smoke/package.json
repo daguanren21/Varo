@@ -40,6 +40,7 @@
     "@weapp-core/shared": "3.6.3",
     "tailwindcss": "^4.3.5",
     "vite": "8.4.5",
+    "weapp-stylex": "^0.3.2",
     "weapp-tailwindcss": "^5.8.3",
     "weapp-vite": "7.15.0"
   }

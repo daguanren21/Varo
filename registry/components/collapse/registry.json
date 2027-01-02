@@ -1,5 +1,25 @@
 {
   "name": "collapse",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/collapse/react.tsx",
+          "to": "src/components/ui/collapse.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/collapse/react.css",
+          "to": "src/styles/varo-collapse.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCollapse",
   "description": "Single or multiple disclosure groups built on the shared accordion primitive.",

@@ -1,0 +1,31 @@
+{
+  "name": "use-pagination",
+  "type": "hook",
+  "title": "usePagination",
+  "description": "Controlled or local page navigation with bounds checks and optional change approval.",
+  "exportName": "usePagination",
+  "docs": "/guide/installation#weapp-react-hooks",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react"],
+      "registryDependencies": ["utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/hooks/use-pagination/react.ts",
+          "to": "src/hooks/use-pagination.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/pagination/pagination-utils.ts",
+          "to": "src/lib/pagination-utils.ts"
+        }
+      ]
+    }
+  }
+}

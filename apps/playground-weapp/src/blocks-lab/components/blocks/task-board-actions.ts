@@ -25,27 +25,106 @@ export type BoardIntent
     | { action: 'approve', id: string, columnId: string }
 
 export function boardConfigurationError(columns: BoardColumn[], cards: BoardCard[]): string {
-  if (!columns.length || columns.length > 6 || cards.length > 50) { return 'Board configuration rejected: supply 1–6 columns and at most 50 cards.' }
-  const columnIds = new Set(columns.map(column => column.id))
-  if (columnIds.size !== columns.length || columns.some(column => !column.id || !column.label.trim())) { return 'Board configuration rejected: columns need unique IDs and labels.' }
+  if (!Array.isArray(columns) || !Array.isArray(cards) || !columns.length || columns.length > 6 || cards.length > 50) {
+    return 'Board configuration rejected: supply 1–6 columns and at most 50 cards.'
+  }
+  const columnIds = new Set<string>()
+  for (const column of columns) {
+    if (!nonBlank(column?.id) || columnIds.has(column.id) || !nonBlank(column.label)) {
+      return 'Board configuration rejected: columns need unique IDs and labels.'
+    }
+    columnIds.add(column.id)
+  }
   const cardIds = new Set<string>()
+  const invalidCard = 'Board configuration rejected: cards need unique IDs, titles and known column grants.'
   for (const card of cards) {
-    if (!card.id || cardIds.has(card.id) || !card.title.trim() || !columnIds.has(card.columnId)
-      || card.allowedDestinationIds.some(id => !columnIds.has(id))) {
-      return 'Board configuration rejected: cards need unique IDs, titles and known column grants.'
+    if (!nonBlank(card?.id) || cardIds.has(card.id) || !nonBlank(card.title) || !columnIds.has(card.columnId)
+      || !Array.isArray(card.allowedDestinationIds)) {
+      return invalidCard
+    }
+    for (const id of card.allowedDestinationIds) {
+      if (!columnIds.has(id)) { return invalidCard }
     }
     cardIds.add(card.id)
   }
   return ''
 }
-export function canActOnCard(props: TaskBoardProps, id: string): boolean {
-  const card = props.cards.find(item => item.id === id)
-  return !props.loading && !props.busy && !props.disabled && !!card && !card.disabled && !card.busy
-    && props.columns.some(column => column.id === card.columnId && !column.disabled)
+
+function nonBlank(value: unknown): boolean {
+  return typeof value === 'string' && !!value.trim()
 }
-export function canMoveCard(props: TaskBoardProps, id: string, destination: string): boolean {
+
+function activeCard(props: TaskBoardProps, id: string) {
+  if (props.loading || props.busy || props.disabled) { return }
   const card = props.cards.find(item => item.id === id)
-  return canActOnCard(props, id) && !!card && card.columnId !== destination
-    && card.allowedDestinationIds.includes(destination)
-    && props.columns.some(column => column.id === destination && !column.disabled)
+  if (!card || card.disabled || card.busy) { return }
+  if (props.columns.some(column => column.id === card.columnId && !column.disabled)) { return card }
+}
+
+function allowedDestination(card: BoardCard, column: BoardColumn): boolean {
+  return !column.disabled && card.columnId !== column.id && Array.isArray(card.allowedDestinationIds)
+    && card.allowedDestinationIds.includes(column.id)
+}
+
+export function canActOnCard(props: TaskBoardProps, id: string): boolean {
+  return !!activeCard(props, id)
+}
+
+export function canMoveCard(props: TaskBoardProps, id: string, destination: string): boolean {
+  const card = activeCard(props, id)
+  return !!card && props.columns.some(column => column.id === destination && allowedDestination(card, column))
+}
+
+export function boardIntentAllowed(props: TaskBoardProps, intent: BoardIntent): boolean {
+  if (boardConfigurationError(props.columns, props.cards)) { return false }
+  const card = activeCard(props, intent.id)
+  if (!card) { return false }
+  switch (intent.action) {
+    case 'select': return card.id !== props.selectedId
+    case 'approve': return intent.columnId === card.columnId && card.canApprove === true
+    case 'move': return intent.fromColumnId === card.columnId
+      && props.columns.some(column => column.id === intent.toColumnId && allowedDestination(card, column))
+    default: return false
+  }
+}
+
+export interface BoardRow {
+  id: string
+  title: string
+  columnId: string
+  busy: boolean
+  selected: boolean
+  selectLabel: string
+  approveLabel: string
+  locked: boolean
+  approvalLocked: boolean
+  destinations: { id: string, label: string, text: string, locked: boolean }[]
+}
+
+// Precompute the button labels and permissions for the SFC renderers. Detail stays out of the row payload.
+export function boardLanes(props: TaskBoardProps) {
+  return props.columns.map(column => ({
+    id: column.id,
+    label: column.label,
+    cards: props.cards.filter(card => card.columnId === column.id).map((card): BoardRow => {
+      const locked = !canActOnCard(props, card.id)
+      return {
+        id: card.id,
+        title: card.title,
+        columnId: card.columnId,
+        busy: !!card.busy,
+        selected: card.id === props.selectedId,
+        selectLabel: `Inspect ${card.title}`,
+        approveLabel: `Approve ${card.title}`,
+        locked,
+        approvalLocked: locked || card.canApprove !== true,
+        destinations: props.columns.map(destination => ({
+          id: destination.id,
+          label: `Move ${card.title} to ${destination.label}`,
+          text: `Move to ${destination.label}`,
+          locked: locked || !allowedDestination(card, destination),
+        })),
+      }
+    }),
+  }))
 }

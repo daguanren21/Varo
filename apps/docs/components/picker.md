@@ -35,3 +35,19 @@
 用户尚未选择选项时，新到达的列数据仍按父级 `value` 解析。父级 `value` 变化、取消以及关闭或重新打开选择器时，会按照当前列数据恢复父级值。确认不可用时仍可取消。
 
 `confirmDisabled` 用于组合组件的跨列约束。例如 [TimeField](/components/time-field) 在确认前校验完整的 `HH:mm`，而不只检查每列是否存在选项。普通有效选择的事件结构保持不变。
+
+## 微信小程序 React
+
+在 `weapp-react` 安装 `picker` 即可使用 `VPicker` 和内嵌的 `VPickerView`。从 `@varo-ui/react` 或安装后的 `src/components/ui/picker` 导入，加载[全局样式](/guide/installation#weapp-react)。
+
+```tsx
+import { VPickerView } from '@varo-ui/react'
+
+export function Guests() {
+  return <VPickerView columns={[{ label: '一位', value: 1 }, { label: '两位', value: 2 }]} defaultValue={1} />
+}
+```
+
+- 两者共用 `columns`、`value` / `defaultValue`、`disabled`、`id`、`className`、`style`。单列值为字符串或数字，多列按列顺序组成数组。找不到可用值时显示该列首个可用项。禁用或重复点击不触发事件。
+- `VPickerView` 常显，无标题或确认栏。点选时 `onDraftChange({ value, option, columnIndex? })` 报告草稿，列不可用时对应值为 `undefined`。全部列有效时立即 `onChange(value)`，受控时由父级更新显示。
+- `VPicker` 用 `visible` / `defaultVisible` 控制展示；选择只改草稿。确认时仅值变化才 `onChange(value)`，然后 `onConfirm({ value, option })`。取消触发 `onCancel` 并撤销草稿，两者都请求 `onVisibleChange(false)`。跨标签统一确认见 [PickerGroup](/components/picker-group)。

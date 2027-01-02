@@ -1,0 +1,22 @@
+.varo-switch.varo-switch--labeled {
+  gap: 12px;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  line-height: 1.5;
+  color: var(--varo-ui-text);
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.varo-switch__label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.varo-switch--labeled .varo-switch__track {
+  flex: none;
+}

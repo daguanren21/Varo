@@ -1,0 +1,31 @@
+{
+  "name": "product-card",
+  "type": "component",
+  "title": "VProductCard",
+  "description": "WeChat React product summary with a native thumbnail, price, labels and an independent action area.",
+  "docs": "/components/product-card",
+  "exportName": "VProductCard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/image", "components/price"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/product-card/react.tsx",
+          "to": "src/components/ui/product-card.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/product-card/react.css",
+          "to": "src/styles/varo-product-card.css"
+        }
+      ]
+    }
+  }
+}

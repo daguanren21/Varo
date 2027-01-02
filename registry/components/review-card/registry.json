@@ -1,0 +1,23 @@
+{
+  "name": "review-card",
+  "type": "component",
+  "title": "VReviewCard",
+  "description": "WeChat React review with an optional score, expandable text and an application-controlled helpful action.",
+  "docs": "/components/review-card",
+  "exportName": "VReviewCard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/review-card/react.tsx", "to": "src/components/ui/review-card.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/review-card/react.css", "to": "src/styles/varo-review-card.css" }
+      ]
+    }
+  }
+}

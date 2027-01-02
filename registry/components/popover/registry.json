@@ -1,5 +1,25 @@
 {
   "name": "popover",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/popover/react.tsx",
+          "to": "src/components/ui/popover.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/popover/react.css",
+          "to": "src/styles/varo-popover.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VPopoverRoot",
   "description": "Styled popover parts for trigger, positioned content, and close behavior.",

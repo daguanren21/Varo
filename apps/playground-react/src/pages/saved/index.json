@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "已保存清单",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}

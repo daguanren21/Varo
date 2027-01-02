@@ -7,7 +7,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { getRegistryProfile, isRegistryTarget, registryProfiles, validateRegistryItem } from '@varo/registry/source'
+import { getRegistryProfile, getRegistrySourcePlan, isRegistryTarget, registryProfiles, validateRegistryItem } from '@varo/registry/source'
 import { mkdir, open, readFile, rename, rm, rmdir } from './file-system.ts'
 import { fetchRegistryFile, getRemoteRegistryRoot, registryUrl } from './remote-registry.ts'
 import { rewriteStandardFileImports } from './standard-files.ts'
@@ -194,6 +194,9 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
   const profile = selectedProfile ?? getRegistryProfile('weapp')
   const { id: target, renderer } = profile
   const items: RegistryItem[] = []
+  const files: PlannedRegistryFile[] = []
+  const dependencies = new Set<string>()
+  const devDependencies = new Set<string>()
   const seen = new Set<string>()
   const visiting = new Set<string>()
   const dependencyStack: string[] = []
@@ -207,15 +210,24 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
       throw new Error(`Cyclic registry dependency: ${cycle.join(' -> ')}`)
     }
 
+    const item = await resolveRegistryItem(requestName, registryRoot, remoteRoot)
+    const source = getRegistrySourcePlan(item, target)
+    if (!source) {
+      throw new Error(`Registry item ${itemPathName} does not support target ${target}`)
+    }
+
     visiting.add(itemPathName)
     dependencyStack.push(itemPathName)
-    const item = await resolveRegistryItem(requestName, registryRoot, remoteRoot)
     try {
-      if (!item.targets.includes(renderer) || (target !== renderer && !item.platforms?.includes(target))) {
-        throw new Error(`Registry item ${itemPathName} does not support target ${target}`)
-      }
-      for (const dependency of [...item.registryDependencies, ...(item.targetRegistryDependencies?.[renderer] ?? [])]) {
+      for (const dependency of source.registryDependencies) {
         await visit(dependency)
+      }
+      if (!('variant' in profile)) {
+        for (const dependency of item.targetRegistryDependencies?.[renderer] ?? []) {
+          await visit(dependency)
+        }
+        item.targetDependencies?.[renderer]?.forEach(dependency => dependencies.add(dependency))
+        item.targetDevDependencies?.[renderer]?.forEach(dependency => devDependencies.add(dependency))
       }
     }
     finally {
@@ -225,22 +237,11 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
 
     seen.add(itemPathName)
     items.push(item)
-  }
-
-  for (const name of names) {
-    await visit(name)
-  }
-
-  const dependencies = Array.from(
-    new Set(items.flatMap(item => [...(item.dependencies ?? []), ...(item.targetDependencies?.[renderer] ?? [])])),
-  ).sort()
-  const devDependencies = Array.from(
-    new Set(items.flatMap(item => [...(item.devDependencies ?? []), ...(item.targetDevDependencies?.[renderer] ?? [])])),
-  ).sort()
-  const files = items.flatMap(item =>
-    item.files
-      .filter(file => file.target === renderer)
-      .map(file => ({
+    source.dependencies?.forEach(dependency => dependencies.add(dependency))
+    source.devDependencies?.forEach(dependency => devDependencies.add(dependency))
+    for (const file of source.files) {
+      if (file.target !== renderer) { continue }
+      files.push({
         target: file.target,
         from: file.from,
         to: file.to,
@@ -249,10 +250,21 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
           ? registryUrl(remoteRoot, file.from.slice('registry/'.length))
           : resolveRegistrySource(registryRoot, file.from),
         targetPath: file.to,
-      })),
-  )
+      })
+    }
+  }
 
-  return { dependencies, devDependencies, files, items, target }
+  for (const name of names) {
+    await visit(name)
+  }
+
+  return {
+    dependencies: [...dependencies].sort(),
+    devDependencies: [...devDependencies].sort(),
+    files,
+    items,
+    target,
+  }
 }
 
 async function readRegistryFile(file: PlannedRegistryFile): Promise<Buffer> {

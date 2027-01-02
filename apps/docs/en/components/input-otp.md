@@ -45,6 +45,8 @@ const code = ref('')
 | `invalid`        | `boolean`              | `false`               | Invalid state              |
 | `readonly`       | `boolean`              | `false`               | Read-only state            |
 
+`pattern` filters Unicode code points. Each accepted code point fills one cell. The input, cells and completion event use the same filtered value capped at `length`. Changing `length` or `pattern` neither writes back to the parent’s controlled value nor fires a completion event.
+
 ## Events
 
 | Event          | Payload                              | Description            |

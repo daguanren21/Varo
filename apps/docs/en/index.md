@@ -3,24 +3,27 @@ layout: home
 title: Varo
 hero:
   name: VARO / REGISTRY-FIRST
-  text: Mobile components for Vue 3 and Wevu
-  tagline: Editable component source for H5 and WeChat mini programs. Each target uses its own renderer, with shared interaction rules and the WeChat-green theme.
+  text: Mobile UI for H5 and WeChat
+  tagline: Build your own Vue or React library from editable source. Combine weapp-tailwindcss and weapp-stylex on WeChat, or use ready-made Varo controls.
   image:
     src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cdefs%3E%3Cpattern id='g' width='24' height='24' patternUnits='userSpaceOnUse'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23263d32' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='6' y='6' width='348' height='348' rx='18' fill='%230d1712' stroke='%23315040'/%3E%3Crect x='7' y='7' width='346' height='346' rx='17' fill='url(%23g)'/%3E%3Ctext x='24' y='34' fill='%2378e7aa' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5'%3EVARO REGISTRY / TWO RENDERERS%3C/text%3E%3Crect x='20' y='50' width='320' height='120' rx='12' fill='%2313231b' stroke='%23315040'/%3E%3Ctext x='34' y='76' fill='%23f0f8f3' font-family='ui-monospace,monospace' font-size='13' font-weight='700'%3EH5 + VUE 3%3C/text%3E%3Ctext x='34' y='101' fill='%23aabbb2' font-family='ui-monospace,monospace' font-size='10'%3E$ pnpm dlx @varo-ui/cli add%3C/text%3E%3Ctext x='34' y='118' fill='%23aabbb2' font-family='ui-monospace,monospace' font-size='10'%3E--target h5 button%3C/text%3E%3Crect x='34' y='132' width='72' height='24' rx='6' fill='%231a3d29'/%3E%3Ccircle cx='47' cy='144' r='4' fill='%2307c160'/%3E%3Ctext x='57' y='148' fill='%2394efba' font-family='ui-monospace,monospace' font-size='9' font-weight='700'%3EH5 LIVE%3C/text%3E%3Crect x='20' y='182' width='320' height='132' rx='12' fill='%2313231b' stroke='%23315040'/%3E%3Ctext x='34' y='208' fill='%23f0f8f3' font-family='ui-monospace,monospace' font-size='13' font-weight='700'%3EWEAPP + WEVU%3C/text%3E%3Ctext x='34' y='233' fill='%23aabbb2' font-family='ui-monospace,monospace' font-size='10'%3E$ pnpm dlx @varo-ui/cli add%3C/text%3E%3Ctext x='34' y='250' fill='%23aabbb2' font-family='ui-monospace,monospace' font-size='10'%3E--target weapp button%3C/text%3E%3Crect x='34' y='264' width='168' height='24' rx='6' fill='%231a3d29'/%3E%3Ccircle cx='47' cy='276' r='4' fill='%2307c160'/%3E%3Ctext x='57' y='280' fill='%2394efba' font-family='ui-monospace,monospace' font-size='9' font-weight='700'%3ENATIVE SOURCE / EVIDENCE%3C/text%3E%3Ctext x='24' y='338' fill='%237f9589' font-family='ui-monospace,monospace' font-size='9' letter-spacing='.7'%3EBASE KIT %C2%B7 SOURCE / BUILD EVIDENCE%3C/text%3E%3C/svg%3E"
     style: "position: relative; top: auto; left: auto; width: 320px; height: 320px; transform: none;"
     alt: H5 and Weapp Registry install commands with H5 Live, native source, and build evidence labels
   actions:
     - theme: brand
-      text: Install the Weapp Registry
+      text: Build your own UI kit
       link: /en/guide/shadcn-mode
     - theme: alt
       text: Install the H5 Registry
       link: /en/guide/installation
+    - theme: alt
+      text: React on WeChat
+      link: /en/guide/installation#weapp-react
 features:
   - title: Source in your project
     details: Install components, themes, and Blocks from the Registry, then edit the source to fit your application.
   - title: Native rendering on each target
-    details: H5 uses Vue 3 and mini programs use Wevu. They share types, pure functions, and headless interaction logic.
+    details: React on WeChat uses the weapp-vite dynamic renderer and Hooks without Vue or React DOM.
   - title: Check platform support
     details: Docs label H5 interactions, native source, compiler output, and DevTools screenshots separately. Device behavior needs its own checks.
   - title: Primitives when you need them
@@ -29,10 +32,10 @@ features:
 
 ## The Registry-first path
 
-Choose H5 or mini programs, install component source from the Registry, and adapt it in your Vue 3 or Wevu project. Each target has its own rendering implementation.
+Select `h5` for H5, `weapp` for Wevu, or `weapp-react` for React on WeChat. Edit the installed component source and styles directly in your project.
 
 <div class="varo-doc-links">
-  <a href="guide/shadcn-mode">Install the Weapp Registry</a>
+  <a href="guide/shadcn-mode">Build a Vue or React library</a>
   <a href="guide/installation">Install the H5 Registry</a>
   <a href="components/">Browse the component catalog</a>
   <a href="examples/">Explore Mini-program Blocks</a>
@@ -98,7 +101,7 @@ Choose H5 or mini programs, install component source from the Registry, and adap
 
 <RegistryCoverageEvidence locale="en" />
 
-Install profiles include `h5`, `weapp`, and six experimental profiles, using either the H5 or native Wevu renderer. An experimental profile requires explicit support from the component and all its dependencies; screenshots or similar APIs do not establish that support. See [installation and support boundaries](/en/guide/installation#install-profiles-and-support-boundaries).
+`h5` and `weapp` are stable. Experimental profiles, including `weapp-react`, require explicit support from each component and all its dependencies. The CLI never falls back to the default Wevu plan. See [installation and support boundaries](/en/guide/installation#install-profiles-and-support-boundaries).
 
 ## Technical boundaries after install
 
@@ -109,7 +112,7 @@ Install profiles include `h5`, `weapp`, and six experimental profiles, using eit
   </div>
   <div class="varo-package-card">
     <h3>Target Runtimes</h3>
-    <p>Vue 3 renders the H5 DOM. Wevu and weapp-vite generate native WXML/WXSS for mini programs.</p>
+    <p>Vue 3 renders the H5 DOM. For WeChat mini programs, weapp-vite compiles Wevu SFCs or React TSX.</p>
   </div>
   <div class="varo-package-card">
     <h3>Behavior Contracts</h3>

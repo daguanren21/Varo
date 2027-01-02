@@ -40,8 +40,9 @@ export const VInputOtp = defineComponent({
     }))
 
     function renderCells(slotProps: { activeIndex: number, focused: boolean, length: number, value: string }) {
+      const characters = Array.from(slotProps.value)
       const cells = Array.from({ length: slotProps.length }, (_, index) => {
-        const character = slotProps.value[index] ?? ''
+        const character = characters[index] ?? ''
         return [
           h('span', {
             'aria-hidden': 'true',

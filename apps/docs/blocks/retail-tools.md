@@ -1,8 +1,10 @@
 # 零售工具 Blocks
 
-六个可独立安装的微信原生 Block，用于优惠券、凭证、评价、收藏、移动端比较和先编辑后提交的筛选。它们复用既有零售模型，不替代购物车、结算或商品详情。
+优惠券、凭证、评价、收藏、移动比较和筛选均可独立安装。六个 Block 都提供稳定的微信 Wevu（`weapp`）和实验性的微信 React（`weapp-react`）可编辑源码，不支持 H5 或其他目标。它们复用既有零售模型，不替代购物车、结算或商品详情。
 
 ## 安装与目标边界
+
+以下命令适用于 Wevu。微信 React 项目按[可编辑源码接入说明](/guide/installation#weapp-react)配置宿主和全局样式，使用各节的 `weapp-react` 命令。
 
 ```bash
 pnpm dlx @varo-ui/cli add --target weapp blocks/retail-coupons
@@ -13,21 +15,22 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-comparison
 pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 ```
 
-安装后的组件位于 `src/components/blocks/retail-*.vue`，公开数据类型位于对应的 `retail-*.types.ts`。金额复用 `src/lib/retail` 的 `formatRetailMoney`：整数分，显示时除以 100，默认人民币符号 `¥`。不要把元直接传入金额字段。
+组件安装在 `src/components/blocks/`：Wevu 使用 `retail-*.vue`，不导入 Vue DOM 运行时；React 从本地 `retail-*.tsx` 具名导入，不从 npm 包根入口导入。两者共用对应的 `retail-*.types.ts`。金额按整数分传入。依赖 `src/lib/retail` 的 Block 可用 `formatRetailMoney` 将分转成保留两位小数的元字符串，货币符号由界面添加。
 
-- 这些条目仅支持稳定 `weapp` 目标，没有 H5 实现；实验平台需要单独准入。组件使用 Wevu，不导入 Vue DOM 运行时。
-- 应用负责数据、库存、权限、资格、业务校验、提交、持久化、导航、支付、退款、客服和文件操作。事件只请求操作，不表示成功。Block 不请求网络、不写存储，也不提前改变业务数据。
-- 原生事件只携带一个 detail 值；包含多项信息的操作使用一个对象，不能传入多个 Vue 回调参数。本文事件名与源码一致。
-- 集合在原生首次绑定前默认为空数组。`selectedId`、`receipt` 缺省时保留原生 null；`open` 只有显式 `true` 才打开。应用仍需提供符合完整类型的业务数据。
+- 应用负责数据、库存、权限、资格、业务校验、提交、持久化、导航、支付、退款、客服和文件操作。事件和回调只请求操作，不表示成功。Block 不请求网络、不写存储，也不提前改变业务数据。
+- Wevu 原生事件只携带一个 detail 值；包含多项信息的操作使用一个对象，不能传入多个 Vue 回调参数。React 使用各节列出的回调。
+- Wevu 首次绑定前集合默认为空数组。`selectedId`、`receipt` 缺省时保留原生 null；`open` 只有显式 `true` 才打开。应用仍需提供符合完整类型的业务数据。
 - ID 必须稳定且在各集合内唯一。应用接受操作前应重新查找当前记录，检查权限和版本；处理异步任务时立即传入 `busy`，避免重复请求。
 
 ### 公共状态
 
 六个 Block 都接受可选 `loading`、`disabled`、`busy`（默认 `false`）及 `error`（默认空字符串）。加载、禁用或忙碌时禁止操作，数据、金额、理由和错误仍可查看。`error` 不清空数据或自动重试；需阻止修改时配合 `disabled`。空数据有提示，长文字会换行，无需悬停查看。
 
-筛选在加载、禁用或忙碌时仍可取消和关闭。应用收到取消事件后关闭 Drawer，并取消在途请求或忽略过期响应。其他五个 Block 不管理请求，应用可在容器中提供取消按钮。
+[筛选](#retail-filters)在上述状态下仍可取消。其他五个 Block 可由应用在容器中提供取消按钮。
 
-## 优惠券 `retail-coupons`
+## 优惠券 `retail-coupons` {#retail-coupons}
+
+微信 React 项目使用 `varo add --target weapp-react blocks/retail-coupons`，从 `src/components/blocks/retail-coupons.tsx` 导入 `RetailCoupons`。沿用下方数据契约，回调为 `onClaim(id)` 和 `onSelect(id)`，见 [React 示例](/components/coupon#retail-coupons)。
 
 | Prop         | 类型             | 含义                             |
 | ------------ | ---------------- | -------------------------------- |
@@ -61,7 +64,9 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 
 应用需要实现 `requestClaim`/`requestSelection` 处理器，并在服务接受请求后更新券状态或选中值。
 
-## 凭证 `retail-receipt`
+## 凭证 `retail-receipt` {#retail-receipt}
+
+微信 React 项目使用 `varo add --target weapp-react blocks/retail-receipt`，从 `src/components/blocks/retail-receipt.tsx` 导入 `RetailReceiptBlock`。沿用下方契约，使用 `onAction(intent)` 回调，见 [React 示例](/components/price-breakdown#retail-receipt)。
 
 `receipt?: RetailReceipt | null` 控制内容；null/缺省显示空态。订单和支付状态是独立注入的事实，不由金额推断。
 
@@ -79,7 +84,9 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 
 事件 `action({ receiptId, orderId, action })` 中 `action: RetailReceiptAction` 为 `refund`、`contact` 或 `download`。应用负责确认、执行、失败反馈，以及微信支付、客服或文件 API 的接入。事件不保证这些 API 可用；退款或下载完成后才能显示成功。
 
-## 评价 `retail-reviews`
+## 评价 `retail-reviews` {#retail-reviews}
+
+微信 React 项目使用 `varo add --target weapp-react blocks/retail-reviews`，从 `src/components/blocks/retail-reviews.tsx` 导入 `RetailReviews`。使用 `onDraftChange`、`onSubmit` 和 `onHelpful` 回调。原生多行输入需要 `varoReactHosts()`，见 [React 示例](/components/review-card#retail-reviews)。
 
 | Prop            | 类型                | 含义                                                                        |
 | --------------- | ------------------- | --------------------------------------------------------------------------- |
@@ -97,7 +104,9 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 
 评价不支持图片上传或自动审核，也不编造评分。应用接受评价后更新 `items` 和草稿，拒绝时保留草稿。本地示例要求 1–5 分、至少五个字；通用 Block 不强制这些应用规则。
 
-## 收藏 `retail-wishlist`
+## 收藏 `retail-wishlist` {#retail-wishlist}
+
+微信 React 项目使用 `varo add --target weapp-react blocks/retail-wishlist`，从 `src/components/blocks/retail-wishlist.tsx` 导入 `RetailWishlist`。回调为 `onView`、`onRemove` 和 `onAddToCart`。复用 React 商品行，需要 `varoReactHosts({ maxDepth: 8 })`，见 [React 示例](/components/favorite#retail-wishlist)。
 
 收藏列表完全由 `items: RetailWishlistEntry[]` 决定。每项包含：
 
@@ -109,7 +118,9 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 
 收藏列表复用 `blocks/product-list` 的 `product-list-item.vue`，无需复制商品详情。原生行的可选 `viewDisabled`、`cartDisabled` 默认为 false，会禁用对应控件并阻止事件；库存和 loading 检查仍生效，H5 API 不变。权限限制不会把库存改成 `inventory = 0`：无权加购但库存为 2 时仍显示 2。
 
-## 移动比较 `retail-comparison`
+## 移动比较 `retail-comparison` {#retail-comparison}
+
+微信 React 项目使用 `varo add --target weapp-react blocks/retail-comparison`，从 `src/components/blocks/retail-comparison.tsx` 导入 `RetailComparison`，通过 `onView(productId)` 和 `onRemove(productId)` 接收请求。可配合 [VCompareBar](/components/compare-bar#retail-comparison) 管理已选项。
 
 | Prop     | 类型                      | 含义                            |
 | -------- | ------------------------- | ------------------------------- |
@@ -120,9 +131,17 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 
 公开常量 `RETAIL_COMPARISON_LIMIT = 3` 限制比较商品数。移动端按字段纵向展示各商品的完整值，无需横向大表或悬停。超过三件时显示错误并停止字段比较，仍列出**所有**商品及移出、查看控件。应用接受 `remove(productId)` 后可恢复到上限内，并负责 `view(productId)` 导航。没有字段时保留商品，显示“暂无比较字段”。
 
-## 事务式移动筛选 `retail-filters`
+## 事务式移动筛选 `retail-filters` {#retail-filters}
 
-筛选组合 `VDrawer`、`VCheckbox`、`VInputNumber`、`VButton`，沿用 `order-filter` 的选择和金额控件用法。商品分类不同于订单状态；order-filter 的一次性 `initialValue` 和内置状态、金额重置无法管理商品筛选的受控草稿及提交。因此这里直接组合控件，不嵌入 order-filter 或另建通用过滤引擎。
+微信 React 项目安装整个 Block：
+
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react blocks/retail-filters
+```
+
+从 `src/components/blocks/retail-filters` 导入 `RetailFilters` 和类型 `RetailFiltersProps`。将抽屉放在页面根部，与触发按钮并列，使用内置宿主的[默认深度 4](/guide/installation#weapp-react-depth) 即可，无需插件。
+
+与 `order-filter` 的一次性 `initialValue` 不同，商品筛选由应用持续控制草稿和默认值。两端都用 `VDrawer`、`VCheckbox`（分类）、`VInputNumber`（价格，步长 100 分）和 `VButton`。排序和库存条件在 Wevu 中使用按钮，在 React 中使用独立的 `VRadio`。若上限调低后草稿超限，React 保留原值并禁止提交；可输入新上限，或点减号一步调回上限。
 
 ```ts
 interface RetailFilterValue {
@@ -134,24 +153,87 @@ interface RetailFilterValue {
 }
 ```
 
-| Prop         | 类型                                                         | 含义                                             |
-| ------------ | ------------------------------------------------------------ | ------------------------------------------------ |
-| `open`       | `boolean`                                                    | 必传受控打开状态，只有 true 打开                 |
-| `draft`      | `RetailFilterValue`                                          | 应用拥有的草稿，不是已提交筛选                   |
-| `categories` | `{ id, label: string, disabled?: boolean }[]`                | 显式分类选项，默认 `[]`                          |
-| `sorts`      | `{ value: RetailSort, label: string, disabled?: boolean }[]` | 显式排序选项，默认 `[]`                          |
-| `priceLimit` | `number`                                                     | 最大允许整数分，初始化为 0；应用必须提供真实上限 |
-| `canApply`   | `boolean`                                                    | 是否有可提交的变化/权限，初始化 false            |
-| `canReset`   | `boolean`                                                    | 草稿是否允许重置，初始化 false                   |
+| Prop         | 类型                       | 含义                                                                  |
+| ------------ | -------------------------- | --------------------------------------------------------------------- |
+| `open`       | `boolean`                  | 受控打开状态                                                          |
+| `draft`      | `RetailFilterValue`        | 应用拥有的草稿，`categories` 存分类 ID                                |
+| `categories` | `RetailFilterCategory[]`   | `{ id: string, label: string, disabled?: boolean }`，默认 `[]`        |
+| `sorts`      | `RetailFilterSortOption[]` | `{ value: RetailSort, label: string, disabled?: boolean }`，默认 `[]` |
+| `priceLimit` | `number`                   | 应用提供的价格上限，非负安全整数分；Wevu 首次绑定前为 0               |
+| `canApply`   | `boolean`                  | 有权提交且草稿与已应用条件不同时传 `true`，默认 `false`               |
+| `canReset`   | `boolean`                  | 允许重置且草稿不同于默认值时传 `true`，默认 `false`                   |
 
-事件：
+Wevu 传入上表各项。React 必传 `open`、`draft`、`priceLimit` 和 `onCancel`，其余回调、选项数组和授权开关可省略；两个数组均可只读。下表对照 Wevu 事件和 React 回调。`next` 是新的 `RetailFilterValue` 快照，包含独立的分类数组。
 
-- `draftChange(value)`：选择/价格变化；未变值、已禁用选项不发事件。
-- `apply(value)`：草稿快照；价格必须为允许范围内的整数，最低不得超过最高，所选分类/排序必须仍然存在且可选，且 `canApply` 为 true。应用仍须执行业务校验与最终接受。
-- `reset()`：请求重置**草稿**。默认筛选由应用持有；Block 不自行改变已提交结果。
-- `cancel()`：取消按钮或遮罩关闭请求。Block 不擅自改变受控 `open`；应用应关闭、丢弃草稿，并处理在途请求。
+| Wevu                | React                 | 应用处理                                                                                              |
+| ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `draftChange(next)` | `onDraftChange(next)` | 替换草稿，不改结果。未变化或已禁用的选项不触发。                                                      |
+| `apply(next)`       | `onApply(next)`       | 重新校验业务规则。接受后才更新已应用条件并关闭；拒绝则保留抽屉、草稿和原结果，通过 `error` 说明原因。 |
+| `reset()`           | `onReset()`           | 仅将草稿恢复为应用提供的默认值。                                                                      |
+| `cancel()`          | `onCancel()`          | 点击取消或遮罩时丢弃草稿并关闭；取消在途请求或忽略过期响应。                                          |
 
-打开时，应用从 `committed` 复制草稿，收到 `draftChange` 后替换草稿；reset 只将草稿恢复为默认值。收到 apply 后，应用再次校验：接受则更新 `committed` 并关闭，拒绝则保留 Drawer、草稿和旧结果。cancel 丢弃草稿。筛选未变时设置 `canApply=false`，草稿已是默认值时设置 `canReset=false`。异步处理期间传入 `busy=true`，此时仍可取消。
+Block 不会自行关闭。应用须显式授权提交或重置。提交还要求价格为整数分且 `0 ≤ minPrice ≤ maxPrice ≤ priceLimit`，所选排序和分类仍存在且可选。React 会阻止重复的分类选择和不安全的整数价格。分类 ID 为空白、分类 ID 或排序值重复、`priceLimit` 不是非负安全整数时，React 会抛出配置错误。
+
+以下 `src/` 下的示例在打开时复制已应用条件，`null` 表示抽屉已关闭。示例直接接受有效提交；可在「添加物品 → 出行补给 → 筛选」体验商品结果变化。
+
+```tsx
+import type { RetailFilterSortOption, RetailFilterValue } from './components/blocks/retail-filters.types'
+import { useState } from 'react'
+import { RetailFilters } from './components/blocks/retail-filters'
+import { VButton } from './components/ui/button'
+
+const defaults: RetailFilterValue = {
+  sort: 'recommended',
+  categories: [],
+  minPrice: 0,
+  maxPrice: 10000,
+  availability: 'all',
+}
+const categories = [{ id: 'bags', label: '背包' }]
+const sorts: RetailFilterSortOption[] = [
+  { value: 'recommended', label: '推荐' },
+  { value: 'price-asc', label: '价格从低到高' },
+]
+
+function differs(a: RetailFilterValue, b: RetailFilterValue) {
+  return a.sort !== b.sort || a.availability !== b.availability
+    || a.minPrice !== b.minPrice || a.maxPrice !== b.maxPrice
+    || a.categories.length !== b.categories.length
+    || a.categories.some(id => !b.categories.includes(id))
+}
+
+export function RetailFiltersDemo() {
+  const [committed, setCommitted] = useState(defaults)
+  const [draft, setDraft] = useState<RetailFilterValue | null>(null)
+
+  function edit(value: RetailFilterValue) {
+    setDraft({ ...value, categories: [...value.categories] })
+  }
+  function apply(next: RetailFilterValue) {
+    setCommitted(next)
+    setDraft(null)
+  }
+
+  return (
+    <>
+      <VButton onClick={() => edit(committed)}>筛选</VButton>
+      <RetailFilters
+        open={draft !== null}
+        draft={draft ?? committed}
+        categories={categories}
+        sorts={sorts}
+        priceLimit={defaults.maxPrice}
+        canApply={draft !== null && differs(draft, committed)}
+        canReset={draft !== null && differs(draft, defaults)}
+        onDraftChange={setDraft}
+        onApply={apply}
+        onReset={() => edit(defaults)}
+        onCancel={() => setDraft(null)}
+      />
+    </>
+  )
+}
+```
 
 ## 完整本地示例与验收入口
 

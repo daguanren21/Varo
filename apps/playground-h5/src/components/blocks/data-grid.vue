@@ -3,18 +3,52 @@ import type { DataGridProps, GridIntent } from './data-grid-actions'
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
 import { VInput } from '../ui/input'
-import { canEditRecord, gridConfigurationError, gridIntentAllowed, gridSections } from './data-grid-actions'
+import { gridConfigurationError, gridEditorFields, gridIntentAllowed, gridRows } from './data-grid-actions'
 
 const props = withDefaults(defineProps<DataGridProps>(), { records: () => [], columns: () => [], columnIds: () => [], expandedIds: () => [], query: '', grouped: false, page: 1, total: 0, pageSize: 20, draft: null, fieldErrors: () => ({}), error: '', title: 'Basic data grid', loading: false, busy: false, disabled: false })
 const emit = defineEmits<{ intent: [intent: GridIntent] }>()
 const configurationError = computed(() => gridConfigurationError(props))
 const blocked = computed(() => props.loading || props.busy || props.disabled || !!configurationError.value)
 const queryLocked = computed(() => blocked.value || !!props.draft)
-const columnChoices = computed(() => props.columns.map(column => ({ ...column, selected: props.columnIds.includes(column.id), labelText: `Column: ${column.label}`, locked: blocked.value || !!column.disabled })))
-const sections = computed(() => configurationError.value ? [] : gridSections(props.records, props.grouped).map(section => ({ ...section, rows: section.records.map(record => ({ ...record, expanded: props.expandedIds.includes(record.id), expandLabel: `${props.expandedIds.includes(record.id) ? 'Collapse' : 'Expand'} ${record.primary}`, editLabel: `Edit ${record.primary}`, expandLocked: !props.expandedIds.includes(record.id) && (blocked.value || !!record.disabled || !!record.busy), editLocked: !!props.draft || !canEditRecord(props, record.id), fields: props.columns.filter(column => props.columnIds.includes(column.id)).map(column => ({ id: column.id, label: column.label, value: record.cells[column.id] ?? 'Not supplied' })) })) })))
-const editingRow = computed(() => props.records.find(record => record.id === props.draft?.rowId))
-const editorFields = computed(() => props.columns.filter(column => column.editable).map(column => ({ id: column.id, label: column.label, placeholder: `Edit ${column.label}`, value: props.draft?.values[column.id] ?? '', error: props.fieldErrors[column.id] ?? '', locked: !editingRow.value || !canEditRecord(props, editingRow.value.id) || !!column.disabled })))
-const saveDisabled = computed(() => !props.draft || !gridIntentAllowed(props, { action: 'save', id: props.draft.rowId, values: props.draft.values }))
+const columnChoices = computed(() => configurationError.value
+  ? []
+  : props.columns.map(column => ({
+      id: column.id,
+      selected: props.columnIds.includes(column.id),
+      labelText: `Column: ${column.label}`,
+      locked: blocked.value || !!column.disabled,
+    })))
+const sections = computed(() => configurationError.value ? [] : gridRows(props))
+const editingRow = computed(() => !configurationError.value && props.records.some(record => record.id === props.draft?.rowId))
+const proposal = computed(() => props.draft && ({
+  action: 'save' as const,
+  id: props.draft.rowId,
+  values: { ...props.draft.values },
+}))
+const editor = computed(() => {
+  const source = proposal.value
+  if (!source) { return }
+  const { id } = source
+  function request(intent: GridIntent) {
+    if (proposal.value === source) { dispatch(intent) }
+  }
+  return {
+    id,
+    revision: JSON.stringify(Object.entries(source.values)),
+    fields: configurationError.value
+      ? []
+      : gridEditorFields(props).map(field => ({
+          ...field,
+          update: (value: string) => request({ action: 'field', id, fieldId: field.id, value }),
+        })),
+    saveDisabled: !gridIntentAllowed(props, source),
+    submit(event: Event) {
+      event.preventDefault()
+      request({ ...source, values: { ...source.values } })
+    },
+    cancel: () => request({ action: 'cancel', id }),
+  }
+})
 const previousDisabled = computed(() => !gridIntentAllowed(props, { action: 'page', page: props.page - 1 }))
 const nextDisabled = computed(() => !gridIntentAllowed(props, { action: 'page', page: props.page + 1 }))
 const pageLabel = computed(() => `Page ${props.page} of ${Math.max(1, Math.ceil(props.total / props.pageSize))} · ${props.total} records`)
@@ -23,15 +57,6 @@ function dispatch(intent: GridIntent) {
 }
 function toggleColumn(id: string) {
   dispatch({ action: 'columns', ids: props.columnIds.includes(id) ? props.columnIds.filter(value => value !== id) : [...props.columnIds, id] })
-}
-function field(id: string, value: string) {
-  if (props.draft) { dispatch({ action: 'field', id: props.draft.rowId, fieldId: id, value }) }
-}
-function save() {
-  if (props.draft) { dispatch({ action: 'save', id: props.draft.rowId, values: { ...props.draft.values } }) }
-}
-function cancel() {
-  if (props.draft) { dispatch({ action: 'cancel', id: props.draft.rowId }) }
 }
 </script>
 
@@ -90,15 +115,21 @@ function cancel() {
         </VButton>
       </div>
     </template>
-    <form v-if="draft" class="grid gap-3 border-t border-[var(--varo-ui-border)] pt-3" aria-label="Edit record" @submit.prevent="save">
+    <form v-if="editor" :key="editor.id" class="grid gap-3 border-t border-[var(--varo-ui-border)] pt-3" aria-label="Edit record" :onSubmit="editor.submit">
       <h3 class="m-0">
         Edit record
-      </h3><p v-if="!editingRow" role="alert">
+      </h3><p v-if="!configurationError && !editingRow" role="alert">
         The editing record is not on the current page. Cancel to close the retained draft.
-      </p><VInput v-for="entry in editorFields" :key="entry.id" :label="entry.label" :placeholder="entry.placeholder" :value="entry.value" :disabled="entry.locked || blocked" :invalid="!!entry.error" :error-message="entry.error" @update:value="field(entry.id, $event)" /><div class="flex flex-wrap gap-2">
-        <VButton native-type="submit" :disabled="saveDisabled">
+      </p>
+      <VInput
+        v-for="entry in editor.fields" :key="entry.id" :label="entry.label" :placeholder="entry.placeholder"
+        :value="entry.value" :disabled="entry.locked || blocked" :invalid="!!entry.error"
+        :error-message="entry.error" @update:value="entry.update"
+      />
+      <div class="flex flex-wrap gap-2">
+        <VButton :key="editor.revision" native-type="submit" :disabled="editor.saveDisabled">
           Save record
-        </VButton><VButton variant="ghost" @click="cancel">
+        </VButton><VButton variant="ghost" v-bind="{ onClick: editor.cancel }">
           Cancel edit
         </VButton>
       </div>

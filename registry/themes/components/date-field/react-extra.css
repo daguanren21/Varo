@@ -1,0 +1,8 @@
+.varo-date-field,
+.varo-date-field__control {
+  min-width: 0;
+}
+
+.varo-date-field__control::after {
+  border: 0;
+}

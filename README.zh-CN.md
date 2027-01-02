@@ -4,14 +4,17 @@
 
 [在线文档](https://varo.weapp.dev/) · [DeepWiki](https://deepwiki.com/daguanren21/Varo) · [GitHub Release](https://github.com/daguanren21/Varo/releases/tag/v1.0.1) · [npm 组织](https://www.npmjs.com/org/varo-ui)
 
-Varo 为 Vue 3 移动 H5 和 `weapp-vite` 小程序提供组件与 Blocks。通过 Registry 将对应平台的源码复制到项目，即可按业务需要修改和维护。
+优先用 [shadcn 式 Registry](./apps/docs/guide/shadcn-mode.md#ui-kit) 自建 Vue 和 React 组件库。`varo add --target weapp-react templates/ui-kit` 安装可编辑的品牌按钮和样式；微信 Wevu 用 `weapp`，Vue 3 浏览器端用 `h5`。小程序结合 `weapp-tailwindcss` 和 [weapp-stylex](https://stylex.weapp.dev/zh/)；交互来自 `@varo-ui/headless`，无需依赖成品组件包。
 
-## 已发布包
+不想自建组件库时，直接使用 `@varo-ui/h5`、`@varo-ui/weapp` 或 `@varo-ui/react`。
+
+## 组件与工具包
 
 - [`@varo-ui/cli`](https://www.npmjs.com/package/@varo-ui/cli) — 按所选部署 profile 安装可编辑 Registry 源码
 - [`@varo-ui/headless`](https://www.npmjs.com/package/@varo-ui/headless) — 无框架、无 DOM 依赖的状态机、事件、受控状态契约与工具
 - [`@varo-ui/h5`](https://www.npmjs.com/package/@varo-ui/h5) — 面向移动 H5 的可 Tree-shaking Vue 组件
 - [`@varo-ui/weapp`](https://www.npmjs.com/package/@varo-ui/weapp) — 交给 `weapp-vite` 编译的原生 Wevu `.vue` 源码与 resolver，不是 Vue render 运行时
+- [`@varo-ui/react`](./packages/ui-react/package.json) — 面向 `@weapp-vite/react` 微信小程序的 React 函数组件，与 Wevu 和 H5 共用 `@varo-ui/headless`
 - [`@varo-ui/theme`](https://www.npmjs.com/package/@varo-ui/theme) — 双端主题 token 与 Provider
 - [`@varo-ui/ai`](https://www.npmjs.com/package/@varo-ui/ai) — 安全 Markdown 模型、文本节奏与会话版本 helper；聊天状态和传输直接使用 TanStack AI
 
@@ -37,7 +40,7 @@ Varo 为 Vue 3 移动 H5 和 `weapp-vite` 小程序提供组件与 Blocks。通�
 
 ## 源码所有权
 
-在 `registry/components/**` 编写组件，在 `registry/blocks/**` 编写 Blocks，在 `registry/themes/**` 编写样式。运行 `pnpm sync:registry` 后，会生成 `packages/ui-h5/src`、`packages/ui-weapp/native`、Playground 中的安装副本，以及文档站的 Agent 源码和支持目录。修改应从 Registry 源文件开始，生成文件不直接编辑。
+在 `registry/components/**` 编写组件，在 `registry/blocks/**` 编写 Blocks，在 `registry/themes/**` 编写样式。运行 `pnpm sync:registry` 后，会生成 `packages/ui-h5/src`、`packages/ui-weapp/native`、`packages/ui-react/src`、Playground 中的安装副本，以及文档站的 Agent 源码和支持目录。修改应从 Registry 源文件开始，生成文件不直接编辑。
 
 共享的 `ReactiveRuntime` 接口统一定义在 `packages/shared`。`@varo-ui/headless` 提供与框架和平台无关的交互逻辑；DOM 渲染、焦点和 body 滚动锁由 H5 实现。原生 SFC 通过 `wevu` 使用 headless 逻辑，不引入 Vue render primitives。
 
@@ -49,6 +52,7 @@ Varo 为 Vue 3 移动 H5 和 `weapp-vite` 小程序提供组件与 Blocks。通�
 | --------------- | -------- | ---------- | -------------------------------- |
 | `h5`            | `h5`     | 浏览器构建 | 浏览器 / stable                  |
 | `weapp`         | `weapp`  | `weapp`    | 微信小程序 / stable              |
+| `weapp-react`   | `weapp`  | `weapp`    | 微信小程序 React / experimental  |
 | `alipay`        | `weapp`  | `alipay`   | 支付宝小程序 / experimental      |
 | `tt`            | `weapp`  | `tt`       | 抖音小程序 / experimental        |
 | `xhs`           | `weapp`  | `xhs`      | 小红书小程序 / experimental      |
@@ -56,7 +60,9 @@ Varo 为 Vue 3 移动 H5 和 `weapp-vite` 小程序提供组件与 Blocks。通�
 | `donut-ios`     | `weapp`  | `weapp`    | Donut iOS / experimental         |
 | `donut-ohos`    | `weapp`  | `weapp`    | Donut OpenHarmony / experimental |
 
-安装六个实验性 profile 时，所选组件及其全部依赖都必须明确支持该 profile。任何一项不支持，CLI 都会在写入前报错，不会回退到 Weapp。目前允许安装的代表组件有 `button`、`input`、`input-otp`、`form`、`checkbox`、`switch`、`drawer`、`card`、`icon` 及所需工具和主题，具体以 manifest 为准。这个范围不代表完整组件目录或 Agent UI 已通过这些平台的验证。
+[微信小程序 React 接入](./apps/docs/guide/installation.md#weapp-react)：用 `varo add --target weapp-react utils/react-page button input switch` 安装可编辑源码，或从 `@varo-ui/react` 导入组件，从 `@varo-ui/react/page` 导入 `createReactPage`。[示例](./apps/playground-react) 使用动态渲染，不依赖跨文件原生 bridge。运行 `pnpm exec turbo run build --filter=@varo/playground-react` 构建。
+
+实验性 profile 要求组件及其全部依赖都明确声明支持，否则 CLI 在写入前拒绝安装。六个实验性 Wevu profile 的代表组件有 `button`、`input`、`input-otp`、`form`、`checkbox`、`switch`、`drawer`、`card`、`icon` 及所需工具和主题，具体以 manifest 为准。
 
 仓库示例使用 `weapp-vite` 与 `wevu` **7.10.0**。原生 AI 客户端使用已发布的 [Web Runtime 配置](https://vite.weapp.dev/config/web-runtime-globals)：`weapp.appPrelude.webRuntime: { enabled: true, networkDefaults: { request: { enableChunked: true } } }`。直接使用 TanStack 标准 fetch adapter，不另写 `wx.request` transport。流式交付仍要求宿主提供真实状态码、响应头和增量数据块，DevTools 与真机需分别验证。Donut 使用微信编译器，再通过 `mini-android`、`mini-ios` 或 `mini-ohos` 元数据选择宿主，不单独使用 Android、iOS 或 OpenHarmony 编译 target。运行前仍需安装 SDK 和厂商 IDE、配置真实 AppID 与签名，并在真机上验证；仓库不提供身份或凭据。
 

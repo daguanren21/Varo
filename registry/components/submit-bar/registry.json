@@ -1,0 +1,31 @@
+{
+  "name": "submit-bar",
+  "type": "component",
+  "title": "VSubmitBar",
+  "description": "WeChat React checkout bar with an exact amount, optional selection controls and a guarded submit action.",
+  "docs": "/components/submit-bar",
+  "exportName": "VSubmitBar",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/price"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/submit-bar/react.tsx",
+          "to": "src/components/ui/submit-bar.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/submit-bar/react.css",
+          "to": "src/styles/varo-submit-bar.css"
+        }
+      ]
+    }
+  }
+}

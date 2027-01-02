@@ -1,8 +1,28 @@
 {
   "name": "list",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-page", "utils/react-config", "components/loading"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/list/react.tsx",
+          "to": "src/components/ui/list.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/list/react.css",
+          "to": "src/styles/varo-list.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VList",
-  "description": "Incremental page-flow list loading driven by viewport intersection observers on H5 and mini programs.",
+  "description": "Incremental list loading by viewport observation, manual request or WeChat React page reach-bottom events.",
   "exportName": "VList",
   "targets": [
     "h5",

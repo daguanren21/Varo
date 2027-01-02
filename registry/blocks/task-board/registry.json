@@ -5,12 +5,25 @@
   "description": "Bounded mobile task columns with current-card grants and application-owned select, move and approval intents.",
   "docs": "/blocks/data-workspace#task-board",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/task-board/react.tsx", "to": "src/components/blocks/task-board.tsx" },
+        { "target": "weapp", "from": "registry/blocks/task-board/task-board-actions.ts", "to": "src/components/blocks/task-board-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button"],
   "files": [
     { "target": "h5", "from": "registry/blocks/task-board/h5.vue", "to": "src/components/blocks/task-board.vue" },
     { "target": "weapp", "from": "registry/blocks/task-board/weapp-vite.vue", "to": "src/components/blocks/task-board.vue" },
+    { "target": "weapp", "from": "registry/blocks/task-board/board-actions.weapp-vite.vue", "to": "src/components/blocks/board-actions.vue" },
     { "target": "h5", "from": "registry/blocks/task-board/task-board-actions.ts", "to": "src/components/blocks/task-board-actions.ts" },
     { "target": "weapp", "from": "registry/blocks/task-board/task-board-actions.ts", "to": "src/components/blocks/task-board-actions.ts" }
   ]

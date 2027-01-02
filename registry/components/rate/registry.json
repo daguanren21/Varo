@@ -1,5 +1,25 @@
 {
   "name": "rate",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/rate/react.tsx",
+          "to": "src/components/ui/rate.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/rate/react.css",
+          "to": "src/styles/varo-rate.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VRate",
   "description": "Rating input with controlled value, count, and readonly states.",

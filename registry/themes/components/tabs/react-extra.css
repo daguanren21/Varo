@@ -1,0 +1,15 @@
+.varo-tabs__tab.varo-tabs__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.varo-tabs.varo-type-card .varo-tabs__tab.varo-active-true,
+.varo-tabs.varo-type-line .varo-tabs__tab.varo-active-true {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-tabs__tab::after {
+  border: 0;
+}

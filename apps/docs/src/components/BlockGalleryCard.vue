@@ -30,8 +30,16 @@ const command = computed(() => blockInstallCommand(props.block, activeTarget.val
 const usage = computed(() => blockUsageSource(props.block, activeTarget.value))
 const previewAsset = computed(() => blockPreviewAsset(props.block, activeTarget.value))
 const previewSource = computed(() => withDocsBase(previewAsset.value.source))
-const previewTargetLabel = computed(() => previewAsset.value.target === 'weapp' ? 'Weapp' : 'H5')
-const targetLabel = computed(() => activeTarget.value === 'weapp' ? 'Weapp' : 'H5')
+const targetLabels = computed(() => ({
+  'h5': 'H5',
+  'weapp': 'Weapp',
+  'weapp-react': props.locale === 'zh' ? '微信 React' : 'WeChat React',
+}))
+const targetLabel = computed(() => targetLabels.value[activeTarget.value])
+const previewTargetLabel = computed(() => targetLabels.value[previewAsset.value.target])
+const reactDocs = computed(() => activeTarget.value === 'weapp-react' && props.block.react
+  ? withDocsBase(`${props.locale === 'en' ? '/en' : ''}${props.block.react.docs}`)
+  : undefined)
 const previewAlt = computed(() => props.locale === 'zh'
   ? `${props.block.title.zh} Block 的 ${previewTargetLabel.value} 界面证据`
   : `${previewTargetLabel.value} interface evidence for the ${props.block.title.en} Block`)
@@ -66,13 +74,14 @@ async function copyCommand() {
       target="_blank"
       rel="noopener noreferrer"
     >
-      <span>{{ previewAsset.target === 'weapp' ? 'Weapp DevTools Verified' : 'H5 Preview Asset' }}</span>
+      <span v-if="previewMismatch">{{ locale === 'zh' ? 'Wevu 开发者工具截图' : 'Wevu DevTools screenshot' }}</span>
+      <span v-else>{{ previewAsset.target === 'weapp' ? 'Weapp DevTools Verified' : 'H5 Preview Asset' }}</span>
       <time v-if="previewAsset.target === 'weapp'" :datetime="blockGalleryCaptureDate">{{ blockGalleryCaptureDate }}</time>
     </a>
     <p v-if="previewMismatch" class="varo-block-card__preview-note">
       {{ locale === 'zh'
-        ? `${targetLabel} 仅切换安装命令与使用代码；当前图片仍是 Weapp DevTools Verified 证据。`
-        : `${targetLabel} changes the install command and usage code only; this image remains Weapp DevTools Verified evidence.` }}
+        ? `${targetLabel} 仅切换安装命令和示例，截图来自 Wevu。`
+        : `${targetLabel} changes the command and example only. The screenshot shows Wevu.` }}
     </p>
 
     <div class="varo-block-card__body">
@@ -112,18 +121,32 @@ async function copyCommand() {
             :aria-pressed="activeTarget === target"
             @click="selectTarget(target)"
           >
-            {{ target === 'weapp' ? 'Weapp' : 'H5' }}
+            {{ targetLabels[target] }}
           </button>
         </div>
 
-        <div class="varo-block-card__install-note">
+        <div v-if="reactDocs" class="varo-block-card__install-note">
+          <strong>{{ locale === 'zh' ? 'React 动态模式' : 'React dynamic mode' }}</strong>
+          <a :href="reactDocs">
+            <template v-if="block.react?.pluginMaxDepth">
+              {{ locale === 'zh' ? '配置宿主插件' : 'Set up the host plugin' }}
+              <code>varoReactHosts({ maxDepth: {{ block.react.pluginMaxDepth }} })</code>
+            </template>
+            <template v-else>
+              {{ locale === 'zh'
+                ? '放在页面根部时，默认深度 4 即可，无需宿主插件。'
+                : 'At the page root, use the default depth of 4 without a host plugin.' }}
+            </template>
+          </a>
+        </div>
+        <div v-else class="varo-block-card__install-note">
           <strong>{{ locale === 'zh' ? '一键生成' : 'Generate with one command' }}</strong>
           <span>{{ locale === 'zh' ? '在项目根目录执行，CLI 会递归写入 Block 与所需组件源码。' : 'Run at the project root. The CLI writes the Block and required component source recursively.' }}</span>
         </div>
 
         <div class="varo-block-card__source-head">
           <span>{{ locale === 'zh' ? '使用示例' : 'Usage example' }}</span>
-          <code>src/components/blocks/{{ block.id }}.vue</code>
+          <code>src/components/blocks/{{ block.id }}.{{ activeTarget === 'weapp-react' ? 'tsx' : 'vue' }}</code>
         </div>
         <pre><code>{{ usage }}</code></pre>
       </div>
@@ -263,11 +286,10 @@ async function copyCommand() {
 }
 
 .varo-block-card__command code {
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-size: 11px;
   color: inherit;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .varo-block-card__command button,
@@ -333,6 +355,7 @@ async function copyCommand() {
 
 .varo-block-card__code-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px 18px 18px;
   background: var(--varo-surface);
@@ -340,6 +363,7 @@ async function copyCommand() {
 
 .varo-block-card__target-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -361,6 +385,7 @@ async function copyCommand() {
   gap: 3px;
 }
 
+.varo-block-card__install-note a,
 .varo-block-card__install-note strong,
 .varo-block-card__source-head span {
   font-size: 12px;
@@ -371,6 +396,12 @@ async function copyCommand() {
   font-size: 11px;
   line-height: 1.55;
   color: var(--varo-muted);
+}
+
+.varo-block-card__install-note code,
+.varo-block-card__source-head code {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .varo-block-card__code-panel pre {

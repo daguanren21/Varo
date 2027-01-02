@@ -4,6 +4,25 @@
   "title": "Retail Receipt",
   "description": "Application-owned order and payment evidence with explicit refund, contact and download grants.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "utils/retail",
+        "components/button",
+        "components/empty",
+        "components/price",
+        "components/price-breakdown",
+        "components/space"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-receipt/react.tsx", "to": "src/components/blocks/retail-receipt.tsx" },
+        { "target": "weapp", "from": "registry/blocks/retail-receipt/retail-receipt.types.ts", "to": "src/components/blocks/retail-receipt.types.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "weapp": ["wevu"] },
   "registryDependencies": ["utils/retail", "components/button", "components/empty"],

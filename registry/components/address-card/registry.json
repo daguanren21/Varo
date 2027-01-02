@@ -1,0 +1,23 @@
+{
+  "name": "address-card",
+  "type": "component",
+  "title": "VAddressCard",
+  "description": "Controlled WeChat React delivery address with a masked phone number and independent selection and edit actions.",
+  "docs": "/components/address-card",
+  "exportName": "VAddressCard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/icon", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/address-card/react.tsx", "to": "src/components/ui/address-card.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/address-card/react.css", "to": "src/styles/varo-address-card.css" }
+      ]
+    }
+  }
+}

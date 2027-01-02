@@ -4,6 +4,24 @@
   "title": "Retail Cart",
   "description": "Controlled retail cart block with selection, product previews, quantity updates, totals, empty state, and checkout action.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "utils/retail",
+        "components/button",
+        "components/cart-item",
+        "components/checkbox",
+        "components/empty",
+        "components/submit-bar"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-cart/react.tsx", "to": "src/components/blocks/retail-cart.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": ["wevu"]

@@ -5,7 +5,7 @@ import type { BoardColumn, BoardIntent, TaskBoardProps } from '../components/blo
 import { computed, shallowRef } from 'vue'
 import { gridIntentAllowed } from '../components/blocks/data-grid-actions'
 import { canChooseEvent, canSelectDate, isCalendarDate } from '../components/blocks/schedule-calendar-actions'
-import { canActOnCard, canMoveCard } from '../components/blocks/task-board-actions'
+import { boardIntentAllowed } from '../components/blocks/task-board-actions'
 
 interface LocalTask { id: string, title: string, hours: number, owner: string, date: string, columnId: string, approved: boolean, locked?: boolean }
 export function useDataWorkspaceDemo() {
@@ -86,12 +86,11 @@ export function useDataWorkspaceDemo() {
   })
   const boardProps = computed<TaskBoardProps>(() => ({ columns, cards: cards.value, selectedId: boardId.value, disabled: disabled.value, loading: loading.value, busy: busy.value, error: boardError.value || presentationError.value }))
   function boardIntent(intent: BoardIntent) {
-    if (invalid.value || !canActOnCard(boardProps.value, intent.id)) { return }
+    if (!boardIntentAllowed(boardProps.value, intent)) { return }
     const task = tasks.value.find(row => row.id === intent.id)
     if (!task) { return }
     if (intent.action === 'select') { boardId.value = intent.id; return }
     if (intent.action === 'move') {
-      if (task.columnId !== intent.fromColumnId || !canMoveCard(boardProps.value, intent.id, intent.toColumnId)) { return }
       if (intent.toColumnId === 'done' && !task.approved) {
         boardError.value = 'Move rejected: approve this task before Done. The card has not moved.'
         return

@@ -1,0 +1,21 @@
+{
+  "name": "react-config",
+  "type": "util",
+  "title": "React configuration context",
+  "description": "Nested component defaults, locale messages and motion preferences scoped to a React tree.",
+  "docs": "/components/config-provider",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react"],
+      "registryDependencies": [],
+      "files": [
+        { "target": "weapp", "from": "registry/utils/react-config/varo-config.ts", "to": "src/lib/varo-config.ts" }
+      ]
+    }
+  }
+}

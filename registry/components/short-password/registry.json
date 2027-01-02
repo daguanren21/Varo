@@ -1,5 +1,25 @@
 {
   "name": "short-password",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/number-keyboard"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/short-password/react.tsx",
+          "to": "src/components/ui/short-password.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/short-password/react.css",
+          "to": "src/styles/varo-short-password.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VShortPassword",
   "description": "Masked short-code input for payment and verification flows.",

@@ -1,0 +1,111 @@
+.varo-goods-nav {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 14px;
+  color: var(--varo-ui-text);
+  overflow-wrap: anywhere;
+  background: var(--varo-ui-surface);
+  border-top: 1px solid var(--varo-ui-border-lighter);
+}
+
+.varo-goods-nav.varo-fixed-true {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+}
+
+.varo-goods-nav.varo-safe-area-inset-bottom-true {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.varo-goods-nav__options,
+.varo-goods-nav__actions {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.varo-goods-nav__options {
+  flex: 1 1 auto;
+}
+
+.varo-goods-nav .varo-goods-nav__option {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 2px;
+  place-content: center center;
+  align-items: center;
+  width: 48px;
+  min-width: 0;
+  min-height: var(--varo-ui-button-height-md);
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.4;
+  color: var(--varo-ui-text-regular);
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.varo-goods-nav__option::after {
+  border: 0;
+}
+
+.varo-goods-nav__option.varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-goods-nav__text {
+  flex-basis: 100%;
+  order: 1;
+  min-width: 0;
+}
+
+.varo-goods-nav__option .varo-goods-nav__count {
+  box-sizing: border-box;
+  min-width: 16px;
+  max-width: 100%;
+  min-height: 16px;
+  padding: 0 3px;
+  font-size: 10px;
+  white-space: normal;
+}
+
+.varo-goods-nav__actions {
+  flex: 3 1 152px;
+  gap: 8px;
+}
+
+.varo-goods-nav .varo-goods-nav__action {
+  flex: 1 1 72px;
+  min-width: 0;
+  padding: 6px 4px;
+  white-space: normal;
+}
+
+.varo-goods-nav__action .varo-button__label {
+  line-height: 1.35;
+}
+
+.varo-goods-nav.varo-fill-true .varo-goods-nav__actions {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--varo-ui-button-radius);
+}
+
+.varo-goods-nav.varo-fill-true .varo-goods-nav__action {
+  border-radius: 0;
+  box-shadow: none;
+}

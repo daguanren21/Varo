@@ -1,0 +1,31 @@
+{
+  "name": "virtual-list",
+  "type": "component",
+  "title": "VVirtualList",
+  "description": "Windowed WeChat React list with keyed variable heights, indexed scrolling and guarded incremental loading.",
+  "docs": "/components/virtual-list",
+  "exportName": "VVirtualList",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/virtual-list/react.tsx",
+          "to": "src/components/ui/virtual-list.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/virtual-list/react.css",
+          "to": "src/styles/varo-virtual-list.css"
+        }
+      ]
+    }
+  }
+}

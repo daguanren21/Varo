@@ -1,0 +1,17 @@
+.varo-time-field__control::after,
+.varo-time-field__clear::after {
+  border: 0;
+}
+
+.varo-time-field__clear.varo-time-field__clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--varo-ui-text-regular);
+  white-space: nowrap;
+}

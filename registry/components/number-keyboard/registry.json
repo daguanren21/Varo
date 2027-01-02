@@ -1,5 +1,25 @@
 {
   "name": "number-keyboard",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/number-keyboard/react.tsx",
+          "to": "src/components/ui/number-keyboard.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/number-keyboard/react.css",
+          "to": "src/styles/varo-number-keyboard.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VNumberKeyboard",
   "description": "Virtual numeric keyboard for amount, code, and decimal entry.",

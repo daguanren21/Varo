@@ -1,0 +1,26 @@
+{
+  "name": "use-request",
+  "type": "hook",
+  "title": "React request",
+  "description": "Run an injected async service manually, replay the last call and cancel superseded work.",
+  "docs": "/guide/installation#weapp-react-hooks",
+  "exportName": "useRequest",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react"],
+      "registryDependencies": ["utils/react-task"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/hooks/use-request/react.ts",
+          "to": "src/hooks/use-request.ts"
+        }
+      ]
+    }
+  }
+}

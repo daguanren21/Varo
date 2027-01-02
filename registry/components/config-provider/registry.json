@@ -1,0 +1,23 @@
+{
+  "name": "config-provider",
+  "type": "component",
+  "title": "VConfigProvider",
+  "description": "Nested language, motion, size and component defaults with optional WeChat theme tokens.",
+  "docs": "/components/config-provider",
+  "exportName": "VConfigProvider",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config", "components/theme-provider"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/config-provider/react.tsx", "to": "src/components/ui/config-provider.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/config-provider/react.css", "to": "src/styles/varo-config-provider.css" }
+      ]
+    }
+  }
+}

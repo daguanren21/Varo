@@ -8,6 +8,27 @@ Cell and CellGroup ship their layout, group borders, row separators, and typogra
 
 Default rows have a minimum height of 54px; `size="large"` increases it to 68px. `center` controls vertical alignment and `descTextAlign` aligns the description. Colors, borders, and shadows use `--varo-ui-*` theme variables; `roundRadius` rounds the current row.
 
+## React on WeChat {#weapp-react}
+
+`varo add --target weapp-react cell` installs `VCell` and `VCellGroup` in `src/components/ui/cell.tsx`. Load [global styles](/en/guide/installation#weapp-react). Basic text groups work without a compiler extension. With npm:
+
+```tsx
+import { VCell, VCellGroup } from '@varo-ui/react'
+
+export function Trip({ choose }: { choose: () => void }) {
+  return (
+    <VCellGroup title="Travel party" desc="2 people">
+      <VCell title="Origin" subTitle="Zhejiang" desc="Hangzhou" isLink onClick={choose} />
+      <VCell title="Transport" desc="Train" />
+    </VCellGroup>
+  )
+}
+```
+
+`title` and `desc` accept React nodes. Omit both to skip the group header. Set `divider={false}` to hide separators between adjacent rows. `className`, `style`, and `id` apply to the group root. `isLink` displays an arrow; the application handles navigation.
+
+The group adds one native `view` level. When nesting a button in `desc` or a group in a card, [increase dynamic template depth](/en/guide/installation#weapp-react-depth) if necessary.
+
 ## Basic Usage
 
 ```vue

@@ -4,6 +4,18 @@
   "title": "Retail Coupons",
   "description": "Injected coupon eligibility, guarded claim and controlled selection intents.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/coupon", "components/empty", "components/space"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-coupons/react.tsx", "to": "src/components/blocks/retail-coupons.tsx" },
+        { "target": "weapp", "from": "registry/blocks/retail-coupons/retail-coupons.types.ts", "to": "src/components/blocks/retail-coupons.types.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "weapp": ["wevu"] },
   "registryDependencies": ["utils/retail", "components/button", "components/empty"],

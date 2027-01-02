@@ -1,8 +1,10 @@
 # Retail Tools Blocks
 
-Six independently installable native Weapp Blocks cover coupons, receipts, reviews, wishlists, mobile comparison and filters users edit before applying. They reuse the existing retail model without replacing cart, checkout or product detail.
+Install coupons, receipts, reviews, wishlists, mobile comparison and filters independently. All six Blocks offer editable source for stable WeChat Wevu (`weapp`) and experimental WeChat React (`weapp-react`) only, not H5 or other targets. They reuse the existing retail model without replacing cart, checkout or product detail.
 
 ## Installation and target boundaries
+
+The commands below are for Wevu. For WeChat React, follow the [editable source setup](/en/guide/installation#weapp-react) for the host and global styles, then use the `weapp-react` command in each section.
 
 ```bash
 pnpm dlx @varo-ui/cli add --target weapp blocks/retail-coupons
@@ -13,21 +15,22 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/retail-comparison
 pnpm dlx @varo-ui/cli add --target weapp blocks/retail-filters
 ```
 
-Installed components live in `src/components/blocks/retail-*.vue`; public data contracts live in the corresponding `retail-*.types.ts`. Amounts reuse `formatRetailMoney` from `src/lib/retail`: integer minor units, divided by 100 for display, with the default RMB symbol `¥`. Do not pass major currency units into money fields.
+Components install into `src/components/blocks/`. Wevu uses `retail-*.vue` without the Vue DOM runtime. React uses named imports from local `retail-*.tsx` files, not the npm package root. Both share the corresponding `retail-*.types.ts`. Pass amounts in integer minor units. Blocks that depend on `src/lib/retail` can use `formatRetailMoney` to divide by 100 and format two decimal places. The UI supplies the currency symbol.
 
-- These entries support stable `weapp` only. There is no H5 implementation; experimental profiles require separate admission. Components use Wevu and do not import the Vue DOM runtime.
-- The application handles data, stock, permissions, eligibility, business validation, submission, persistence, navigation, payments, refunds, support and files. Events request actions without confirming success. Blocks make no network/storage calls or optimistic business-data changes.
-- Native events carry one detail value. Requests with several fields use one object instead of multiple Vue callback arguments. Event names below match the source.
-- Collections default to empty arrays before the host first binds props. Absent `selectedId` and `receipt` retain native null; `open` opens only when explicitly true. Applications must still supply complete typed business data.
+- The application handles data, stock, permissions, eligibility, business validation, submission, persistence, navigation, payments, refunds, support and files. Events and callbacks request actions without confirming success. Blocks make no network/storage calls or optimistic business-data changes.
+- Wevu native events carry one detail value. Requests with several fields use one object instead of multiple Vue callback arguments. React uses the callbacks listed in each section.
+- In Wevu, collections default to empty arrays before the host first binds props. Absent `selectedId` and `receipt` retain native null; `open` opens only when explicitly true. Applications must still supply complete typed business data.
 - IDs must be stable and unique within each collection. Look up the current record and recheck its permissions and version before accepting an action. Set `busy` immediately when handling asynchronous requests to prevent duplicate submissions.
 
 ### Shared states
 
 All six Blocks accept optional `loading`, `disabled`, `busy` (default false) and `error` (default empty string). Loading, disabled and busy states block actions while keeping records, amounts, reasons and errors visible. `error` neither discards data nor retries; add `disabled` to prevent edits. Empty collections display a message, and long text wraps without requiring hover.
 
-Filter cancel and close remain available while loading, disabled or busy. The application closes the Drawer and cancels pending work or ignores stale responses. The other five Blocks do not manage requests; applications can provide cancellation controls in their containers.
+[Filters](#retail-filters) still allow cancellation in these states. For the other five Blocks, applications can provide cancellation controls in their containers.
 
-## Coupons: `retail-coupons`
+## Coupons: `retail-coupons` {#retail-coupons}
+
+For WeChat React, run `varo add --target weapp-react blocks/retail-coupons` and import `RetailCoupons` from `src/components/blocks/retail-coupons.tsx`. It uses the same data contract below with `onClaim(id)` and `onSelect(id)` callbacks. See the [React example](/en/components/coupon#retail-coupons).
 
 | Prop         | Type             | Meaning                                      |
 | ------------ | ---------------- | -------------------------------------------- |
@@ -61,7 +64,9 @@ Events `claim(id: string)` and `select(id: string)` look up the current coupon a
 
 Implement `requestClaim` and `requestSelection` in the application, and update coupon status or selection only after the request is accepted.
 
-## Receipt: `retail-receipt`
+## Receipt: `retail-receipt` {#retail-receipt}
+
+For WeChat React, run `varo add --target weapp-react blocks/retail-receipt` and import `RetailReceiptBlock` from `src/components/blocks/retail-receipt.tsx`. It uses the contract below with an `onAction(intent)` callback. See the [React example](/en/components/price-breakdown#retail-receipt).
 
 `receipt?: RetailReceipt | null` controls the content; absent/null produces an empty state. Order and payment states are independent injected facts, not inferred from totals.
 
@@ -79,7 +84,9 @@ Implement `requestClaim` and `requestSelection` in the application, and update c
 
 The `action({ receiptId, orderId, action })` event uses `RetailReceiptAction`: `refund`, `contact` or `download`. The application handles confirmation, execution, failures and any required WeChat payment, support or file APIs. Events do not guarantee API availability; show refund or download success only after completion.
 
-## Reviews: `retail-reviews`
+## Reviews: `retail-reviews` {#retail-reviews}
+
+For WeChat React, run `varo add --target weapp-react blocks/retail-reviews` and import `RetailReviews` from `src/components/blocks/retail-reviews.tsx`. Use `onDraftChange`, `onSubmit` and `onHelpful` callbacks. The native textarea requires `varoReactHosts()`. See the [React example](/en/components/review-card#retail-reviews).
 
 | Prop            | Type                | Meaning                                                                                 |
 | --------------- | ------------------- | --------------------------------------------------------------------------------------- |
@@ -97,7 +104,9 @@ The `action({ receiptId, orderId, action })` event uses `RetailReceiptAction`: `
 
 Reviews support neither image uploads nor automatic moderation, and the Block does not fabricate ratings. Acceptance updates the list and clears the draft; rejection preserves input. The local example requires a rating from 1 to 5 and at least five characters. The reusable Block does not enforce these application rules.
 
-## Wishlist: `retail-wishlist`
+## Wishlist: `retail-wishlist` {#retail-wishlist}
+
+For WeChat React, run `varo add --target weapp-react blocks/retail-wishlist` and import `RetailWishlist` from `src/components/blocks/retail-wishlist.tsx`. The callbacks are `onView`, `onRemove` and `onAddToCart`. The shared React product row requires `varoReactHosts({ maxDepth: 8 })`. See the [React example](/en/components/favorite#retail-wishlist).
 
 `items: RetailWishlistEntry[]` determines which products appear in the wishlist. Each entry includes:
 
@@ -109,7 +118,9 @@ Events are `view(productId)`, `remove(productId)` and `addToCart(productId)`. Ev
 
 The wishlist reuses `product-list-item.vue` from `blocks/product-list` without copying product detail. Its native `viewDisabled` and `cartDisabled` props default to false, disable the respective controls and block events. Stock/loading checks and H5 behavior remain unchanged. Permission denial does not alter displayed stock: stock 2 remains 2 even when adding is forbidden.
 
-## Mobile comparison: `retail-comparison`
+## Mobile comparison: `retail-comparison` {#retail-comparison}
+
+For WeChat React, run `varo add --target weapp-react blocks/retail-comparison` and import `RetailComparison` from `src/components/blocks/retail-comparison.tsx`. Handle requests via `onView(productId)` and `onRemove(productId)`. Use [VCompareBar](/en/components/compare-bar#retail-comparison) to manage selected items.
 
 | Prop     | Type                      | Meaning                                                |
 | -------- | ------------------------- | ------------------------------------------------------ |
@@ -120,9 +131,17 @@ The wishlist reuses `product-list-item.vue` from `blocks/product-list` without c
 
 The public constant `RETAIL_COMPARISON_LIMIT = 3` limits the comparison. Full values appear vertically by field, without a wide grid or hover. More than three products displays an error and stops field comparison while retaining **every** product and its remove/view controls. The application accepts `remove(productId)` to bring the selection within the limit and handles `view(productId)` navigation. An empty field list retains products and displays “暂无比较字段” (no comparison fields).
 
-## Transactional filters: `retail-filters`
+## Transactional filters: `retail-filters` {#retail-filters}
 
-The filter composes `VDrawer`, `VCheckbox`, `VInputNumber` and `VButton` using order-filter's selection and amount patterns. Product categories differ from order statuses, and order-filter's one-time `initialValue` and built-in status/price reset cannot manage a controlled product-filter draft and submission. This Block uses the controls directly without embedding order-filter or adding a generic filter engine.
+For WeChat React, install the entire Block:
+
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react blocks/retail-filters
+```
+
+Import `RetailFilters` and the `RetailFiltersProps` type from `src/components/blocks/retail-filters`. Place the Drawer at the page root alongside its trigger. The built-in hosts support this layout at the [default depth of 4](/en/guide/installation#weapp-react-depth) without a plugin.
+
+Unlike the one-time `initialValue` in `order-filter`, product filters keep the draft and defaults under application control. Both targets use `VDrawer`, `VCheckbox` for categories, `VInputNumber` for prices (step 100 cents) and `VButton`. Sort and availability choices use buttons in Wevu and standalone `VRadio` controls in React. If the ceiling drops below a draft price, React keeps the old value visible and blocks submission. Type the new limit or tap minus once to reach it.
 
 ```ts
 interface RetailFilterValue {
@@ -134,24 +153,87 @@ interface RetailFilterValue {
 }
 ```
 
-| Prop         | Type                                                         | Meaning                                                                    |
-| ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `open`       | `boolean`                                                    | Required controlled visibility; only true opens                            |
-| `draft`      | `RetailFilterValue`                                          | Application-owned draft, not committed filters                             |
-| `categories` | `{ id, label: string, disabled?: boolean }[]`                | Explicit category choices; default `[]`                                    |
-| `sorts`      | `{ value: RetailSort, label: string, disabled?: boolean }[]` | Explicit sort choices; default `[]`                                        |
-| `priceLimit` | `number`                                                     | Maximum permitted minor-unit integer, initialized 0; inject the real limit |
-| `canApply`   | `boolean`                                                    | Whether an authorized change can be submitted; initialized false           |
-| `canReset`   | `boolean`                                                    | Whether the draft can be reset; initialized false                          |
+| Prop         | Type                       | Meaning                                                                                      |
+| ------------ | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `open`       | `boolean`                  | Controlled visibility                                                                        |
+| `draft`      | `RetailFilterValue`        | Application-owned draft; `categories` holds category IDs                                     |
+| `categories` | `RetailFilterCategory[]`   | `{ id: string, label: string, disabled?: boolean }`; default `[]`                            |
+| `sorts`      | `RetailFilterSortOption[]` | `{ value: RetailSort, label: string, disabled?: boolean }`; default `[]`                     |
+| `priceLimit` | `number`                   | Application-supplied ceiling in cents, a nonnegative safe integer; 0 before Wevu binds props |
+| `canApply`   | `boolean`                  | Set when authorized and the draft differs from committed filters; default `false`            |
+| `canReset`   | `boolean`                  | Set when authorized and the draft differs from defaults; default `false`                     |
 
-Events:
+Supply all the props above in Wevu. React requires `open`, `draft`, `priceLimit` and `onCancel`. Other callbacks, choice arrays and grants are optional. Both arrays can be read-only. The table pairs Wevu events with React callbacks. Each `next` is a new `RetailFilterValue` snapshot with its own category array.
 
-- `draftChange(value)`: changed choices/prices. Unchanged values and disabled options do not emit.
-- `apply(value)`: a draft snapshot. Prices must be integral and within the allowed range, minimum cannot exceed maximum, selected category/sort choices must still exist and be enabled, and `canApply` must be true. Final business validation and acceptance still belong to the application.
-- `reset()`: requests a **draft-only** reset. The application owns defaults; the Block never updates committed results itself.
-- `cancel()`: explicit cancel or overlay-close request. The Block does not mutate controlled `open`. Close, discard the draft and handle pending work in the application.
+| Wevu                | React                 | Application behavior                                                                                                                                    |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draftChange(next)` | `onDraftChange(next)` | Replace the draft without changing results. Unchanged values and disabled choices do not emit.                                                          |
+| `apply(next)`       | `onApply(next)`       | Recheck business rules. Commit and close only on acceptance. On rejection, keep the Drawer, draft and previous results and show the reason via `error`. |
+| `reset()`           | `onReset()`           | Restore application defaults to the draft only.                                                                                                         |
+| `cancel()`          | `onCancel()`          | On Cancel or overlay tap, discard the draft and close. Abort pending work or ignore stale responses.                                                    |
 
-On open, copy committed state into a draft and replace that draft on `draftChange`. Reset changes only the draft. Revalidate `apply` in the application: on acceptance, update committed state and close; on rejection, keep the Drawer, draft and previous results. Cancel discards the draft. Set `canApply=false` when filters are unchanged and `canReset=false` when the draft already has the default values. Set `busy=true` during asynchronous handling; cancellation remains available.
+The Block never closes itself. Applying and resetting require explicit grants. Applying also requires integer cents with `0 ≤ minPrice ≤ maxPrice ≤ priceLimit` and current, enabled sort and category choices. React blocks unsafe integer prices and repeated category selections. Blank category IDs, duplicate category IDs or sort values, and a `priceLimit` that is not a nonnegative safe integer throw configuration errors in React.
+
+This example in `src/` copies committed filters on open and uses `null` for a closed Drawer. It accepts valid submissions locally. Try 添加物品 → 出行补给 → 筛选 in the playground to see product results change.
+
+```tsx
+import type { RetailFilterSortOption, RetailFilterValue } from './components/blocks/retail-filters.types'
+import { useState } from 'react'
+import { RetailFilters } from './components/blocks/retail-filters'
+import { VButton } from './components/ui/button'
+
+const defaults: RetailFilterValue = {
+  sort: 'recommended',
+  categories: [],
+  minPrice: 0,
+  maxPrice: 10000,
+  availability: 'all',
+}
+const categories = [{ id: 'bags', label: 'Backpacks' }]
+const sorts: RetailFilterSortOption[] = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'price-asc', label: 'Price: low to high' },
+]
+
+function differs(a: RetailFilterValue, b: RetailFilterValue) {
+  return a.sort !== b.sort || a.availability !== b.availability
+    || a.minPrice !== b.minPrice || a.maxPrice !== b.maxPrice
+    || a.categories.length !== b.categories.length
+    || a.categories.some(id => !b.categories.includes(id))
+}
+
+export function RetailFiltersDemo() {
+  const [committed, setCommitted] = useState(defaults)
+  const [draft, setDraft] = useState<RetailFilterValue | null>(null)
+
+  function edit(value: RetailFilterValue) {
+    setDraft({ ...value, categories: [...value.categories] })
+  }
+  function apply(next: RetailFilterValue) {
+    setCommitted(next)
+    setDraft(null)
+  }
+
+  return (
+    <>
+      <VButton onClick={() => edit(committed)}>Filters</VButton>
+      <RetailFilters
+        open={draft !== null}
+        draft={draft ?? committed}
+        categories={categories}
+        sorts={sorts}
+        priceLimit={defaults.maxPrice}
+        canApply={draft !== null && differs(draft, committed)}
+        canReset={draft !== null && differs(draft, defaults)}
+        onDraftChange={setDraft}
+        onApply={apply}
+        onReset={() => edit(defaults)}
+        onCancel={() => setDraft(null)}
+      />
+    </>
+  )
+}
+```
 
 ## Complete local demo and acceptance entry
 

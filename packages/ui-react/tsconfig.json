@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["node", "react", "vitest/globals", "miniprogram-api-typings"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "tests", "tsdown.config.ts"]
+}

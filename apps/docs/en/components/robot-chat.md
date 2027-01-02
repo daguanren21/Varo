@@ -1,6 +1,6 @@
 # RobotChat
 
-`VRobotChat` is a Wevu wrapper for the `chatbotwidget` Mini Program plugin. It supports only the `weapp` target and provides initialization states, event forwarding, and an editable input area.
+`VRobotChat` wraps the `chatbotwidget` WeChat Mini Program plugin for Wevu (`weapp`) and [React (`weapp-react`)](#weapp-react). It provides initialization states, event forwarding, and an editable input area.
 
 ## Demo
 
@@ -25,7 +25,37 @@ Enable the plugin for the Mini Program, then declare it under the fixed `varoRob
 Use the plugin version enabled for the Mini Program. See the [chatbotwidget plugin documentation](https://mp.weixin.qq.com/wxopen/plugindevdoc?appid=wx8c631f7e9f2465e1) for configuration details.
 :::
 
-## Enable the playground demo
+## React on WeChat {#weapp-react}
+
+After enabling the plugin and configuring `app.json` above, register [varoReactHosts()](/en/guide/installation#weapp-react-hosts). The plugin requires a local WeChat component for its input generic. Choose one installation method:
+
+- Registry: `varo add --target weapp-react robot-chat` installs the component, input generic, and host extension. Import from `src/components/ui/robot-chat` and load the installed styles globally.
+- npm: load `@varo-ui/react/style.css` and copy the directory `node_modules/@varo-ui/react/varo-robot-operate-card` to `src/components/varo-robot-operate-card`.
+
+Register both tags in the chat page JSON only, not globally:
+
+```json
+{
+  "usingComponents": {
+    "wechat-robot-chat": "plugin://varoRobot/chat",
+    "varo-robot-operate-card": "/components/varo-robot-operate-card/index"
+  }
+}
+```
+
+```tsx
+import { VRobotChat } from '@varo-ui/react'
+
+export function Help({ robotAppId, close }: { robotAppId: string, close: () => void }) {
+  return <VRobotChat options={{ appid: robotAppId.trim() }} onBackHome={close} />
+}
+```
+
+`options.appid` must be a nonempty robot application ID. Replace the options object to change configuration; equivalent data does not reconnect. `onReady` and `onError` report initialization success and failure. Failed attempts can be retried. `onQueryCallback` and `onBackHome` receive host events with `detail` and `nativeEvent`. The plugin has one shared controller. Mount one session at a time. Unmounting ignores late initialization results without cancelling platform requests. Edit `src/components/varo-robot-operate-card/view.tsx` while retaining the native lifecycle entry and JSON beside it.
+
+Run `WEAPP_ROBOT_CHAT=1 pnpm --filter @varo/playground-react build` and enter your robot application ID on the trip assistant page. The default build omits the robot page and plugin registration.
+
+## Enable the Wevu playground demo
 
 The plugin and robot routes, including the documentation demo, are off by default, with a disabled overview entry. Retail pages, Blocks, and the map documentation page need no plugin authorization.
 
@@ -42,7 +72,7 @@ For development, use `WEAPP_ROBOT_CHAT=1 pnpm --filter @varo/playground-weapp de
 
 Run `pnpm --filter @varo/playground-weapp-preview dev` / `build` for the browser preview. Output goes to `dist/browser/mp-weixin` without overwriting `devtools/build/mp-weixin`. Its configuration has no AppID and cannot sign in to DevTools; the preview verifies neither plugin authorization nor device behavior.
 
-## Usage
+## Wevu usage
 
 ```vue
 <script setup lang="ts">

@@ -10,7 +10,7 @@ pnpm add @varo-ui/theme
 
 ## Entrypoints and style ownership
 
-- `@varo-ui/theme` provides H5 Vue providers plus theme/token helpers.
+- `@varo-ui/theme` provides H5 Vue providers plus theme/token helpers. Install `vue` in the H5 app. Vue is an optional peer so native-only consumers can omit it.
 - `@varo-ui/theme/weapp` provides native-safe pure theme/CSS helpers without the H5 provider or DOM binding.
 - `@varo-ui/theme/weapp-vite` is a build-time plugin, not a native component runtime.
 - Source subpaths `/source`, `/source/theme`, `/source/weapp`, and `/source/weapp-vite` remain declared exports. Native product code must use the native-safe branch, not the H5 root/provider.

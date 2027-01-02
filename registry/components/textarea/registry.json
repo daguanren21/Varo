@@ -1,5 +1,25 @@
 {
   "name": "textarea",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host", "utils/primitives", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/textarea/react.tsx",
+          "to": "src/components/ui/textarea.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/textarea/react.css",
+          "to": "src/styles/varo-textarea.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VTextarea",
   "description": "Multiline input with count, limit, clear, and validation states.",

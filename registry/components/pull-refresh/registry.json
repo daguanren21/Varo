@@ -1,5 +1,25 @@
 {
   "name": "pull-refresh",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/pull-refresh/react.tsx",
+          "to": "src/components/ui/pull-refresh.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/pull-refresh/react.css",
+          "to": "src/styles/varo-pull-refresh.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VPullRefresh",
   "description": "Top-edge pull-to-refresh with controlled loading, H5 gesture handling, and native mini-program refresher semantics.",

@@ -1,0 +1,23 @@
+{
+  "name": "price-breakdown",
+  "type": "component",
+  "title": "VPriceBreakdown",
+  "description": "Collapsible WeChat React amount rows with signed integer cents and an independent application-supplied total.",
+  "docs": "/components/price-breakdown",
+  "exportName": "VPriceBreakdown",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/price"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/price-breakdown/react.tsx", "to": "src/components/ui/price-breakdown.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/price-breakdown/react.css", "to": "src/styles/varo-price-breakdown.css" }
+      ]
+    }
+  }
+}

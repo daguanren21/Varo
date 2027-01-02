@@ -4,6 +4,10 @@
 
 <PlatformTabsDemo example="image" locale="zh" />
 
+## 微信小程序 React {#weapp-react}
+
+`VImage` 需要 [varoReactHosts()](/guide/installation#weapp-react-hosts)。用 `onClick` 记录缩略图索引，再打开 [VImagePreview](/components/image-preview) 全屏浏览。缩略图可以裁剪，预览按原比例完整显示。
+
 ## 基础用法
 
 ```vue

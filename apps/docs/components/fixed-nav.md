@@ -98,3 +98,37 @@ function selectItem([item]: [FixedNavItem, number]) {
 | `select`         | H5：`(item, index)`；Wevu：单个 `[item, index]` 元组 | 选择导航项，索引从 `0` 开始 |
 
 选择导航项不会自动跳转或收起。由父组件处理操作，并在需要时将 `visible` 设为 `false`。
+
+## 微信小程序 React
+
+按[微信 React 接入说明](/guide/installation#weapp-react)加载全局样式。默认仍是固定按钮。启用 `draggable` 时注册一次 [varoReactHosts()](/guide/installation#weapp-react-hosts)。用 `varo add --target weapp-react fixed-nav` 安装源码后从 `src/components/ui/fixed-nav` 导入；npm 示例：
+
+```tsx
+import { VFixedNav } from '@varo-ui/react'
+import { Text } from '@weapp-vite/react'
+import { useState } from 'react'
+
+export function Shortcuts() {
+  const [open, setOpen] = useState(false)
+  const [place, choose] = useState('东门')
+  return (
+    <>
+      <Text>{place}</Text>
+      <VFixedNav
+        draggable
+        activeText="选点"
+        visible={open}
+        onVisibleChange={setOpen}
+        navList={[{ text: '东门' }, { text: '西门' }]}
+        onSelect={(item) => { choose(item.text); setOpen(false) }}
+      />
+    </>
+  )
+}
+```
+
+`visible` / `defaultVisible` 控制展开状态，`onSelect(item, index)` 只通知选择。`disabled` 禁用按钮、导航项和拖动。`id`、`className`、`style` 作用于根节点。
+
+开启拖动后，`position` 选择初始停靠侧。拖动 88 × 44 px 的入口，松手默认吸附到最近的左右边缘，不会触发展开。用 `snap={false}` 自由停放。`dragPosition`、`defaultDragPosition`、`onDragPositionChange` 对应 [Drag](/components/drag) 的受控位置、非受控初值及松手回调，与菜单展开独立。
+
+默认通过 [`createReactPage`](/guide/installation#weapp-react-page) 的窗口信息计算范围，左右和顶部留 12 px，底部留 72 px。也可将 `dragBounds` 设为 `{ left, right, top, bottom }`，指定入口左上角的视口坐标范围，此时不订阅页面窗口。使用短标签，避开带变换的祖先，按需为自定义标签栏和安全区预留空间。

@@ -1,6 +1,6 @@
 # RobotChat 微信机器人对话
 
-`VRobotChat` 是 `chatbotwidget` 小程序插件的 Wevu 封装，仅支持 `weapp` target，提供初始化状态、事件转发和可编辑输入区。
+`VRobotChat` 封装 `chatbotwidget` 微信小程序插件，支持 Wevu（`weapp`）和 [React（`weapp-react`）](#weapp-react)，提供初始化状态、事件转发和可编辑输入区。
 
 ## 演示
 
@@ -25,7 +25,37 @@
 版本按小程序后台已启用版本调整。插件配置详见 [chatbotwidget 插件文档](https://mp.weixin.qq.com/wxopen/plugindevdoc?appid=wx8c631f7e9f2465e1)。
 :::
 
-## 在 playground 中启用
+## 微信小程序 React {#weapp-react}
+
+完成上面的插件授权和 `app.json` 配置后，注册 [varoReactHosts()](/guide/installation#weapp-react-hosts)。输入区是插件要求的微信抽象节点，必须有本地组件入口。二选一：
+
+- Registry：`varo add --target weapp-react robot-chat` 会安装组件、输入区和宿主扩展。页面从 `src/components/ui/robot-chat` 导入，按接入说明加载安装的全局样式。
+- npm：加载 `@varo-ui/react/style.css`，将 `node_modules/@varo-ui/react/varo-robot-operate-card` 目录复制到 `src/components/varo-robot-operate-card`。
+
+仅在使用机器人的页面 JSON 中注册两项，不要全局注册：
+
+```json
+{
+  "usingComponents": {
+    "wechat-robot-chat": "plugin://varoRobot/chat",
+    "varo-robot-operate-card": "/components/varo-robot-operate-card/index"
+  }
+}
+```
+
+```tsx
+import { VRobotChat } from '@varo-ui/react'
+
+export function Help({ robotAppId, close }: { robotAppId: string, close: () => void }) {
+  return <VRobotChat options={{ appid: robotAppId.trim() }} onBackHome={close} />
+}
+```
+
+`options.appid` 是非空机器人应用 ID。使用新对象替换配置；内容相同不会重连。`onReady`、`onError` 分别通知初始化成功和失败，失败时可重试。`onQueryCallback`、`onBackHome` 接收带 `detail` 和 `nativeEvent` 的宿主事件。插件共享单个控制器，同一时间只挂载一个会话；卸载后忽略迟到的初始化结果，不会取消平台请求。可修改 `src/components/varo-robot-operate-card/view.tsx`，保留同目录的微信组件生命周期入口和 JSON。
+
+运行 `WEAPP_ROBOT_CHAT=1 pnpm --filter @varo/playground-react build`，从行程助手页输入自己的机器人应用 ID。默认构建不包含机器人页面或插件声明。
+
+## 在 Wevu playground 中启用
 
 默认不注册插件或机器人路由（包括文档演示页），总览入口禁用；零售页面、Blocks 和地图文档页无需插件权限。
 
@@ -42,7 +72,7 @@ pnpm --filter @varo/playground-weapp open
 
 浏览器用 `pnpm --filter @varo/playground-weapp-preview dev` / `build`，产物独立写入 `dist/browser/mp-weixin`，不覆盖 `devtools/build/mp-weixin`。预览配置无 AppID，不能用于开发者工具登录，也不证明插件授权或真机行为。
 
-## 使用
+## Wevu 使用
 
 ```vue
 <script setup lang="ts">

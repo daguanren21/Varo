@@ -5,12 +5,81 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { effectScope } from 'vue'
 import LoginForm from './components/blocks/login-form.vue'
 import OrderFilter from './components/blocks/order-filter.vue'
+import PeopleManager from './components/blocks/people-manager.vue'
 import ProductList from './components/blocks/product-list.vue'
 import ProfileCard from './components/blocks/profile-card.vue'
 import ProfileEdit from './components/blocks/profile-edit.vue'
+import ScheduleCalendar from './components/blocks/schedule-calendar.vue'
+import TaskBoard from './components/blocks/task-board.vue'
 import { useApplicationBlocksDemo } from './features/useApplicationBlocksDemo'
 
 describe('installed H5 registry blocks', () => {
+  it('rejects a string approval flag and a non-list of move grants', async () => {
+    const card = { id: 'a', title: 'Map', columnId: 'todo', allowedDestinationIds: ['done'], canApprove: true }
+    const wrapper = mount(TaskBoard, { props: {
+      columns: [{ id: 'todo', label: 'To do' }, { id: 'done', label: 'Done' }],
+      cards: [card],
+    } })
+    const approve = () => wrapper.get('[aria-label="Approve Map"]')
+    expect(approve().attributes('disabled')).toBeUndefined()
+    // @ts-expect-error Simulate a malformed approval response.
+    await wrapper.setProps({ cards: [{ ...card, canApprove: 'false' }] })
+    expect(approve().attributes('disabled')).toBeDefined()
+    await approve().trigger('click')
+    expect(wrapper.emitted('intent')).toBeUndefined()
+    // @ts-expect-error A string must not be treated as a list of column IDs.
+    await wrapper.setProps({ cards: [{ ...card, allowedDestinationIds: 'done' }] })
+    expect(wrapper.text()).toContain('Board configuration rejected')
+    expect(wrapper.find('[aria-label="Approve Map"]').exists()).toBe(false)
+  })
+
+  it('withdraws a selectable slot when availability is no longer a boolean grant', async () => {
+    const date = '2028-02-29'
+    const slot = { id: 'a', date, label: 'Morning', available: true }
+    const wrapper = mount(ScheduleCalendar, { props: {
+      minDate: date,
+      maxDate: date,
+      viewDate: date,
+      selectedDate: date,
+      mode: 'day',
+      events: [slot],
+    } })
+    const choose = () => wrapper.findAll('.varo-button').find(button => button.text().includes('Choose slot'))!
+    expect(choose().attributes('disabled')).toBeUndefined()
+    // @ts-expect-error A service can send an invalid string instead of a boolean.
+    await wrapper.setProps({ events: [{ ...slot, available: 'false' }] })
+    expect(wrapper.text()).toContain('Unavailable')
+    expect(choose().attributes('disabled')).toBeDefined()
+    await choose().trigger('click')
+    expect(wrapper.emitted('intent')).toBeUndefined()
+  })
+
+  it('does not reveal a selected person when a service sends a string instead of a detail grant', async () => {
+    const person = {
+      id: 'one',
+      name: 'River',
+      detail: 'Private detail',
+      role: 'reader',
+      roleLabel: 'Reader',
+      status: 'active',
+      statusLabel: 'Active',
+      roleChoices: [],
+      statusChoices: [],
+      canApprove: false,
+      canRemove: false,
+      canDetail: true,
+    }
+    const wrapper = mount(PeopleManager, { props: { people: [person], filters: [], filter: '', detailId: person.id } })
+    expect(wrapper.text()).toContain(person.detail)
+    let detailReads = 0
+    const revoked = { ...person, canDetail: 'false', get detail() { detailReads++; return person.detail } }
+    // @ts-expect-error Exercise a malformed grant from an untyped service.
+    await wrapper.setProps({ people: [revoked] })
+    expect(detailReads).toBe(0)
+    expect(wrapper.text()).not.toContain(person.detail)
+    expect(wrapper.text()).toContain('Close person details')
+  })
+
   it('submits login credentials only after both fields are populated', async () => {
     const wrapper = mount(LoginForm)
     const inputs = wrapper.findAll('input')

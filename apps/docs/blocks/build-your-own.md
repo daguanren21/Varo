@@ -1,10 +1,76 @@
 # 构建你自己的 Block
 
-用 Base Kit 组件组合业务区块（block），可在本地维护、通过 CLI 安装或贡献给 Varo。下面是 **H5 Vue 筛选示例**，不含真实 API、凭证、私有 URL 或内部需求编号。原生版本需另写 Wevu SFC、原生节点和组件 JSON，不能只改 manifest target。
+用 Base Kit 组件组合业务区块（block），可在本地维护、通过 CLI 安装或贡献给 Varo。下面是 **H5 Vue 筛选示例**，不含真实 API、凭证、私有 URL 或内部需求编号。
+
+微信小程序需要单独实现：`weapp` 使用 Wevu SFC、原生节点和组件 JSON；`weapp-react` 使用 TSX 函数组件和 Hooks，见[商品列表与宿主插件配置](/components/product-card#product-list)。只改 manifest 的 target 不会转换源码。
 
 ## 当前可安装 Blocks
 
 <MiniProgramBlocksGallery locale="zh" />
+
+## 微信小程序 React：登录表单 {#login-form-react}
+
+`LoginForm` 是用函数组件和 Hooks 组合的可编辑源码，不由 `@varo-ui/react` 导出。下面的页面只演练本地提交事件，不验证密码、不请求服务、不记录或持久化输入。只用虚构号码 `00000000000` 和示例文字 `demo`，不要输入真实信息。
+
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react blocks/login-form utils/react-page
+```
+
+按[登录表单接入说明](/guide/installation#weapp-react-login)启用动态渲染并加载样式。原生密码掩码和键盘确认需要在构建配置中从 `./src/lib/varo-react-weapp-vite.ts` 导入并注册一次 `varoReactHosts()`。示例用 Fragment 并列显示表单和提示，页面根部使用默认深度 4 即可（含原始文本 `#text`）。
+
+将以下内容保存为 `src/pages/login/view.tsx`：
+
+```tsx
+import { Text } from '@weapp-vite/react'
+import { useState } from 'react'
+import { LoginForm } from '../../components/blocks/login-form'
+
+const demoPhone = '00000000000'
+
+export function LoginDemo() {
+  const [status, setStatus] = useState<'idle' | 'retry' | 'help' | 'on' | 'off'>('idle')
+
+  return (
+    <>
+      <LoginForm
+        title="登录演练"
+        description="只用预填的虚构号码和示例文字 demo，不要输入真实信息。"
+        initialPhone={demoPhone}
+        initialRemember={false}
+        submitText="提交演练"
+        error={status === 'retry' ? '请将号码改回 11 个 0，重新输入 demo 后重试。' : ''}
+        onSubmit={({ phone, remember }) => {
+          if (phone !== demoPhone) {
+            setStatus('retry')
+            return
+          }
+          setStatus(remember ? 'on' : 'off')
+        }}
+        onForgotPassword={() => setStatus('help')}
+      />
+      {status === 'help' && <Text>无需找回密码，重新输入 demo 即可。</Text>}
+      {status === 'on' && <Text>演练完成：记住我已开启。</Text>}
+      {status === 'off' && <Text>演练完成：记住我已关闭。</Text>}
+    </>
+  )
+}
+```
+
+在 `src/pages/login/index.ts` 注册[页面入口](/guide/installation#weapp-react-page)。保留同目录的 `index.json`（可为 `{}`），并将 `pages/login/index` 加入应用的 `pages` 列表。
+
+```ts
+import { createReactPage } from '../../lib/varo-react-page'
+import { LoginDemo } from './view'
+
+Page(createReactPage(LoginDemo))
+```
+
+`src/components/blocks/login-form.tsx` 具名导出 `LoginForm` 以及类型 `LoginFormProps`、`LoginCredentials`。所有 props 均可选：
+
+- `initialPhone` 默认 `''`，`initialRemember` 默认 `true`，可显式传 `false`。两者只在挂载时读取。切换身份时换一个 React `key` 重新挂载；普通重渲染不会重置草稿。
+- 表单控制两个 [VInput](/components/input#weapp-react) 和「记住我」`VSwitch`。号码是文本，只有提交值会去掉首尾空白。`type="password"` 只遮挡显示，密码保留全部空格。未传 `onSubmit`、号码去掉首尾空白后为空或密码为空字符串时不能提交。
+- 点提交 `VButton` 或在当前密码框按键盘确认，`onSubmit` 每次收到新的 `LoginCredentials`：`{ phone: string, password: string, remember: boolean }`。只有提供 `onForgotPassword` 才显示「忘记密码？」按钮，回调不带参数。提交和找回都会清空密码并丢弃旧密码框排队中的输入，保留号码和开关。内部 `tap`、`input`、`change` 不向外冒泡。
+- `disabled` 或 `loading` 锁定编辑、开关、提交和找回操作。页面控制 `loading` 和 `error`；失败时显示不含输入值的提示，解除锁定后重新输入示例文字再提交。`title`、`description`、`submitText`（默认「登录」）和 `className` 用于定制文案和外观。
 
 ## 1. 先分清分层
 
@@ -234,7 +300,9 @@ registry/blocks/status-filter/status-filter.vue
 - `docs`：文档路由
 - `platforms`：新增 profile 的显式准入列表；条目及每个传递依赖都必须准入，缺失时在写入前拒绝，不回退到 `weapp`
 
-安装 profile 包括 `h5`、`weapp`、`alipay`、`tt`、`xhs`、`donut-android`、`donut-ios`、`donut-ohos`；后六个仍为实验性，详见[支持边界](/guide/installation#安装-profile-与支持边界)。只有具备目标实现和验证证据后才能添加准入。原生 SFC 需按 [Wevu Registry](/guide/shadcn-mode) 全局加载全部已安装 `src/styles/*.css`，基础文件在前，不能局部导入。
+`h5` 和 `weapp` 是稳定 profile，`weapp-react` 等其余 profile 为实验性，详见[支持边界](/guide/installation#安装-profile-与支持边界)。只有具备目标实现和验证证据后才能添加准入。`weapp-react` 要在 `platforms` 中声明，并通过 `variants.react` 单独提供源码和依赖，不继承 Wevu 实现。
+
+Wevu SFC 需按 [Wevu Registry](/guide/shadcn-mode) 全局加载全部已安装 `src/styles/*.css`，基础文件在前，不能局部导入。
 
 ## 8. 补充双语文档
 
@@ -314,7 +382,7 @@ pnpm dlx shadcn-vue@latest add https://ui.example.com/r/status-filter.json
 
 导出要求文件内容为有效 UTF-8；非 UTF-8 字节会明确报错，不会被替换字符静默损坏。`add` 仍按原始字节复制二进制资源。安装与导出都会拒绝“同一路径既是文件又是其他文件的父目录”的冲突，包括仅大小写不同的路径冲突。
 
-每个精确 profile 必须分别导出。`meta.varo.target` 保留所选 profile，而文件按对应 renderer 选择；第三方安装器不会替你检查运行时，也不会把 Vue 转成 Wevu。消费工程仍需另行安装匹配依赖并接入完整样式。CLI API 调用方须使用 `await resolveRegistryItems(...)`，本地与远端解析均返回 Promise。原生编译成功只证明编译/产物，不证明真机或 Donut 宿主能力。
+每个精确 profile 必须分别导出。`meta.varo.target` 保留所选 profile，文件按该 profile 的源码映射选择；第三方安装器不会替你检查运行时或转换框架。消费工程仍需另行安装匹配依赖并接入完整样式。CLI API 调用方须使用 `await resolveRegistryItems(...)`，本地与远端解析均返回 Promise。原生编译成功只证明编译/产物，不证明真机或 Donut 宿主能力。
 
 ## 10. 贡献回 Varo
 
@@ -333,13 +401,13 @@ pnpm dlx shadcn-vue@latest add https://ui.example.com/r/status-filter.json
 
 ## 故障排查
 
-| 现象             | 处理                                                                       |
-| ---------------- | -------------------------------------------------------------------------- |
-| 依赖没装上       | 检查 `registryDependencies` 拼写，如 `components/select`                   |
-| 目标文件冲突     | 确认 `to` 路径；默认 no-clobber，覆盖需显式 force                          |
-| block 难复用     | 把远程数据/权限/埋点移到业务 wrapper                                       |
-| 小程序不可用     | 提供真实 Wevu SFC 与原生依赖，检查 profile 准入和全局样式；不能只改 target |
-| 单测过但安装失败 | 用 packed CLI + 临时 fixture 复现，检查 files 映射                         |
+| 现象             | 处理                                                            |
+| ---------------- | --------------------------------------------------------------- |
+| 依赖没装上       | 检查 `registryDependencies` 拼写，如 `components/select`        |
+| 目标文件冲突     | 确认 `to` 路径；默认 no-clobber，覆盖需显式 force               |
+| block 难复用     | 把远程数据/权限/埋点移到业务 wrapper                            |
+| 小程序不可用     | 按 profile 提供 Wevu SFC 或 React TSX，检查准入、依赖和全局样式 |
+| 单测过但安装失败 | 用 packed CLI + 临时 fixture 复现，检查 files 映射              |
 
 ## 安装现有 block
 

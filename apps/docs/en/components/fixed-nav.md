@@ -98,3 +98,37 @@ When `visible` is omitted (`null` at native initialization), the component start
 | `select`         | H5: `(item, index)`; Wevu: one `[item, index]` tuple | Selected item and zero-based index |
 
 Selecting an item does not navigate or close the list. Handle the action in the parent and set `visible` to `false` if the list should close.
+
+## WeChat Mini Program React
+
+Load global styles as described in [React setup](/en/guide/installation#weapp-react). The trigger remains fixed by default. Register [varoReactHosts()](/en/guide/installation#weapp-react-hosts) once for `draggable`. For editable source run `varo add --target weapp-react fixed-nav` and import from `src/components/ui/fixed-nav`. npm example:
+
+```tsx
+import { VFixedNav } from '@varo-ui/react'
+import { Text } from '@weapp-vite/react'
+import { useState } from 'react'
+
+export function Shortcuts() {
+  const [open, setOpen] = useState(false)
+  const [place, choose] = useState('East')
+  return (
+    <>
+      <Text>{place}</Text>
+      <VFixedNav
+        draggable
+        activeText="Place"
+        visible={open}
+        onVisibleChange={setOpen}
+        navList={[{ text: 'East' }, { text: 'West' }]}
+        onSelect={(item) => { choose(item.text); setOpen(false) }}
+      />
+    </>
+  )
+}
+```
+
+`visible` / `defaultVisible` control expansion. `onSelect(item, index)` only reports selection. `disabled` disables the trigger, actions and dragging. `id`, `className` and `style` apply to the root.
+
+In draggable mode `position` sets the initial side. Drag the 88 × 44 px trigger and release to dock to the nearest left or right edge without toggling the list. Set `snap={false}` for free placement. `dragPosition`, `defaultDragPosition` and `onDragPositionChange` follow [Drag](/en/components/drag)'s controlled position, uncontrolled initial position and release callback, independently of expansion.
+
+Default bounds use the [`createReactPage`](/en/guide/installation#weapp-react-page) window with 12 px on the sides and top and 72 px below. Set `dragBounds` to `{ left, right, top, bottom }` in viewport px for the trigger's top-left corner to skip the window subscription. Use a short label, avoid transformed ancestors and reserve space for custom bars and safe areas as needed.

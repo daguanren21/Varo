@@ -1,0 +1,23 @@
+{
+  "name": "search-suggestions",
+  "type": "component",
+  "title": "VSearchSuggestions",
+  "description": "Controlled WeChat React suggestions and recent searches with an opt-in, in-memory search history Hook.",
+  "docs": "/components/search-suggestions",
+  "exportName": "VSearchSuggestions",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/highlight"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/search-suggestions/react.tsx", "to": "src/components/ui/search-suggestions.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/search-suggestions/react.css", "to": "src/styles/varo-search-suggestions.css" }
+      ]
+    }
+  }
+}

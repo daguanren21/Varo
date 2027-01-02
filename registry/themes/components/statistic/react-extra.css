@@ -1,0 +1,57 @@
+.varo-statistic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--varo-ui-text);
+}
+
+.varo-statistic.varo-tone-primary {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-statistic.varo-tone-success {
+  color: var(--varo-ui-success-text);
+}
+
+.varo-statistic.varo-tone-warning {
+  color: var(--varo-ui-warning-text);
+}
+
+.varo-statistic.varo-tone-danger {
+  color: var(--varo-ui-danger-text);
+}
+
+.varo-statistic__title,
+.varo-statistic__prefix,
+.varo-statistic__value,
+.varo-statistic__suffix,
+.varo-statistic__description,
+.varo-statistic__loading {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.varo-statistic__title,
+.varo-statistic__description,
+.varo-statistic__loading {
+  flex-basis: 100%;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-statistic__value {
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.varo-statistic__description {
+  font-size: 12px;
+}

@@ -9,7 +9,8 @@ const copy = locale === 'zh'
   ? {
       contract: 'Registry 源码覆盖',
       h5Registry: 'H5 组件族',
-      weappRegistry: '原生组件族',
+      weappRegistry: 'Wevu 组件族',
+      reactRegistry: 'React 组件族',
       nativeSfc: '原生 SFC 文件',
       profiles: '安装 profiles',
       source: '根据实际 Registry 清单生成，不再手工维护组件计数。',
@@ -19,7 +20,8 @@ const copy = locale === 'zh'
   : {
       contract: 'Registry source coverage',
       h5Registry: 'H5 families',
-      weappRegistry: 'Native families',
+      weappRegistry: 'Wevu families',
+      reactRegistry: 'WeChat React families',
       nativeSfc: 'Native SFC files',
       profiles: 'Install profiles',
       source: 'Generated from authored Registry manifests, without hand-maintained counts.',
@@ -29,8 +31,9 @@ const copy = locale === 'zh'
 const components = Object.values(catalog.components)
 const experimental = Object.values(catalog.profiles).filter(profile => profile.maturity === 'experimental')
 const metrics = [
-  { label: copy.h5Registry, value: components.filter(item => item.targets.includes('h5')).length },
-  { label: copy.weappRegistry, value: components.filter(item => item.targets.includes('weapp')).length },
+  { label: copy.h5Registry, value: components.filter(item => item.targets.some(target => target === 'h5')).length },
+  { label: copy.weappRegistry, value: components.filter(item => item.targets.some(target => target === 'weapp')).length },
+  { label: copy.reactRegistry, value: components.filter(item => item.platforms.includes('weapp-react')).length },
   { label: copy.nativeSfc, value: new Set(components.flatMap(item => item.nativeFiles.map(file => file.from))).size },
   { label: copy.profiles, value: Object.keys(catalog.profiles).length },
 ]
@@ -75,7 +78,7 @@ const metrics = [
 
 .registry-coverage-evidence__metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 10px;
 }
 
@@ -118,6 +121,10 @@ const metrics = [
 @media (max-width: 640px) {
   .registry-coverage-evidence__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .registry-coverage-evidence__metrics article:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 </style>

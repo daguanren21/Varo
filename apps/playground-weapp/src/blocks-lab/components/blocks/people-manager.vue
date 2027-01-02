@@ -2,7 +2,7 @@
 import type { ManagedPerson, PeopleFilter, PeopleIntent, PersonMutation } from './people-manager-actions'
 import { computed } from 'wevu'
 import VButton from '../../../components/ui/v-button.vue'
-import { canRequestPerson } from './people-manager-actions'
+import { canRequestPerson, hasPersonDetailGrant } from './people-manager-actions'
 
 defineOptions({
   properties: {
@@ -14,10 +14,18 @@ const props = withDefaults(defineProps<{ people: ManagedPerson[], filters: Peopl
 const emit = defineEmits<{ intent: [intent: PeopleIntent] }>()
 const blocked = computed(() => props.loading || props.disabled)
 const choices = computed(() => props.filters.map(filter => ({ ...filter, selected: filter.id === props.filter, label: `People: ${filter.label}`, locked: blocked.value || !!filter.disabled || filter.id === props.filter })))
-const rows = computed(() => props.people.map(person => ({ ...person, detailLabel: `Details for ${person.name}`, detailDisabled: person.id === props.detailId || !canRequestPerson(person, { action: 'detail', id: person.id }, blocked.value) })))
+const rows = computed(() => props.people.map(person => ({
+  id: person.id,
+  name: person.name,
+  roleLabel: person.roleLabel,
+  statusLabel: person.statusLabel,
+  error: person.error,
+  detailLabel: `Details for ${person.name}`,
+  detailDisabled: person.id === props.detailId || !canRequestPerson(person, { action: 'detail', id: person.id }, blocked.value),
+})))
 const detail = computed(() => {
   const person = props.people.find(item => item.id === props.detailId)
-  if (!person || !person.canDetail) { return undefined }
+  if (!person || !hasPersonDetailGrant(person)) { return undefined }
   return {
     ...person,
     approveLabel: `Approve ${person.name}`,
@@ -30,7 +38,8 @@ const detail = computed(() => {
 })
 function request(intent: PersonMutation) {
   const person = props.people.find(item => item.id === intent.id)
-  if (!person || !canRequestPerson(person, intent, blocked.value) || (intent.action === 'detail' && intent.id === props.detailId)) { return }
+  if (!person || !hasPersonDetailGrant(person) || !canRequestPerson(person, intent, blocked.value)) { return }
+  if (intent.action === 'detail' ? intent.id === props.detailId : intent.id !== props.detailId) { return }
   emit('intent', intent)
 }
 function selectFilter(id: string) {

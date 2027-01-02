@@ -1,0 +1,31 @@
+{
+  "name": "floating-panel",
+  "type": "component",
+  "title": "VFloatingPanel",
+  "description": "WeChat React bottom panel with a draggable handle, height detents and independent content scrolling.",
+  "docs": "/components/floating-panel",
+  "exportName": "VFloatingPanel",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "utils/react-host", "components/drag"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/floating-panel/react.tsx",
+          "to": "src/components/ui/floating-panel.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/floating-panel/react.css",
+          "to": "src/styles/varo-floating-panel.css"
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,25 @@
 {
   "name": "elevator",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/elevator/react.tsx",
+          "to": "src/components/ui/elevator.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/elevator/react.css",
+          "to": "src/styles/varo-elevator.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VElevator",
   "description": "Indexed navigation list for quickly jumping through grouped content.",

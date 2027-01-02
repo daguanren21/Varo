@@ -1,0 +1,54 @@
+.varo-steps .varo-steps__trigger {
+  row-gap: 3px;
+  overflow: visible;
+  line-height: 1.4;
+  white-space: normal;
+  border-radius: 0;
+}
+
+.varo-steps__trigger::after {
+  border: 0;
+}
+
+.varo-steps__line {
+  pointer-events: none;
+}
+
+.varo-steps__marker {
+  box-sizing: border-box;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-steps__title,
+.varo-steps__description {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.varo-steps__description {
+  font-size: 12px;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-steps__item.varo-status-current .varo-steps__title {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-steps__item.varo-disabled-true .varo-steps__title {
+  color: var(--varo-ui-text-muted);
+}
+
+.varo-steps.varo-direction-horizontal .varo-steps__marker {
+  margin-bottom: 5px;
+}
+
+.varo-steps.varo-direction-vertical .varo-steps__trigger {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-content: start;
+}
+
+.varo-steps.varo-direction-vertical .varo-steps__marker {
+  grid-row: 1 / span 2;
+}

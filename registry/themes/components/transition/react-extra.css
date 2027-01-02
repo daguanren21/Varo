@@ -1,0 +1,24 @@
+.varo-transition {
+  opacity: 1;
+}
+
+.varo-transition--enter,
+.varo-transition--leave {
+  transition: opacity var(--varo-transition-duration) var(--varo-ui-motion-ease);
+}
+
+.varo-transition--enter-from,
+.varo-transition--leave {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.varo-transition--hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .varo-transition {
+    transition: none;
+  }
+}

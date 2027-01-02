@@ -61,7 +61,258 @@ function expectWrapperWithoutSemantics(host: HTMLElement) {
   expect(host.getAttributeNames().filter(name => name.startsWith('aria-'))).toEqual([])
 }
 
+describe('native swiper', () => {
+  afterEach(() => { vi.useRealTimers() })
+
+  it('exposes slotted content, bounds programmatic updates and reconciles dynamic items', async () => {
+    const change = vi.fn()
+    const { page, reportError } = mountNative(`
+      <swiper aria-label="{{label}}" current="{{index}}" indicator-dots bindchange="change">
+        <swiper-item wx:for="{{slides}}" wx:key="id" item-id="{{item.id}}" aria-label="{{item.name}}">
+          <view><text>{{item.name}}</text></view>
+        </swiper-item>
+      </swiper>
+    `, { label: 'Gallery', index: 1, slides: [{ id: 'a', name: 'First' }, { id: 'b', name: 'Second' }] }, { change })
+    const host = document.querySelector<HTMLElement>('wx-swiper')!
+    const activeItem = () => host.querySelector('wx-swiper-item[aria-hidden="false"]')
+    const dots = host.querySelector('.varo-native-swiper__dots')!
+    expect(host.getAttribute('aria-label')).toBe('Gallery')
+    expect(host.tabIndex).toBe(0)
+    expect(activeItem()?.getAttribute('aria-label')).toBe('Second')
+    expect(activeItem()?.querySelector('wx-view > wx-text')?.textContent).toBe('Second')
+    expect(host.querySelector('wx-swiper-item[inert]')?.textContent).toBe('First')
+    expect(dots.children[1]?.getAttribute('aria-current')).toBe('true')
+    page.setData({ index: -1, label: 'Updated' })
+    expect(activeItem()?.textContent).toBe('First')
+    expect(host.getAttribute('aria-label')).toBe('Updated')
+    page.setData({ index: 8 })
+    expect(activeItem()?.textContent).toBe('Second')
+    page.setData({ slides: [] })
+    await Promise.resolve()
+    expect(activeItem()).toBeNull()
+    expect(host.tabIndex).toBe(-1)
+    page.setData({ slides: [{ id: 'c', name: 'Only' }] })
+    await Promise.resolve()
+    expect(activeItem()?.textContent).toBe('Only')
+    expect(dots.childElementCount).toBe(0)
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(change).not.toHaveBeenCalled()
+    page.setData({ slides: [{ id: 'c', name: 'Only' }, { id: 'd', name: 'New' }, { id: 'e', name: 'Last' }], index: 0 })
+    await Promise.resolve()
+    expect(dots.childElementCount).toBe(3)
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { current: 1, source: 'touch', currentItemId: 'd' } }))
+    expect(reportError).not.toHaveBeenCalled()
+  })
+
+  it.each(['pointer', 'touch'])('tracks %s drags without intercepting page scroll, canceled gestures or bounds', (source) => {
+    const change = vi.fn()
+    const { page } = mountNative(`
+      <swiper bindchange="change" vertical="{{vertical}}" circular="{{loop}}">
+        <swiper-item item-id="one"><view>One</view></swiper-item><swiper-item item-id="two"><view>Two</view></swiper-item>
+      </swiper>
+    `, { vertical: false, loop: false }, { change })
+    const host = document.querySelector<HTMLElement>('wx-swiper')!
+    function swipe(x: number, y: number, cancel = false) {
+      const target = host.querySelector<HTMLElement>('wx-swiper-item[aria-hidden="false"] > wx-view')!
+      function send(phase: 'start' | 'move' | 'end' | 'cancel', clientX: number, clientY: number) {
+        const options = { bubbles: true, cancelable: true, clientX, clientY }
+        const point: Touch = { identifier: 2, target, clientX, clientY, pageX: clientX, pageY: clientY, screenX: clientX, screenY: clientY, force: 1, radiusX: 1, radiusY: 1, rotationAngle: 0 }
+        return target.dispatchEvent(source === 'pointer'
+          ? new PointerEvent({ start: 'pointerdown', move: 'pointermove', end: 'pointerup', cancel: 'pointercancel' }[phase], { ...options, pointerId: 2, pointerType: 'mouse' })
+          : new TouchEvent(`touch${phase}`, { ...options, touches: phase === 'end' || phase === 'cancel' ? [] : [point], changedTouches: [point] }))
+      }
+      send('start', 100, 100)
+      const allowed = send('move', 100 + x, 100 + y)
+      send(cancel ? 'cancel' : 'end', 100 + x, 100 + y)
+      return allowed
+    }
+    expect(swipe(5, -90)).toBe(true)
+    swipe(80, 5)
+    swipe(-80, 0, true)
+    expect(change).not.toHaveBeenCalled()
+    expect(swipe(-80, 5)).toBe(false)
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { current: 1, source: 'touch', currentItemId: 'two' } }))
+    swipe(-80, 0)
+    page.setData({ vertical: true, loop: true })
+    expect(swipe(-80, 5)).toBe(true)
+    expect(change).toHaveBeenCalledOnce()
+    expect(swipe(5, -80)).toBe(false)
+    expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ detail: { current: 0, source: 'touch', currentItemId: 'one' } }))
+    expect(change).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives a diagonal swipe to the carousel without swallowing the next vertical refresh', () => {
+    const change = vi.fn()
+    const refresh = vi.fn()
+    mountNative(`
+      <scroll-view scroll-y refresher-enabled refresher-threshold="45" bindrefresherrefresh="refresh">
+        <swiper bindchange="change" duration="0">
+          <swiper-item>Lake</swiper-item><swiper-item>Town</swiper-item>
+        </swiper>
+      </scroll-view>
+    `, {}, { change, refresh })
+    function pull(id: number, x: number, y: number) {
+      const target = document.querySelector('wx-swiper-item[aria-hidden="false"]')!
+      for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+        target.dispatchEvent(new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: id,
+          pointerType: 'mouse',
+          clientX: type === 'pointerdown' ? 0 : x,
+          clientY: type === 'pointerdown' ? 0 : y,
+        }))
+      }
+    }
+    pull(1, -190, 115)
+    expect(change).toHaveBeenCalledOnce()
+    expect(refresh).not.toHaveBeenCalled()
+    pull(2, 4, 145)
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(change).toHaveBeenCalledOnce()
+  })
+
+  it('isolates nested swipers, follows vertical keys and suppresses disabled gestures', () => {
+    const outer = vi.fn()
+    const inner = vi.fn()
+    const { page } = mountNative(`
+      <swiper bindchange="outer">
+        <swiper-item><swiper vertical circular aria-disabled="{{disabled}}" bindchange="inner">
+          <swiper-item>One</swiper-item><swiper-item item-id="last">Two</swiper-item>
+        </swiper></swiper-item>
+        <swiper-item>Outer</swiper-item>
+      </swiper>
+    `, { disabled: false }, { outer, inner })
+    const host = document.querySelector<HTMLElement>('wx-swiper wx-swiper')!
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(inner).not.toHaveBeenCalled()
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    expect(inner).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { current: 1, source: 'touch', currentItemId: 'last' } }))
+    page.setData({ disabled: true })
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    expect(inner).toHaveBeenCalledOnce()
+    expect(outer).not.toHaveBeenCalled()
+  })
+
+  it('lets the innermost swiper own a contact even when both browser event streams fire', () => {
+    const outer = vi.fn()
+    const inner = vi.fn()
+    mountNative(`
+      <swiper bindchange="outer">
+        <swiper-item><swiper circular bindchange="inner">
+          <swiper-item><view>One</view></swiper-item><swiper-item item-id="b">Two</swiper-item>
+        </swiper></swiper-item>
+        <swiper-item>Outer</swiper-item>
+      </swiper>
+    `, {}, { outer, inner })
+    const target = document.querySelector<HTMLElement>('wx-swiper wx-swiper wx-view')!
+    for (const [pointer, touch, x] of [['pointerdown', 'touchstart', 120], ['pointermove', 'touchmove', 50], ['pointerup', 'touchend', 40]] as const) {
+      const point: Touch = { identifier: 2, target, clientX: x, clientY: 10, pageX: x, pageY: 10, screenX: x, screenY: 10, force: 1, radiusX: 1, radiusY: 1, rotationAngle: 0 }
+      target.dispatchEvent(new PointerEvent(pointer, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: 10 }))
+      target.dispatchEvent(new TouchEvent(touch, { bubbles: true, touches: touch === 'touchend' ? [] : [point], changedTouches: [point] }))
+    }
+    expect(inner).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { current: 1, source: 'touch', currentItemId: 'b' } }))
+    expect(outer).not.toHaveBeenCalled()
+  })
+
+  it('settles just the last controlled destination without a gesture change', () => {
+    vi.useFakeTimers()
+    const change = vi.fn()
+    const finish = vi.fn()
+    const { page } = mountNative(`
+      <swiper current="{{index}}" duration="60" bindchange="change" bindanimationfinish="finish">
+        <swiper-item item-id="a">One</swiper-item><swiper-item item-id="b">Two</swiper-item>
+      </swiper>
+    `, { index: 0 }, { change, finish })
+    page.setData({ index: 1 })
+    vi.advanceTimersByTime(30)
+    page.setData({ index: 0 })
+    vi.advanceTimersByTime(60)
+    expect(change).not.toHaveBeenCalled()
+    expect(finish).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { current: 0, source: '', currentItemId: 'a' } }))
+  })
+
+  it('finishes acknowledged autoplay changes once and cancels outstanding work on removal', () => {
+    vi.useFakeTimers()
+    const change = vi.fn(() => { page.setData({ index: 1 }) })
+    const finish = vi.fn()
+    const { page } = mountNative(`
+      <swiper wx:if="{{show}}" autoplay circular current="{{index}}" interval="100" duration="40" bindchange="change" bindanimationfinish="finish">
+        <swiper-item item-id="one">One</swiper-item><swiper-item item-id="two">Two</swiper-item>
+      </swiper>
+    `, { show: true, index: 0 }, { change, finish })
+    const host = document.querySelector<HTMLElement>('wx-swiper')!
+    vi.advanceTimersByTime(100)
+    const detail = { current: 1, source: 'autoplay', currentItemId: 'two' }
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail }))
+    expect(finish).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(40)
+    expect(finish).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail }))
+    vi.advanceTimersByTime(60)
+    expect(change).toHaveBeenCalledTimes(2)
+    page.setData({ show: false })
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    vi.advanceTimersByTime(500)
+    expect(change).toHaveBeenCalledTimes(2)
+    expect(finish).toHaveBeenCalledOnce()
+  })
+})
+
 describe('native control semantic ownership', () => {
+  it('confirms searches once after composition ends and never while choosing IME candidates', () => {
+    const confirm = vi.fn()
+    const { page } = mountNative(
+      '<input confirm-type="search" aria-label="Search" disabled="{{locked}}" bindconfirm="confirm" />',
+      { locked: false },
+      { confirm },
+    )
+    const input = document.querySelector<HTMLInputElement>('wx-input > input')!
+    expect(input.enterKeyHint).toBe('search')
+    const enter = (isComposing: boolean) => input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+      isComposing,
+    }))
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    input.value = 'yu'
+    expect(enter(false)).toBe(true)
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    expect(enter(true)).toBe(true)
+    expect(confirm).not.toHaveBeenCalled()
+    input.value = '雨伞'
+    expect(enter(false)).toBe(false)
+    page.setData({ locked: true })
+    enter(false)
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { value: '雨伞' } }))
+  })
+
+  it('emits numeric slider previews and commits once, reflects updates and blocks disabled changes', () => {
+    const changing = vi.fn()
+    const change = vi.fn()
+    const { page } = mountNative(
+      '<slider min="-2" max="12" step="2" value="{{value}}" disabled="{{locked}}" show-value aria-label="Distance" bindchanging="changing" bindchange="change" />',
+      { value: 2, locked: false },
+      { changing, change },
+    )
+    const input = document.querySelector<HTMLInputElement>('wx-slider > input')!
+    expect(input.getAttribute('aria-label')).toBe('Distance')
+    expect([input.type, input.min, input.max, input.step, input.value]).toEqual(['range', '-2', '12', '2', '2'])
+    input.value = '8'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(changing).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { value: 8 } }))
+    expect(change).not.toHaveBeenCalled()
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { value: 8 } }))
+    page.setData({ value: 4, locked: true })
+    expect(document.querySelector('wx-slider > output')?.textContent).toBe('4')
+    input.value = '10'
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(input.value).toBe('4')
+    expect(change).toHaveBeenCalledOnce()
+  })
+
   it('delivers one pointer activation after disposing and remounting a backend', () => {
     mountNative('<button bindtap="tap">Old</button>', {}, { tap: vi.fn() })
     active!.root.release()

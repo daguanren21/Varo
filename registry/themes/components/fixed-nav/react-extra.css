@@ -1,0 +1,75 @@
+.varo-fixed-nav {
+  /* Clear the fixed 56px tabbar and retain the 16px edge gap. */
+  bottom: 72px;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+.varo-fixed-nav .varo-fixed-nav__trigger {
+  width: auto;
+  padding: 8px 14px;
+  margin: 0;
+}
+
+.varo-fixed-nav__list {
+  width: 224px;
+  height: auto;
+  overflow-y: auto;
+}
+
+.varo-fixed-nav .varo-fixed-nav__item {
+  width: 100%;
+  height: auto;
+  padding: 8px 14px;
+}
+
+.varo-fixed-nav__text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.varo-fixed-nav__badge {
+  box-sizing: border-box;
+  max-width: 40%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.varo-fixed-nav.varo-disabled-true {
+  opacity: 0.55;
+}
+
+.varo-fixed-nav.varo-fixed-nav--drag,
+.varo-fixed-nav.varo-fixed-nav--drag.varo-position-left {
+  inset: 0 auto auto 0;
+  width: 88px;
+  height: 44px;
+}
+
+.varo-fixed-nav--drag .varo-fixed-nav__trigger {
+  width: 100%;
+  height: 44px;
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.varo-fixed-nav--drag .varo-fixed-nav__list {
+  position: absolute;
+  right: 0;
+  bottom: 52px;
+  max-width: min(224px, var(--varo-nav-x) + 88px);
+  max-height: min(50vh, var(--varo-nav-y) - 8px);
+}
+
+.varo-fixed-nav--drag.varo-position-left .varo-fixed-nav__list {
+  right: auto;
+  left: 0;
+  max-width: min(224px, 100vw - var(--varo-nav-x));
+}
+
+.varo-fixed-nav--drag.varo-nav-below .varo-fixed-nav__list {
+  top: 52px;
+  bottom: auto;
+  max-height: min(50vh, 100vh - var(--varo-nav-y) - 52px);
+}

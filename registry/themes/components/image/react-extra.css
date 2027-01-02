@@ -1,0 +1,11 @@
+/* The React frame also owns the placeholder so its text fits inside a nested swiper. */
+.varo-image.varo-image__placeholder {
+  position: relative;
+  inset: auto;
+}
+
+.varo-image__loading > .varo-image__img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}

@@ -1,6 +1,25 @@
 {
   "name": "input",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/input/react.tsx",
+          "to": "src/components/ui/input.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/input/react.css",
+          "to": "src/styles/varo-input.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VInput",
   "description": "Mobile text input with clear, prefix, suffix, validation, and controlled value states.",

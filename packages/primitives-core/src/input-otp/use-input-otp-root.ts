@@ -11,27 +11,28 @@ function normalizeLength(value: number | undefined) {
   return Math.max(1, Math.trunc(value))
 }
 
-function matchesPattern(value: string, pattern: InputOtpPattern | undefined) {
-  if (!pattern) {
-    return true
-  }
-
-  const expression = pattern instanceof RegExp ? pattern : new RegExp(pattern)
-  expression.lastIndex = 0
-  return expression.test(value)
-}
-
 function normalizeValue(value: string, length: number, pattern: InputOtpPattern | undefined) {
-  return [...value]
-    .filter(character => matchesPattern(character, pattern))
-    .slice(0, length)
-    .join('')
+  // Only stateful expressions need a private cursor for per-character tests.
+  const expression = pattern instanceof RegExp && !pattern.global && !pattern.sticky
+    ? pattern
+    : pattern && new RegExp(pattern)
+  let text = ''
+  let count = 0
+  for (const character of value) {
+    if (expression) {
+      if (expression.global || expression.sticky) { expression.lastIndex = 0 }
+      if (!expression.test(character)) { continue }
+    }
+    text += character
+    count++
+    if (count === length) { break }
+  }
+  return { text, count }
 }
 
 export function useInputOtpRoot(options: InputOtpRootOptions = {}): UseInputOtpRootResult {
   const runtime = resolveReactiveRuntime(options.runtime)
   const length = runtime.computed(() => normalizeLength(options.length?.value)) as Ref<number>
-  const pattern = runtime.computed(() => options.pattern?.value) as Ref<InputOtpPattern | undefined>
   const inputMode = runtime.computed(() => options.inputMode?.value ?? 'numeric')
   const disabled = runtime.computed(() => options.disabled?.value ?? false) as Ref<boolean>
   const invalid = runtime.computed(() => options.invalid?.value ?? false) as Ref<boolean>
@@ -40,34 +41,38 @@ export function useInputOtpRoot(options: InputOtpRootOptions = {}): UseInputOtpR
   const valueState = useControllableState({
     controlled: options.valueControlled,
     runtime,
-    defaultValue: normalizeValue(options.defaultValue ?? '', length.value, pattern.value),
+    defaultValue: options.defaultValue ?? '',
     value: options.value,
     onUpdate: options.onValueChange,
   })
   const focused = runtime.ref(false)
-  const activeIndex = runtime.computed(() => Math.min(valueState.current.value.length, length.value)) as Ref<number>
-  const complete = runtime.computed(() => valueState.current.value.length === length.value) as Ref<boolean>
+  // A controlled snapshot or a new length/pattern can change the visible code
+  // without an input event. Project it without writing back to the caller.
+  const current = runtime.computed(() => normalizeValue(valueState.current.value ?? '', length.value, options.pattern?.value))
+  const activeIndex = runtime.computed(() => current.value.count)
+  const complete = runtime.computed(() => activeIndex.value === length.value)
 
   function setValue(value: string) {
     if (!interactive.value) {
       return false
     }
 
-    const nextValue = normalizeValue(value, length.value, pattern.value)
-    if (nextValue === valueState.current.value) {
+    const limit = length.value
+    const next = normalizeValue(value, limit, options.pattern?.value)
+    if (next.text === current.value.text) {
       return false
     }
 
-    valueState.current.value = nextValue
-    if (nextValue.length === length.value) {
-      options.onComplete?.(nextValue)
+    valueState.current.value = next.text
+    if (next.count === limit) {
+      options.onComplete?.(next.text)
     }
     return true
   }
 
   return {
     state: {
-      value: valueState.current,
+      value: runtime.computed({ get: () => current.value.text, set: setValue }),
       length,
       activeIndex,
       complete,
@@ -130,9 +135,6 @@ export function useInputOtpRoot(options: InputOtpRootOptions = {}): UseInputOtpR
         },
         get 'inputmode'() {
           return inputMode.value
-        },
-        get 'maxlength'() {
-          return length.value
         },
         get 'readonly'() {
           return readonly.value || undefined

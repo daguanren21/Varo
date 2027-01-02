@@ -6,6 +6,8 @@ Registry 样式源码位于 `registry/themes/**/*`，由组件 manifest 声明�
 
 ## H5 基础接入
 
+H5 使用包根入口，应用需安装 `vue`。Vue 是可选 peer；小程序使用 `@varo-ui/theme/weapp`，不需要安装 Vue。
+
 ```ts
 import { createTheme, VaroConfigProvider } from '@varo-ui/theme'
 import { createApp } from 'vue'
@@ -106,6 +108,37 @@ const activeTheme = shallowRef(createTheme({
 ```
 
 用新的 `ThemeDefinition` 替换 `activeTheme.value`，Provider 会重算内联 CSS 变量，子树中的 Varo 组件随即继承更新。多页面应用将 Provider 放在共享页面壳中，不要在 App 生命周期中操作样式。
+
+## 微信小程序 React {#weapp-react}
+
+已有 `VThemeProvider` 可通过 `config` 传入 `{ locale: 'en-US', size: 'lg' }`。只需文案、尺寸或减少动效时用 [VConfigProvider](/components/config-provider)，不必创建主题。
+
+按[微信 React 接入说明](/guide/installation#weapp-react)加载全局样式。可编辑源码用 `varo add --target weapp-react theme-provider` 安装，从 `src/components/ui/theme-provider` 导入；npm 用法如下：
+
+```tsx
+import { createTheme, VButton, VThemeProvider } from '@varo-ui/react'
+import { useState } from 'react'
+
+const day = createTheme({
+  primary: '#07c160',
+  success: '#13b248',
+  warning: '#fa9200',
+  error: '#eb3437',
+  neutral: '#303133'
+})
+const night = createTheme({ ...day.seed, mode: 'dark' })
+
+export function ReadingPanel() {
+  const [dark, setDark] = useState(false)
+  return (
+    <VThemeProvider theme={dark ? night : day} variables={{ '--varo-ui-button-radius': '20rpx' }}>
+      <VButton onClick={() => setDark(!dark)}>{dark ? '日间模式' : '夜间模式'}</VButton>
+    </VThemeProvider>
+  )
+}
+```
+
+`VThemeProvider` 占一层原生 `view`，只影响子树。替换 `theme` 或 `variables` 对象即可更新，移除覆盖项会恢复主题值。`variables` 的键为 CSS 自定义属性名，值为单个 CSS 值，不接受声明列表或 URL。显式 `style` 最后应用。此组件不需要宿主扩展插件。
 
 ## 暗色模式
 

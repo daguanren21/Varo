@@ -4,6 +4,24 @@
   "title": "Retail Filters",
   "description": "Controlled mobile product-filter Drawer with separate draft, reset, apply and cancel intents.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "components/button",
+        "components/checkbox",
+        "components/drawer",
+        "components/input-number",
+        "components/radio"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-filters/react.tsx", "to": "src/components/blocks/retail-filters.tsx" },
+        { "target": "weapp", "from": "registry/blocks/retail-filters/retail-filters.types.ts", "to": "src/components/blocks/retail-filters.types.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "weapp": ["wevu"] },
   "registryDependencies": ["components/button", "components/checkbox", "components/drawer", "components/input-number"],

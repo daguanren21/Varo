@@ -1,0 +1,31 @@
+{
+  "name": "image-preview",
+  "type": "component",
+  "title": "VImagePreview",
+  "description": "Full-screen WeChat React gallery with native swiping, pinch and double-tap zoom, navigation controls and per-image retry.",
+  "docs": "/components/image-preview",
+  "exportName": "VImagePreview",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "utils/react-host", "components/icon", "components/image", "components/swiper"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/image-preview/react.tsx",
+          "to": "src/components/ui/image-preview.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/image-preview/react.css",
+          "to": "src/styles/varo-image-preview.css"
+        }
+      ]
+    }
+  }
+}

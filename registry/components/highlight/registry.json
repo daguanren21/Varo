@@ -1,0 +1,23 @@
+{
+  "name": "highlight",
+  "type": "component",
+  "title": "VHighlight",
+  "description": "Literal, case-aware keyword highlighting using native WeChat React text nodes.",
+  "docs": "/components/highlight",
+  "exportName": "VHighlight",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/highlight/react.tsx", "to": "src/components/ui/highlight.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/highlight/react.css", "to": "src/styles/varo-highlight.css" }
+      ]
+    }
+  }
+}

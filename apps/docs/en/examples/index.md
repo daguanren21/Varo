@@ -25,7 +25,9 @@ Try H5 components and inspect native source and runtime screenshots here. Reposi
   </article>
 </div>
 
-Registry installation is the default path. Start with the [installation guide](/en/guide/installation), then generate source for the selected target.
+Registry installation is the default path. Start with the [installation guide](/en/guide/installation), then generate source for the selected target. For React on WeChat, use `weapp-react` to install editable TSX for [Retail Home](/en/components/product-card#retail-home), [Retail Category](/en/components/product-card#retail-category), [product list](/en/components/product-card#product-list), [product detail](/en/components/product-gallery#retail-product-detail), [cart](/en/components/cart-item#retail-cart), [checkout](/en/components/address-card#retail-checkout), [order list](/en/components/order-card#retail-order-list) and [member profile](/en/components/member-card#retail-profile).
+
+[Order Filter](/en/blocks/order-filter#order-filter-react) and [Profile Card](/en/blocks/profile-edit#profile-card-react) can each be installed without a host plugin at the page root. Register `varoReactHosts()` for password masking in [Login Form](/en/blocks/build-your-own#login-form-react) and native inputs in [Profile Edit](/en/blocks/profile-edit#profile-edit-react).
 
 ## H5 and Mini Program Live Previews
 
@@ -39,7 +41,7 @@ All **13 native Blocks** were recaptured on **2026-10-05** in the **375px WeChat
 
 H5 browser captures for the six dual-renderer Blocks were updated the same day. Selecting H5 changes the image, installation command and usage code together.
 
-Screenshots record only the captured version. They do not validate current source, another target's runtime, the six experimental profiles or devices. See [Installation](/en/guide/installation#install-profiles-and-support-boundaries) for current admission and compiler-check scope.
+Expand **Code** on Product List or any retail card, including Retail Home and Retail Category, and select **WeChat React** for the installation command and TSX example. The screenshot still shows Wevu. Screenshots record only the captured version, not another target's runtime or device behavior. See [Installation](/en/guide/installation#install-profiles-and-support-boundaries) for current admission and compiler-check scope.
 
 <MiniProgramBlocksGallery locale="en" />
 

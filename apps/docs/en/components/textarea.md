@@ -4,6 +4,20 @@
 
 <FormComponentDemo example="textarea" locale="en" />
 
+## React on WeChat {#weapp-react}
+
+Import `VTextarea` from `@varo-ui/react` or install it with `varo add --target weapp-react textarea`. Register [varoReactHosts()](/en/guide/installation#weapp-react-hosts).
+
+```tsx
+import { VTextarea } from '@varo-ui/react'
+
+export function Note() {
+  return <VTextarea label="Meeting notes" rows={3} maxLength={100} showWordLimit clearable />
+}
+```
+
+`confirmType` defaults to `return` for newlines. Choose `send`, `search`, `next`, `go` or `done` and handle confirmation with `onConfirm` for an action key. `adjustPosition`, `cursorSpacing`, `confirmHold`, `holdKeyboard` and `onKeyboardHeightChange` follow [VInput](/en/components/input#weapp-react). `onLineChange` reports line changes; its `height` describes the text, not the keyboard.
+
 ## Props
 
 Textarea reuses the `VInput` props and sets `type="textarea"` internally.

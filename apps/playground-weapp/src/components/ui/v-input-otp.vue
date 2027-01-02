@@ -86,27 +86,32 @@ const dataState = computed(() => {
   return currentComplete.value ? 'complete' : 'incomplete'
 })
 const inputType = computed(() => 'text')
-const cells = computed(() => Array.from({ length: currentLength.value }, (_, index) => {
-  const value = currentValue.value[index] || ''
-  return {
-    dataActive: String(currentFocused.value && currentActiveIndex.value === index),
-    dataFilled: String(Boolean(value)),
-    dataIndex: String(index),
-    displayValue: props.mask && value ? '•' : value,
-    index,
-    showSeparator: Boolean(props.separator) && index < currentLength.value - 1,
-  }
-}))
+const cells = computed(() => {
+  const characters = Array.from(currentValue.value)
+  return Array.from({ length: currentLength.value }, (_, index) => {
+    const value = characters[index] ?? ''
+    return {
+      dataActive: String(currentFocused.value && currentActiveIndex.value === index),
+      dataFilled: String(Boolean(value)),
+      dataIndex: String(index),
+      displayValue: props.mask && value ? '•' : value,
+      index,
+      showSeparator: Boolean(props.separator) && index < currentLength.value - 1,
+    }
+  })
+})
 const classes = computed(() => cn('varo-input-otp', props.className))
 
 function readInputValue(event: Event) {
   const miniEvent = event as Event & { detail?: { value?: string } }
   const input = event.target as HTMLInputElement | null
-  return miniEvent.detail?.value || input?.value || ''
+  return miniEvent.detail?.value ?? input?.value ?? ''
 }
 
 function handleInput(event: Event) {
   otp.events.input(readInputValue(event))
+  // A controlled owner can decline the proposal. Echo its current value until it updates.
+  return currentValue.value
 }
 
 function handleFocus(event: Event) {
@@ -142,7 +147,7 @@ function handleBlur(event: Event) {
       autocomplete="one-time-code"
       :disabled="props.disabled"
       :inputmode="props.inputMode"
-      :maxlength="currentLength"
+      :maxlength="-1"
       :readonly="props.readonly"
       :type="inputType"
       :value="currentValue"

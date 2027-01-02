@@ -1,0 +1,31 @@
+{
+  "name": "countdown",
+  "type": "component",
+  "title": "VCountDown",
+  "description": "WeChat React countdown with formatted time, pause, resume, reset, and a reusable hook.",
+  "docs": "/components/countdown",
+  "exportName": "VCountDown",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/countdown/react.tsx",
+          "to": "src/components/ui/countdown.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/countdown/react.css",
+          "to": "src/styles/varo-countdown.css"
+        }
+      ]
+    }
+  }
+}

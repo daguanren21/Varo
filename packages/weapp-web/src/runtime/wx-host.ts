@@ -19,9 +19,13 @@ function callback(options: Record<string, unknown> | undefined, name: string, va
   if (typeof handler === 'function') { Reflect.apply(handler, undefined, [value]) }
 }
 
+function networkType(isConnected: boolean) {
+  return isConnected ? 'unknown' : 'none'
+}
+
 export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: WxHostOptions) {
   const filePicker = createPreviewFilePicker()
-  const resizeListeners = new Set<(value: unknown) => void>()
+  let disposed = false
   const launchOptions = () => ({ path: pagePath, query })
   const windowInfo = () => ({
     pixelRatio: window.devicePixelRatio,
@@ -40,19 +44,97 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
     language: navigator.language,
     theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   })
-  const listeners = (set: Set<(value: unknown) => void>) => ({
-    add(value: unknown) {
-      if (typeof value !== 'function') { throw new TypeError('小程序事件监听器必须是函数') }
-      set.add(value as (value: unknown) => void)
-    },
-    remove(value?: unknown) {
-      if (value === undefined) { set.clear() }
-      else if (typeof value === 'function') { set.delete(value as (value: unknown) => void) }
-    },
+  const listeners = (events: string[], payload: (event: Event) => unknown) => {
+    const set = new Set<(value: unknown) => void>()
+    const emit = (event: Event) => {
+      const value = payload(event)
+      // Callbacks may remove or re-register themselves during this notification.
+      for (const listener of [...set]) {
+        if (set.has(listener)) { listener(value) }
+      }
+    }
+    return {
+      add(value: unknown) {
+        if (disposed) { return }
+        if (typeof value !== 'function') { throw new TypeError('小程序事件监听器必须是函数') }
+        if (!set.size) {
+          for (const event of events) { window.addEventListener(event, emit) }
+        }
+        set.add(value as (value: unknown) => void)
+      },
+      remove(value?: unknown) {
+        if (!set.size) { return }
+        if (value === undefined) { set.clear() }
+        else if (typeof value === 'function') { set.delete(value as (value: unknown) => void) }
+        if (!set.size) {
+          for (const event of events) { window.removeEventListener(event, emit) }
+        }
+      },
+    }
+  }
+  const resize = listeners(['resize'], () => ({ size: { windowWidth: window.innerWidth, windowHeight: window.innerHeight } }))
+  const network = listeners(['online', 'offline'], (event) => {
+    const isConnected = event.type === 'online'
+    return { networkType: networkType(isConnected), isConnected }
   })
-  const resize = listeners(resizeListeners)
+  let cancelScroll: (() => void) | undefined
+  const pageScrollTo = (value: unknown) => {
+    if (disposed) { return }
+    const options = asRecord(value)
+    const notify = (failure?: string) => {
+      const ok = failure === undefined
+      const result = { errMsg: ok ? 'pageScrollTo:ok' : `pageScrollTo:fail ${failure}` }
+      enqueue(() => {
+        if (disposed) { return }
+        try { callback(options, ok ? 'success' : 'fail', result) }
+        finally { if (!disposed) { callback(options, 'complete', result) } }
+      })
+    }
+    const scrollTop = options?.scrollTop
+    const duration = options?.duration === undefined ? 300 : options.duration
+    if (options?.selector !== undefined) { return notify('selector unsupported in Web Preview') }
+    if (typeof scrollTop !== 'number' || !Number.isFinite(scrollTop)) { return notify('scrollTop must be a finite number') }
+    if (typeof duration !== 'number' || !Number.isFinite(duration) || duration < 0) { return notify('duration must be a non-negative finite number') }
+
+    const from = window.scrollY
+    const reducedMotion = duration > 0 ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined
+    const start = window.performance.now()
+    let frame: number | undefined
+    const cancel = () => {
+      if (frame !== undefined) { window.cancelAnimationFrame(frame) }
+      if (!disposed) { notify('cancel') }
+    }
+    const advance = (now: number) => {
+      if (cancelScroll !== cancel) { return }
+      const elapsed = now - start
+      const done = elapsed >= duration || from === scrollTop || reducedMotion?.matches
+      let failure: string | undefined
+      try {
+        if (done || elapsed > 0) {
+          const top = done ? scrollTop : scrollTop + (from - scrollTop) * (1 - elapsed / duration) ** 3
+          window.scrollTo({ top, behavior: 'instant' })
+        }
+        if (!done && cancelScroll === cancel) {
+          frame = window.requestAnimationFrame(advance)
+          return
+        }
+      }
+      catch (error) {
+        failure = error instanceof Error ? error.message : String(error)
+      }
+      if (cancelScroll === cancel) {
+        cancelScroll = undefined
+        notify(failure)
+      }
+    }
+    const previous = cancelScroll
+    cancelScroll = cancel
+    previous?.()
+    advance(start)
+  }
   const supported: Record<string, unknown> = {
     chooseMessageFile: filePicker.chooseMessageFile,
+    pageScrollTo,
     getWindowInfo: windowInfo,
     getSystemInfoSync: systemInfo,
     getDeviceInfo: () => ({ platform: 'web', model: 'Varo Web Preview', system: navigator.userAgent }),
@@ -75,6 +157,18 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
         callback(options, 'complete', result)
       })
     },
+    getNetworkType: (value: unknown) => {
+      if (disposed) { return }
+      const options = asRecord(value)
+      enqueue(() => {
+        if (disposed) { return }
+        const result = { networkType: networkType(navigator.onLine), errMsg: 'getNetworkType:ok' }
+        try { callback(options, 'success', result) }
+        finally { if (!disposed) { callback(options, 'complete', result) } }
+      })
+    },
+    onNetworkStatusChange: network.add,
+    offNetworkStatusChange: network.remove,
     createCanvasContext: (canvasId: unknown, owner?: unknown) => {
       if (typeof canvasId !== 'string' || !canvasId) { throw new TypeError('wx.createCanvasContext 需要 canvasId') }
       return createPreviewCanvasContext(canvasId, owner)
@@ -102,17 +196,15 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
   }
   supported.canIUse = (name: unknown) => typeof name === 'string' && Object.hasOwn(supported, name)
 
-  const onResize = () => {
-    const value = { size: { windowWidth: window.innerWidth, windowHeight: window.innerHeight } }
-    for (const listener of resizeListeners) { listener(value) }
-  }
-  window.addEventListener('resize', onResize)
-
   return {
     wx: supported,
+    ownsImageUrl: filePicker.ownsImageUrl,
     dispose() {
-      window.removeEventListener('resize', onResize)
-      resizeListeners.clear()
+      disposed = true
+      cancelScroll?.()
+      cancelScroll = undefined
+      resize.remove()
+      network.remove()
       filePicker.dispose()
     },
   }

@@ -1,5 +1,25 @@
 {
   "name": "breadcrumb",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/breadcrumb/react.tsx",
+          "to": "src/components/ui/breadcrumb.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/breadcrumb/react.css",
+          "to": "src/styles/varo-breadcrumb.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VBreadcrumb",
   "description": "Hierarchical navigation trail with current page, links, and a customizable separator.",

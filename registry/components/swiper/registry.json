@@ -1,0 +1,31 @@
+{
+  "name": "swiper",
+  "type": "component",
+  "title": "VSwiper",
+  "description": "WeChat React carousel with native swipe gestures, autoplay and controlled slide selection.",
+  "docs": "/components/swiper",
+  "exportName": "VSwiper",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/swiper/react.tsx",
+          "to": "src/components/ui/swiper.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/swiper/react.css",
+          "to": "src/styles/varo-swiper.css"
+        }
+      ]
+    }
+  }
+}

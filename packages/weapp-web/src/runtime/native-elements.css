@@ -100,6 +100,21 @@ wx-textarea > .varo-native-textarea__control {
   resize: none;
 }
 
+wx-slider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+wx-slider > .varo-native-slider__control {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--varo-ui-primary, #07c160);
+}
+
 wx-label {
   box-sizing: border-box;
   display: inline;
@@ -213,6 +228,94 @@ wx-scroll-view[data-native-scrollbar='hidden'] {
 
 wx-scroll-view[data-native-scrollbar='hidden']::-webkit-scrollbar {
   display: none;
+}
+
+wx-swiper {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  height: 150px;
+  overflow: hidden;
+}
+
+wx-swiper:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+wx-swiper[data-native-swiper-axis] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+wx-swiper[data-native-swiper-axis='vertical'] {
+  touch-action: pan-x pinch-zoom;
+}
+
+wx-swiper > .varo-native-swiper__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition-timing-function: ease-out;
+  transition-property: transform;
+}
+
+.varo-native-swiper__track > wx-swiper-item {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
+}
+
+.varo-native-swiper__track > wx-swiper-item[aria-hidden='true']:not([data-native-swiper-side]) {
+  display: none;
+}
+
+.varo-native-swiper__track > wx-swiper-item[data-native-swiper-side='before'] {
+  transform: translateX(-100%);
+}
+
+.varo-native-swiper__track > wx-swiper-item[data-native-swiper-side='after'] {
+  transform: translateX(100%);
+}
+
+wx-swiper[vertical] > .varo-native-swiper__track > wx-swiper-item[data-native-swiper-side='before'] {
+  transform: translateY(-100%);
+}
+
+wx-swiper[vertical] > .varo-native-swiper__track > wx-swiper-item[data-native-swiper-side='after'] {
+  transform: translateY(100%);
+}
+
+wx-swiper > .varo-native-swiper__dots:not([hidden]) {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  pointer-events: none;
+}
+
+wx-swiper[vertical] > .varo-native-swiper__dots:not([hidden]) {
+  inset: 0 10px 0 auto;
+  flex-direction: column;
+}
+
+.varo-native-swiper__dots > span {
+  width: 6px;
+  height: 6px;
+  background: rgb(0 0 0 / 30%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 60%);
+}
+
+.varo-native-swiper__dots > [aria-current='true'] {
+  background: #000;
+  transform: scale(1.25);
 }
 
 wx-rich-text {

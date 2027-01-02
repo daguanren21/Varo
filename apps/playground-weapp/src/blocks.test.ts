@@ -4,13 +4,125 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { effectScope } from 'wevu'
 import { useApplicationBlocksDemo } from './blocks-lab/application/use-application-demo'
+import PeopleManager from './blocks-lab/components/blocks/people-manager.vue'
+import ScheduleCalendar from './blocks-lab/components/blocks/schedule-calendar.vue'
+import TaskBoard from './blocks-lab/components/blocks/task-board.vue'
 import LoginForm from './components/blocks/login-form.vue'
 import OrderFilter from './components/blocks/order-filter.vue'
 import ProductList from './components/blocks/product-list.vue'
 import ProfileCard from './components/blocks/profile-card.vue'
 import ProfileEdit from './components/blocks/profile-edit.vue'
+import VButton from './components/ui/v-button.vue'
 
 describe('installed weapp registry blocks', () => {
+  it('rejects queued card actions even after the original column and permissions return', async () => {
+    const columns = [{ id: 'todo', label: 'To do' }, { id: 'done', label: 'Done' }]
+    const card = { id: 'a', title: 'Map', columnId: 'todo', allowedDestinationIds: ['done'], canApprove: true }
+    const wrapper = mount(TaskBoard, { props: { columns, cards: [card] } })
+    const capture = (label: string) => wrapper.findAllComponents(VButton)
+      .find(button => button.props('ariaLabel') === label)!
+      .vm
+      .$
+      .vnode
+      .props!
+      .onClick as () => void
+    const oldSelect = capture('Inspect Map')
+    const oldApprove = capture('Approve Map')
+    const oldMove = capture('Move Map to Done')
+    await wrapper.setProps({ cards: [{ ...card, columnId: 'done', canApprove: false }] })
+    const blocked = capture('Approve Map')
+    await wrapper.setProps({ cards: [card] })
+    oldSelect()
+    oldMove()
+    oldApprove()
+    blocked()
+    expect(wrapper.emitted('intent')).toBeUndefined()
+    capture('Approve Map')()
+    capture('Move Map to Done')()
+    expect(wrapper.emitted('intent')).toEqual([
+      [{ action: 'approve', id: 'a', columnId: 'todo' }],
+      [{ action: 'move', id: 'a', fromColumnId: 'todo', toColumnId: 'done' }],
+    ])
+  })
+
+  it('drops retained date and slot callbacks after the original bindings are restored', async () => {
+    const date = '2028-02-29'
+    const wrapper = mount(ScheduleCalendar, { props: {
+      minDate: date,
+      maxDate: '2028-03-01',
+      viewDate: date,
+      selectedDate: '2028-03-01',
+      mode: 'day',
+      events: [{ id: 'a', date, label: 'Morning', available: true }],
+    } })
+    const capture = (label: string) => wrapper.findAllComponents(VButton)
+      .find(button => button.props('ariaLabel') === label)!
+      .vm
+      .$
+      .vnode
+      .props!
+      .onClick as () => void
+    const oldSlot = capture('Choose Morning')
+    const oldDate = capture(`Choose date ${date}`)
+    await wrapper.setProps({ disabledDates: [date] })
+    const lockedSlot = capture('Choose Morning')
+    await wrapper.setProps({ disabledDates: [] })
+    oldSlot()
+    oldDate()
+    lockedSlot()
+    expect(wrapper.emitted('intent')).toBeUndefined()
+    capture(`Choose date ${date}`)()
+    capture('Choose Morning')()
+    expect(wrapper.emitted('intent')).toEqual([[{ action: 'date', date }], [{ action: 'choose', date, id: 'a' }]])
+  })
+
+  it('withdraws a selectable slot when availability is no longer a boolean grant', async () => {
+    const date = '2028-02-29'
+    const slot = { id: 'a', date, label: 'Morning', available: true }
+    const wrapper = mount(ScheduleCalendar, { props: {
+      minDate: date,
+      maxDate: date,
+      viewDate: date,
+      selectedDate: date,
+      mode: 'day',
+      events: [slot],
+    } })
+    const choose = () => wrapper.findAll('.varo-button').find(button => button.text().includes('Choose slot'))!
+    expect(choose().attributes('disabled')).toBeUndefined()
+    // @ts-expect-error A service can send an invalid string instead of a boolean.
+    await wrapper.setProps({ events: [{ ...slot, available: 'false' }] })
+    expect(wrapper.text()).toContain('Unavailable')
+    expect(choose().attributes('disabled')).toBeDefined()
+    await choose().trigger('click')
+    expect(wrapper.emitted('intent')).toBeUndefined()
+  })
+
+  it('does not reveal a selected person when a service sends a string instead of a detail grant', async () => {
+    const person = {
+      id: 'one',
+      name: 'River',
+      detail: 'Private detail',
+      role: 'reader',
+      roleLabel: 'Reader',
+      status: 'active',
+      statusLabel: 'Active',
+      roleChoices: [],
+      statusChoices: [],
+      canApprove: false,
+      canRemove: false,
+      canDetail: true,
+    }
+    const wrapper = mount(PeopleManager, { props: { people: [person], filters: [], filter: '', detailId: person.id } })
+    expect(wrapper.text()).toContain(person.detail)
+    let detailReads = 0
+    const revoked = { ...person, canDetail: 'false', get detail() { detailReads++; return person.detail } }
+    // @ts-expect-error Exercise a malformed grant from an untyped service.
+    await wrapper.setProps({ people: [revoked] })
+    expect(detailReads).toBe(0)
+    expect(wrapper.text()).not.toContain(person.detail)
+    expect(wrapper.text()).toContain('Close person details')
+  })
+
   it('submits login credentials only after both fields are populated', async () => {
     const wrapper = mount(LoginForm)
     const inputs = wrapper.findAll('input')

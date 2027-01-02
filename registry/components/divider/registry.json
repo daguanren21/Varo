@@ -1,5 +1,25 @@
 {
   "name": "divider",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/divider/react.tsx",
+          "to": "src/components/ui/divider.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/divider/react.css",
+          "to": "src/styles/varo-divider.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VDivider",
   "description": "Horizontal or vertical separator with optional inset and label content.",

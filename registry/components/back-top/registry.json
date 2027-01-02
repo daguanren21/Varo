@@ -1,0 +1,31 @@
+{
+  "name": "back-top",
+  "type": "component",
+  "title": "VBackTop",
+  "description": "WeChat React back-to-top button with a page-local scroll threshold or an application-controlled scroll container.",
+  "docs": "/components/back-top",
+  "exportName": "VBackTop",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-page", "components/icon"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/back-top/react.tsx",
+          "to": "src/components/ui/back-top.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/back-top/react.css",
+          "to": "src/styles/varo-back-top.css"
+        }
+      ]
+    }
+  }
+}

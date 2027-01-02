@@ -1,5 +1,25 @@
 {
   "name": "side-navbar",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/side-navbar/react.tsx",
+          "to": "src/components/ui/side-navbar.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/side-navbar/react.css",
+          "to": "src/styles/varo-side-navbar.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VSideNavbar",
   "description": "Vertical side navigation with controlled active item state.",

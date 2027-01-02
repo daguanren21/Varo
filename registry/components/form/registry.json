@@ -1,6 +1,25 @@
 {
   "name": "form",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/form/react.tsx",
+          "to": "src/components/ui/form.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/form/react.css",
+          "to": "src/styles/varo-form.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VForm",
   "description": "Typed form and field controls with validation, status, and submit contracts.",

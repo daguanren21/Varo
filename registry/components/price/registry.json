@@ -1,0 +1,36 @@
+{
+  "name": "price",
+  "type": "component",
+  "title": "VPrice",
+  "description": "WeChat React amount display for decimal prices and integer cents, with grouping and original prices.",
+  "docs": "/components/price",
+  "exportName": "VPrice",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/price/react.tsx",
+          "to": "src/components/ui/price.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/price/price-format.ts",
+          "to": "src/components/ui/price-format.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/price/react.css",
+          "to": "src/styles/varo-price.css"
+        }
+      ]
+    }
+  }
+}

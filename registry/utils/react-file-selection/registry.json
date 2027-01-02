@@ -1,0 +1,25 @@
+{
+  "name": "react-file-selection",
+  "type": "util",
+  "title": "React file selection",
+  "description": "Shared WeChat file selection, pending request guards and controlled list updates for React components.",
+  "docs": "/components/uploader",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings"],
+      "registryDependencies": ["utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/react-file-selection/varo-file-selection.ts",
+          "to": "src/lib/varo-file-selection.ts"
+        }
+      ]
+    }
+  }
+}

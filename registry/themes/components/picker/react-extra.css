@@ -1,0 +1,75 @@
+.varo-picker {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.varo-picker.varo-picker-view {
+  background: var(--varo-ui-surface);
+  border: 0;
+  box-shadow: none;
+}
+
+.varo-picker__toolbar {
+  grid-column: 1 / -1;
+}
+
+.varo-picker__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.varo-picker__column {
+  max-height: min(36vh, 240px);
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+
+.varo-picker .varo-picker__option,
+.varo-picker .varo-picker__cancel,
+.varo-picker .varo-picker__confirm {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.varo-picker__option::after,
+.varo-picker__cancel::after,
+.varo-picker__confirm::after {
+  border: 0;
+}
+
+.varo-picker .varo-picker__confirm {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-picker .varo-picker__cancel {
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-picker .varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-picker .varo-picker__option.varo-active-true {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+}

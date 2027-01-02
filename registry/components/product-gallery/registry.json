@@ -1,0 +1,31 @@
+{
+  "name": "product-gallery",
+  "type": "component",
+  "title": "VProductGallery",
+  "description": "WeChat React product photos with native swiping, a position counter and synchronized full-screen preview.",
+  "docs": "/components/product-gallery",
+  "exportName": "VProductGallery",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/image", "components/image-preview", "components/swiper"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/product-gallery/react.tsx",
+          "to": "src/components/ui/product-gallery.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/product-gallery/react.css",
+          "to": "src/styles/varo-product-gallery.css"
+        }
+      ]
+    }
+  }
+}

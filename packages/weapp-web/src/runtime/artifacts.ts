@@ -10,7 +10,7 @@ export type NativeGlobals = Record<string, unknown>
 export type NativeModuleFactory = (require: NativeRequire, module: NativeModule, exports: Record<string, unknown>, globals: NativeGlobals) => void
 
 export interface NativeComponentArtifact {
-  config: Parameters<CodeSpace['addComponentStaticConfig']>[1]
+  config: Parameters<CodeSpace['addComponentStaticConfig']>[1] & { onReachBottomDistance?: number }
   template: template.ComponentTemplate
   styleScope: string
 }

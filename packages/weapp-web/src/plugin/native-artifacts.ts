@@ -53,6 +53,7 @@ interface SerializableStaticConfig {
   component?: boolean
   componentGenerics?: Record<string, true | { default?: string }>
   componentPlaceholder?: Record<string, string>
+  onReachBottomDistance?: number
   pureDataPattern?: string
   styleIsolation?: string
   usingComponents?: Record<string, string>
@@ -232,6 +233,14 @@ function parseStaticConfig(
   }
   const input = objectValue(parsed, path)
   const output: SerializableStaticConfig = {}
+  const windowConfig = path === 'app.json' && input.window !== undefined ? objectValue(input.window, `${path}.window`) : input
+  const distance = windowConfig.onReachBottomDistance
+  if (distance !== undefined) {
+    if (typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0) {
+      throw new TypeError(`[varo-native-artifacts] ${path}.onReachBottomDistance must be a non-negative number`)
+    }
+    output.onReachBottomDistance = distance
+  }
   if (input.component !== undefined) {
     if (typeof input.component !== 'boolean') { throw new TypeError(`[varo-native-artifacts] ${path}.component must be boolean`) }
     output.component = input.component
@@ -1008,6 +1017,11 @@ async function buildVirtualModule(
     globalUsingComponents[tag] = `/${resolveComponentKey('app', specifier)}`
   }
   const components = await collectComponents(reader, globalUsingComponents, pages)
+  if (appConfig.onReachBottomDistance !== undefined) {
+    for (const page of Object.values(pages)) {
+      components.get(page)!.config.onReachBottomDistance ??= appConfig.onReachBottomDistance
+    }
+  }
   const assets = new AssetRegistry(reader)
   const businessTemplateExpression = await compileBusinessTemplates(reader, assets, components, development, warn)
   const builtin = compileBuiltinTemplates(development, warn)

@@ -121,6 +121,37 @@ describe('third-party registries', () => {
     expect(readdirSync(projectRoot)).toEqual(['src'])
   })
 
+  it('loads only the selected React files and dependencies from a remote canonical manifest', async () => {
+    const custom = item('custom', {
+      platforms: ['weapp-react'],
+      registryDependencies: ['shared-default'],
+      targetRegistryDependencies: { weapp: ['native-default'] },
+      dependencies: ['default-runtime'],
+      targetDependencies: { weapp: ['wevu'] },
+      devDependencies: ['default-tool'],
+      targetDevDependencies: { weapp: ['native-tool'] },
+      variants: {
+        react: {
+          files: [{ target: 'weapp', from: 'registry/components/custom/react.tsx', to: 'src/custom.tsx' }],
+          registryDependencies: [],
+          dependencies: ['react'],
+          devDependencies: ['@types/react'],
+        },
+      },
+    })
+    const { url, requests } = await serve({
+      '/components/custom/registry.json': JSON.stringify(custom),
+      '/components/custom/react.tsx': 'export const Custom = () => null\n',
+    })
+    const projectRoot = temporaryProject()
+    const plan = await installRegistryItems(['custom'], { registryRoot: url, projectRoot, target: 'weapp-react' })
+    expect(plan.target).toBe('weapp-react')
+    expect(plan.dependencies).toEqual(['react'])
+    expect(plan.devDependencies).toEqual(['@types/react'])
+    expect(requests).toEqual(['/components/custom/registry.json', '/components/custom/react.tsx'])
+    expect(readFileSync(join(projectRoot, 'src/custom.tsx'), 'utf8')).toBe('export const Custom = () => null\n')
+  })
+
   it('rejects remote cycles before fetching source or writing consumer files', async () => {
     const { url, requests } = await serve({
       '/components/alpha/registry.json': JSON.stringify(item('alpha', { registryDependencies: ['beta'] })),

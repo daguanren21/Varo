@@ -11,6 +11,7 @@
     },
     "@varo/docs#build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/consumer-fixtures/ui-kit/**"],
       "env": ["DOCS_BASE"],
       "outputs": [".vitepress/dist/**"]
     },
@@ -18,6 +19,14 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/fixtures/agent-*.ts"],
       "outputs": ["dist/**"]
+    },
+    "@varo/playground-react#typecheck": {
+      "dependsOn": ["^build", "^typecheck"]
+    },
+    "@varo/playground-react#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
     },
     "@varo/playground-weapp#build": {
       "cache": false,
@@ -72,6 +81,10 @@
     },
     "test": {
       "dependsOn": ["^test"],
+      "outputs": ["coverage/**"]
+    },
+    "@varo/playground-react#test": {
+      "dependsOn": ["^build", "^test"],
       "outputs": ["coverage/**"]
     },
     "@varo/playground-weapp#test": {

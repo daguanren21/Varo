@@ -1,0 +1,36 @@
+{
+  "name": "drag",
+  "type": "component",
+  "title": "VDrag",
+  "description": "Bounded WeChat React touch drag with axis locking, release snapping and controlled position.",
+  "docs": "/components/drag",
+  "exportName": "VDrag",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host", "utils/react-page"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/drag/react.tsx",
+          "to": "src/components/ui/drag.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/drag/drag-gesture.ts",
+          "to": "src/components/ui/drag-gesture.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/drag/react.css",
+          "to": "src/styles/varo-drag.css"
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,25 @@
 {
   "name": "loading",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/loading/react.tsx",
+          "to": "src/components/ui/loading.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/loading/react.css",
+          "to": "src/styles/varo-loading.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VLoading",
   "description": "Inline loading indicator with size, tone, and accessible label support.",

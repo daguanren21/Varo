@@ -1,0 +1,31 @@
+{
+  "name": "coupon",
+  "type": "component",
+  "title": "VCoupon",
+  "description": "Controlled WeChat React coupon with an integer-cent face value, terms, validity and guarded claim or selection requests.",
+  "docs": "/components/coupon",
+  "exportName": "VCoupon",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/price"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/coupon/react.tsx",
+          "to": "src/components/ui/coupon.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/coupon/react.css",
+          "to": "src/styles/varo-coupon.css"
+        }
+      ]
+    }
+  }
+}

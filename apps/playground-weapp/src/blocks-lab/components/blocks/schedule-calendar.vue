@@ -1,15 +1,51 @@
 <script setup lang="ts">
 import type { ScheduleCalendarProps, ScheduleIntent } from './schedule-calendar-actions'
-import { computed } from 'wevu'
+import { computed, shallowRef, watch } from 'wevu'
 import VButton from '../../../components/ui/v-button.vue'
-import { canChooseEvent, canSelectDate, scheduleConfigurationError, scheduleDates, shiftCalendarDate } from './schedule-calendar-actions'
+import { canChooseEvent, canSelectDate, isScheduleEventAvailable, scheduleConfigurationError, scheduleDates, shiftCalendarDate } from './schedule-calendar-actions'
+import ScheduleChoice from './schedule-choice.vue'
 
 defineOptions({ properties: { events: { type: Array, value: [] }, disabledDates: { type: Array, value: [] } } })
 const props = withDefaults(defineProps<ScheduleCalendarProps>(), { minDate: '', maxDate: '', viewDate: '', selectedDate: '', mode: 'day', events: () => [], disabledDates: () => [], selectedEventId: '', title: 'Schedule', loading: false, busy: false, disabled: false, error: '' })
 const emit = defineEmits<{ intent: [intent: ScheduleIntent] }>()
 const configurationError = computed(() => scheduleConfigurationError(props))
 const blocked = computed(() => props.loading || props.busy || props.disabled || !!configurationError.value)
-const days = computed(() => configurationError.value ? [] : scheduleDates(props).map(date => ({ date, selected: date === props.selectedDate, locked: blocked.value || date === props.selectedDate || !canSelectDate(props, date), label: `Choose date ${date}`, events: props.events.filter(event => event.date === date).map(event => ({ ...event, chooseLabel: `Choose ${event.label}`, selected: event.id === props.selectedEventId, locked: blocked.value || !canChooseEvent(props, event.id), availability: event.busy ? 'Pending' : event.available ? 'Available' : 'Unavailable' })) })))
+// A restored offer must not reuse the native event target from before a lock or replacement.
+const revision = shallowRef(0)
+watch([
+  () => props.mode,
+  () => props.viewDate,
+  () => props.minDate,
+  () => props.maxDate,
+  () => props.selectedDate,
+  () => props.selectedEventId,
+  () => props.disabledDates,
+  () => props.events,
+  blocked,
+], () => { revision.value++ }, { deep: true, flush: 'sync' })
+const days = computed(() => configurationError.value
+  ? []
+  : scheduleDates(props).map((date) => {
+      const selected = date === props.selectedDate
+      const locked = blocked.value || selected || !canSelectDate(props, date)
+      const actionKey = `${revision.value}:day:${date}`
+      const events = props.events.filter(event => event.date === date).map((event) => {
+        const available = isScheduleEventAvailable(props, event)
+        const chosen = event.id === props.selectedEventId
+        const inactive = blocked.value || chosen || !available
+        return {
+          id: event.id,
+          label: event.label,
+          detail: event.detail,
+          chooseLabel: `Choose ${event.label}`,
+          selected: chosen,
+          locked: inactive,
+          availability: event.busy ? 'Pending' : available ? 'Available' : 'Unavailable',
+          actionKey: `${revision.value}:slot:${event.id}`,
+        }
+      })
+      return { date, actionKey, selected, locked, label: `Choose date ${date}`, events }
+    }))
 const selectedUnavailable = computed(() => !configurationError.value && !canSelectDate(props, props.selectedDate))
 const previousDisabled = computed(() => blocked.value || props.viewDate === props.minDate)
 const nextDisabled = computed(() => blocked.value || props.viewDate === props.maxDate)
@@ -22,12 +58,17 @@ function navigate(offset: number) {
 function changeMode(value: 'day' | 'week') {
   if (!blocked.value && value !== props.mode) { emit('intent', { action: 'view', date: props.viewDate, mode: value }) }
 }
-function select(date: string) {
-  if (!blocked.value && date !== props.selectedDate && scheduleDates(props).includes(date) && canSelectDate(props, date)) { emit('intent', { action: 'date', date }) }
+function select(key: string) {
+  const day = days.value.find(item => item.actionKey === key)
+  if (day && !day.locked && canSelectDate(props, day.date)) { emit('intent', { action: 'date', date: day.date }) }
 }
-function choose(id: string) {
-  const event = props.events.find(item => item.id === id)
-  if (!blocked.value && event && canChooseEvent(props, id)) { emit('intent', { action: 'choose', id, date: event.date }) }
+function choose(key: string) {
+  for (const day of days.value) {
+    const event = day.events.find(item => item.actionKey === key)
+    if (!event) { continue }
+    if (!event.locked && canChooseEvent(props, event.id)) { emit('intent', { action: 'choose', id: event.id, date: day.date }) }
+    return
+  }
 }
 </script>
 
@@ -70,24 +111,16 @@ function choose(id: string) {
       <text v-if="selectedUnavailable" role="status">
         Selected date is no longer available; selection is retained until the application replaces it.
       </text>
-      <view v-for="day in days" :key="day.date" class="grid gap-3 border-t border-[var(--varo-ui-border)] pt-3" :data-schedule-date="day.date">
-        <VButton variant="outline" :aria-label="day.label" :aria-pressed="day.selected" :disabled="day.locked" @click="select(day.date)">
-          {{ day.date }}<text v-if="day.selected">
-            (selected)
-          </text>
-        </VButton>
-        <view v-for="event in day.events" :key="event.id" class="grid min-w-0 gap-1" :data-schedule-event="event.id">
+      <view v-for="day in days" :key="day.actionKey" class="grid gap-3 border-t border-[var(--varo-ui-border)] pt-3" :data-schedule-date="day.date">
+        <ScheduleChoice :action-key="day.actionKey" :label="day.label" :text="day.date" :selected="day.selected" :disabled="day.locked" @request="select" />
+        <view v-for="event in day.events" :key="event.actionKey" class="grid min-w-0 gap-1" :data-schedule-event="event.id">
           <text class="block break-words font-semibold">
             {{ event.label }}
           </text><text class="block">
             {{ event.availability }}
           </text><text v-if="event.detail" class="block break-words">
             {{ event.detail }}
-          </text><VButton variant="outline" :aria-label="event.chooseLabel" :aria-pressed="event.selected" :disabled="event.locked" @click="choose(event.id)">
-            Choose slot<text v-if="event.selected">
-              (selected)
-            </text>
-          </VButton>
+          </text><ScheduleChoice :action-key="event.actionKey" :label="event.chooseLabel" text="Choose slot" :selected="event.selected" :disabled="event.locked" @request="choose" />
         </view>
         <text v-if="!day.events.length && !loading" class="block">
           No events on this date

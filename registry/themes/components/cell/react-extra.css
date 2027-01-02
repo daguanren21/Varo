@@ -1,0 +1,37 @@
+.varo-cell-group.varo-cell-group__body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+}
+
+.varo-cell-group .varo-cell-group__header {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-cell-group__title,
+.varo-cell-group__desc,
+.varo-cell__main,
+.varo-cell__desc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.varo-cell-group.varo-divider-false > .varo-cell + .varo-cell {
+  border-top: 0;
+}
+
+.varo-cell.varo-disabled-true {
+  opacity: 0.5;
+}
+
+.varo-cell__link {
+  --varo-cell-link-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+
+  width: 16px;
+  height: 16px;
+  background-color: currentcolor;
+  mask: var(--varo-cell-link-mask) center / contain no-repeat;
+}

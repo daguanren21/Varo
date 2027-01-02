@@ -1,0 +1,26 @@
+{
+  "name": "use-upload",
+  "type": "hook",
+  "title": "useUpload",
+  "description": "Manage one manual file upload with progress, cancellation and retry in a WeChat React function component.",
+  "exportName": "useUpload",
+  "docs": "/guide/installation#weapp-react-hooks",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react"],
+      "registryDependencies": ["utils/react-task"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/hooks/use-upload/react.ts",
+          "to": "src/hooks/use-upload.ts"
+        }
+      ]
+    }
+  }
+}

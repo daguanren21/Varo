@@ -52,10 +52,12 @@ function invoke(target: Record<string, unknown> | undefined, name: string, args:
 
 export interface NativeHost {
   globals: NativeGlobals
+  ownsImageUrl?: (url: string) => boolean
   register: () => void
   getPage: () => Record<string, unknown> | undefined
   setPage: (value: unknown) => void
   emitAppVisibility: (visible: boolean) => void
+  emitPageLifetime: (name: 'onLoad' | 'onShow' | 'onReady' | 'onHide' | 'onUnload') => void
   whenReady: () => Promise<void>
   dispose: () => void
 }
@@ -72,7 +74,9 @@ export function createNativeHost(
   let disposed = false
 
   let currentPage: Record<string, unknown> | undefined
+  let registeredAsPage = false
   let app: Record<string, unknown> | undefined
+  let appVisible = false
   let environment: ComponentEnv | undefined
   let currentDefinition = ''
   const timeouts = new Set<number>()
@@ -111,6 +115,7 @@ export function createNativeHost(
         pendingReady.clear()
         for (const component of ready) {
           if (disposed) { break }
+          if (!glassEasel.Element.isAttached(component)) { continue }
           readyComponents.add(component)
           component.triggerLifetime('ready', [])
         }
@@ -226,7 +231,13 @@ export function createNativeHost(
       const definition = record(args[0], '小程序页面定义')
       args[0] = { ...definition, behaviors: [selectorQueryBehavior, ...(nativeBehaviors(definition.behaviors) ?? [])] }
     }
+    if (currentDefinition === pagePath) { registeredAsPage = true }
     return Reflect.apply(environment.Page, undefined, args)
+  }
+  const emitAppVisibility = (visible: boolean) => {
+    if (!app || appVisible === visible) { return }
+    appVisible = visible
+    invoke(app, visible ? 'onShow' : 'onHide', visible ? [{ path: pagePath, query }] : [])
   }
   const application = (value: unknown) => {
     if (app) { throw new Error('小程序 App 不能重复注册') }
@@ -235,7 +246,7 @@ export function createNativeHost(
     if (launch && typeof launch === 'object' && 'then' in launch) {
       void Promise.resolve(launch).catch(error => reportError(asError(error)))
     }
-    invoke(app, 'onShow', [{ path: pagePath, query }])
+    emitAppVisibility(document.visibilityState !== 'hidden')
   }
 
   for (const name of [
@@ -334,6 +345,7 @@ export function createNativeHost(
 
   return {
     globals,
+    ownsImageUrl: wxHost.ownsImageUrl,
     getPage: () => currentPage,
     setPage,
     register() {
@@ -341,8 +353,11 @@ export function createNativeHost(
       if (!app) { throw new Error('小程序产物没有注册 App') }
       for (const path of Object.keys(bundle.components)) { loader.load(`${path}.js`) }
     },
-    emitAppVisibility(visible) {
-      invoke(app, visible ? 'onShow' : 'onHide', visible ? [{ path: pagePath, query }] : [])
+    emitAppVisibility,
+    emitPageLifetime(name) {
+      // Component pages share onLoad, but own their other hooks through glass-easel lifetimes.
+      if (name === 'onLoad') { invoke(currentPage, name, [query]) }
+      else if (registeredAsPage) { invoke(currentPage, name) }
     },
     whenReady() {
       if (disposed || (!pendingReady.size && !readyQueued)) { return Promise.resolve() }

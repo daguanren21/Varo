@@ -13,18 +13,34 @@ The CLI copies source into your project for that platform's renderer. It keeps e
 
 ## Deployment profiles
 
-`--target` accepts exactly `h5`, `weapp`, `alipay`, `tt`, `xhs`, `donut-android`, `donut-ios`, or `donut-ohos`. Use `varo --help` for the current choices.
+`--target` accepts `h5`, `weapp`, `weapp-react`, `alipay`, `tt`, `xhs`, `donut-android`, `donut-ios`, or `donut-ohos`. Use `varo --help` for the current choices.
 
-H5 uses browser source; the other profiles use the Wevu `weapp` renderer. Alipay, Douyin (`tt`), and Xiaohongshu (`xhs`) each use their named compiler platform. Donut profiles compile Weapp source for an Android, iOS, or OpenHarmony host. Profiles select deployment settings for those renderers; you still configure the application's AppID, permissions, SDK, signing, and host project.
+H5 uses browser source. `weapp-react` selects React TSX for WeChat, not Wevu SFCs. Each item in its closure must declare `weapp-react` in `platforms` and a complete `variants.react` source and dependency plan with `weapp` file targets. It never inherits Vue or Wevu files or dependencies. A React variant does not require or grant default Wevu support. For example, `number-keyboard` and `short-password` support `h5` and `weapp-react` but not `weapp`.
 
-H5 and Weapp are stable profiles. The six other profiles are experimental and need separate IDE, device, and Donut packaging checks. `add` explains this limitation in its output; `export` writes only JSON to stdout.
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react utils/react-page button input switch
+```
+
+The optional [page adapter](https://varo.weapp.dev/en/guide/installation#weapp-react-page) installs `src/lib/varo-react-page.ts`. Register a function component with `Page(createReactPage(View))` and read route parameters and visibility with `useReactPage()`. It does not install a template plugin or replace application configuration.
+
+If the install includes `utils/react-host`, register `varoReactHosts()` from `./src/lib/varo-react-weapp-vite.ts` in `weapp.compilerPlugins` for dynamic rendering. See the [host plugin configuration](https://varo.weapp.dev/en/guide/installation#weapp-react-hosts).
+
+React-only components (`swiper`), hooks (`hooks/use-request`) and utilities (`utils/react-host`) declare empty default `targets` and `files`, explicit `weapp-react` admission and a complete React plan. Components and hooks require `exportName` and a matching TSX or TS entry, respectively. Neither H5 nor Wevu can install these entries.
+
+To [build your own library](https://varo.weapp.dev/en/guide/shadcn-mode#ui-kit), install `templates/ui-kit` with `--target weapp-react`, `--target weapp` or `--target h5`. The template combines editable styles and headless behavior without a styled Varo package.
+
+For nested cards or grouped rows that exceed the stock dynamic template depth, install `utils/react-host` if needed and configure [maxDepth](https://varo.weapp.dev/en/guide/installation#weapp-react-depth) on the same `varoReactHosts()` plugin. Omitting it preserves the compiler's default depth.
+
+Use the [React setup](https://varo.weapp.dev/en/guide/installation#weapp-react) for host dependencies, global styles, and page events. Other mini-program profiles use Wevu. Alipay, Douyin (`tt`), and Xiaohongshu (`xhs`) each use their named compiler platform. Donut profiles compile Weapp source for an Android, iOS, or OpenHarmony host. You still configure the application's AppID, permissions, SDK, signing, and host project.
+
+H5 and Weapp are stable profiles. Other profiles are experimental and need separate IDE, device, and, for Donut, packaging checks. `add` explains this limitation in its output; `export` writes only JSON to stdout.
 
 ```bash
 pnpm dlx @varo-ui/cli add --target alipay button input input-otp form checkbox switch drawer card
 pnpm dlx @varo-ui/cli add --target donut-ios button input form drawer
 ```
 
-Representative components available for the six experimental profiles are `button`, `input`, `input-otp`, `form`, `checkbox`, `switch`, `drawer`, `card`, and `icon`, with their utilities and themes. Check each manifest for the exact support list; other catalog and Agent items are not automatically included.
+Representative components available for the six experimental Wevu profiles are `button`, `input`, `input-otp`, `form`, `checkbox`, `switch`, `drawer`, `card`, and `icon`, with their utilities and themes. Check each manifest for the exact support list; other catalog and Agent items are not automatically included.
 
 Repository native builds use `weapp-vite`/`wevu` 7.5.0; `@varo-ui/weapp` peers accept `>=7.2.1 <8`. Donut uses `weapp` compilation and selects its host with `mini-android`, `mini-ios`, or `mini-ohos` metadata. SDK setup, native packaging, and signing are separate from source installation.
 
@@ -128,7 +144,7 @@ Compatibility was exercised with shadcn-vue 2.8.2 in a project with `components.
 
 `RegistryTarget` identifies the selected deployment profile; `RegistryRenderer` identifies the `h5`/`weapp` source family. `RegistryInstallPlan.target` preserves the exact profile, while planned files keep their renderer in `target`. Standard imports normalize `items[].targets` to that renderer and retain the exact admitted profile in `items[].platforms`.
 
-Repository tooling can import `registryProfiles`, `getRegistryProfile(target)`, and `isRegistryTarget(value)` from `@varo/registry/source`. `registryProfiles` is an immutable record keyed by the eight IDs; its records are also immutable. Each record contains `id`, `renderer`, `compilerPlatform` (`null` for H5), `host`, and `maturity`, plus `os` only for Donut. The lookup rejects unknown IDs; it never chooses a fallback profile. Enumerate it with `Object.values(registryProfiles)` instead of maintaining a separate compiler/host table.
+Repository tooling can import `registryProfiles`, `getRegistryProfile(target)`, and `isRegistryTarget(value)` from `@varo/registry/source`. `registryProfiles` is an immutable record keyed by profile ID; its records are also immutable. Each record contains `id`, `renderer`, `compilerPlatform` (`null` for H5), `host`, and `maturity`, with `variant` for React and `os` for Donut. The lookup rejects unknown IDs; it never chooses a fallback profile. Enumerate it with `Object.values(registryProfiles)` instead of maintaining a separate compiler/host table.
 
 ```ts
 import { exportRegistryItem, resolveRegistryItems } from '@varo-ui/cli'
@@ -144,8 +160,8 @@ const payload = await exportRegistryItem('blocks/my-block', {
 
 Edit components, Blocks, and utilities in root `registry/`, and styles in `registry/themes/`. Run `pnpm sync:registry` to update package renderers, native source, playground installations, and docs Agent source and support data. The CLI's `prepack` step separately copies the Registry into the published package. Generated files, including `packages/cli/registry/`, should not be edited directly.
 
-From the repository root, run `pnpm check:generated` to detect outdated generated files and `pnpm check:architecture` to check runtime and tooling imports. After synchronization and package builds, `pnpm check:consumers` exercises packed packages and fresh source installations. It checks profile roundtrips and verifies that rejected dependency sets write no files. All six public Varo packages use local tarballs; uncached third-party dependencies may need registry access.
+From the repository root, run `pnpm check:generated` to detect outdated generated files and `pnpm check:architecture` to check runtime and tooling imports. After synchronization and package builds, `pnpm check:consumers` exercises packed packages and fresh source installations. It checks profile roundtrips and verifies that rejected dependency sets write no files. Public Varo packages use local tarballs; uncached third-party dependencies may need registry access. Use `pnpm check:consumers --react` for the React package and source fixtures or `pnpm check:consumers --ui-kit` for the custom library template.
 
-`pnpm check:platforms` builds and checks all seven native profiles. Artifacts are in `apps/platform-smoke/.generated/<profile>/dist/<compilerPlatform>`, with application files in the nested `dist/` directory. These checks cover compiler output and metadata. IDE and device behavior, Donut packaging, signing, and independent release review need separate verification.
+`pnpm check:platforms` builds and checks the seven Wevu profiles. Artifacts are in `apps/platform-smoke/.generated/<profile>/dist/<compilerPlatform>`, with application files in the nested `dist/` directory. These checks cover compiler output and metadata. IDE and device behavior, Donut packaging, signing, and independent release review need separate verification.
 
 [Installation guide](https://varo.weapp.dev/guide/installation) · [Repository](https://github.com/daguanren21/Varo)

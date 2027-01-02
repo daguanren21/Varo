@@ -1,5 +1,25 @@
 {
   "name": "cell",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/cell/react.tsx",
+          "to": "src/components/ui/cell.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/cell/react.css",
+          "to": "src/styles/varo-cell.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCell",
   "description": "Composable list row and grouped-cell layout for mobile information architecture.",

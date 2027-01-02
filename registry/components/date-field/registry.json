@@ -1,5 +1,25 @@
 {
   "name": "date-field",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/picker", "utils/date-utils"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/date-field/react.tsx",
+          "to": "src/components/ui/date-field.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/date-field/react.css",
+          "to": "src/styles/varo-date-field.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VDateField",
   "description": "Year-month-day field composed from the multi-column Picker. Calendar remains a separate month-grid control.",
