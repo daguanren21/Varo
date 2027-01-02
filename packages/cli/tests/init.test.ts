@@ -61,7 +61,7 @@ describe('editable UI kits', () => {
     writeFileSync(join(root, 'vite.config.ts'), 'export default {}')
     invoke(root, ['init', '--target=h5', '--style=tailwind'])
     expect(readFileSync(join(root, 'package.json'), 'utf8')).toBe('{"private":true}')
-    expect(readdirSync(root).sort()).toEqual(['package.json', 'src', 'varo.json', 'varo.registry.json', 'vite.config.ts'])
+    expect(readdirSync(root).sort()).toEqual(['package.json', 'src', 'varo.json', 'varo.lock.json', 'varo.registry.json', 'vite.config.ts'])
     const styles = join(root, 'src/components/ui/brand.styles.ts')
     writeFileSync(styles, '// local')
     expect(invoke(root, ['init', '--style', 'stylex'], 1)).toMatch(/Refusing to overwrite/)

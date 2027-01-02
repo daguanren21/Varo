@@ -449,6 +449,7 @@ export async function resolveStandardRegistryItems(
   names: string[],
   options: ResolveRegistryOptions,
   fetchFile: typeof fetchRegistryFile,
+  owners?: Map<string, string>,
 ): Promise<RegistryInstallPlan | undefined> {
   if (options.registryRoot === undefined) {
     return undefined
@@ -526,6 +527,15 @@ export async function resolveStandardRegistryItems(
   for (const context of ordered) {
     const destinations = await resolveStandardFileTargets(context.item, options.projectRoot)
     const normalizedFiles: RegistryFile[] = []
+    if (owners) {
+      // Sibling manifests may publish identically named items. Use the document,
+      // not its containing directory, and keep local identities checkout-relative.
+      const document = context.location.kind === 'local'
+        ? relative(options.projectRoot!, context.location.manifestPath).split(sep).join('/')
+        : context.location.key
+      const identity = JSON.stringify([context.catalog ? 'catalog' : 'item', document, context.item.name])
+      for (const file of destinations) { owners.set(file.to, identity) }
+    }
 
     for (const destination of destinations) {
       const standardFile = destination.file

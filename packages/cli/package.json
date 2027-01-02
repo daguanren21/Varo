@@ -52,6 +52,7 @@
   },
   "dependencies": {
     "@vue/compiler-sfc": "3.5.48",
+    "diff": "8.0.4",
     "get-tsconfig": "4.14.8"
   },
   "devDependencies": {
