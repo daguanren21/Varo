@@ -37,7 +37,8 @@
   },
   "files": [
     "dist",
-    "registry"
+    "registry",
+    "starter"
   ],
   "scripts": {
     "build": "tsdown",

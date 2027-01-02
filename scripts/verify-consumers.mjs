@@ -184,10 +184,10 @@ function packedDependencies(records) {
   return Object.fromEntries(records.map(({ manifest, tarball }) => [manifest.name, `file:${tarball}`]))
 }
 
-async function installDependencies(root, manifest, overrides) {
+async function installDependencies(root, manifest, overrides, packages = []) {
   await writeJson(resolve(root, 'package.json'), { private: true, type: 'module', ...manifest })
   await write(resolve(root, 'pnpm-workspace.yaml'), [
-    'packages: []',
+    `packages: ${JSON.stringify(packages)}`,
     'autoInstallPeers: false',
     'strictPeerDependencies: true',
     'linkWorkspacePackages: false',
@@ -656,29 +656,44 @@ async function buildNative(consumerRoot, cli, compiler, delivery) {
   console.log(`[consumers] Verified Weapp ${delivery} with the installed compiler/runtime; no IDE/device/signing claim.`)
 }
 
-async function buildCustomKit(consumerRoot, cli, target) {
-  const root = await project(consumerRoot, `kit-${target}`)
-  const react = target === 'weapp-react'
+async function buildCustomKits(temporaryRoot, consumerRoot, records, cli) {
+  // Keep kit manifests separate from the broad consumer toolchain. Only the
+  // assertion helper needs PostCSS outside its template's declared dependencies.
+  const workspace = resolve(temporaryRoot, 'kits')
+  await mkdir(workspace)
+  const projects = []
+  for (const target of ['weapp-react', 'weapp', 'h5']) {
+    for (const style of ['hybrid', 'tailwind', 'stylex', 'panda']) {
+      const root = resolve(workspace, `kit-${target}-${style}`)
+      run(process.execPath, [cli, 'init', root, '--target', target, '--style', style], workspace)
+      const manifest = await readJson(resolve(root, 'package.json'))
+      const deps = { ...manifest.dependencies, ...manifest.devDependencies }
+      assert(deps['@varo-ui/headless'])
+      for (const name of ['@varo-ui/weapp', '@varo-ui/h5', '@varo-ui/react']) { assert(!deps[name]) }
+      assert.equal(Boolean(deps['weapp-pandacss']), style === 'panda')
+      assert.equal(Boolean(deps['weapp-stylex']), style === 'stylex' || style === 'hybrid')
+      assert.equal(Boolean(deps[target === 'h5' ? '@tailwindcss/vite' : 'weapp-tailwindcss']), style === 'tailwind' || style === 'hybrid')
+      projects.push({ target, root })
+    }
+  }
+  const { devDependencies } = await readJson(resolve(workspace, 'kit-h5-panda/package.json'))
+  await installDependencies(workspace, {
+    name: 'varo-starter-verification',
+    devDependencies: { postcss: devDependencies.postcss },
+  }, packedDependencies(records), ['kit-*'])
+  for (const { root, target } of projects) {
+    await verifyCustomKit(root, target, consumerRoot)
+  }
+}
+
+async function verifyCustomKit(root, target, consumerRoot) {
   const kit = resolve(fixtures, 'ui-kit')
-  const items = react ? ['templates/ui-kit', 'utils/react-page'] : ['templates/ui-kit']
-  const result = run(process.execPath, [cli, 'add', '--target', target, ...items], root, { capture: true })
-  assert.doesNotMatch(result, /@varo-ui\/(?:weapp|react|h5)\b/)
-  assert.match(result, /\bweapp-stylex\b/)
+  run(pnpm, ['run', 'build'], root)
+  if (target === 'weapp-react') {
+    run(process.execPath, [await binary(consumerRoot, 'typescript', 'tsc'), '--noEmit'], root)
+  }
   if (target === 'h5') {
-    await cp(resolve(kit, 'vite.config.mjs'), resolve(root, 'vite.config.mjs'))
-    await cp(resolve(kit, 'App.vue'), resolve(root, 'src/App.vue'))
-    await write(resolve(root, 'index.html'), '<!doctype html><html lang="zh"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>')
-    await write(resolve(root, 'src/main.ts'), `import { createApp } from 'vue'
-import App from './App.vue'
-import './ui-kit.css'
-createApp(App).mount('#app')
-`)
-    await writeJson(resolve(root, 'tsconfig.json'), {
-      compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, skipLibCheck: true, types: ['vite/client'] },
-      include: ['src/**/*.ts', 'src/**/*.vue'],
-    })
     run(process.execPath, [await binary(consumerRoot, 'vue-tsc', 'vue-tsc'), '--noEmit'], root)
-    run(process.execPath, [await binary(consumerRoot, 'vite', 'vite'), 'build'], root)
     // Only active stylesheets participate in the cascade, not preload hints.
     const { JSDOM } = await import('jsdom')
     const output = resolve(root, 'dist')
@@ -696,32 +711,7 @@ createApp(App).mount('#app')
     run(process.execPath, [resolve(kit, 'verify.mjs'), inside(output, resolve(output, entry.slice(1)))], root)
     return
   }
-  assert.match(result, /\bweapp-tailwindcss\b/)
-  const page = resolve(root, 'src/pages/index')
-  await writeJson(resolve(root, 'project.config.json'), { projectname: `kit-${target}`, compileType: 'miniprogram', miniprogramRoot: 'dist/' })
-  await cp(resolve(kit, 'weapp-vite.config.mjs'), resolve(root, 'weapp-vite.config.mjs'))
   await cp(resolve(kit, 'verify.mjs'), resolve(root, 'verify.mjs'))
-  await mkdir(page, { recursive: true })
-  if (react) {
-    await cp(resolve(reactFixture, 'tsconfig.json'), resolve(root, 'tsconfig.json'))
-    await cp(resolve(kit, 'view.tsx'), resolve(page, 'view.tsx'))
-    await write(resolve(root, 'src/app.ts'), 'App({})\n')
-    await writeJson(resolve(root, 'src/app.json'), { pages: ['pages/index/index'], darkmode: true })
-    await write(resolve(root, 'src/app.css'), '@import \'./ui-kit.css\';\n')
-    await writeJson(resolve(page, 'index.json'), {})
-    await write(resolve(page, 'index.ts'), `import { createReactPage } from '../../lib/varo-react-page'
-import { KitPage } from './view'
-Page(createReactPage(KitPage))
-`)
-    run(process.execPath, [await binary(consumerRoot, 'typescript', 'tsc'), '--noEmit'], root)
-  }
-  else {
-    await cp(resolve(kit, 'WevuApp.vue'), resolve(root, 'src/app.vue'))
-    await cp(resolve(kit, 'index.vue'), resolve(page, 'index.vue'))
-  }
-  run(process.execPath, [await binary(consumerRoot, 'weapp-vite', 'weapp-vite'), 'build', '--config', 'weapp-vite.config.mjs'], root, {
-    env: { VARO_KIT_TARGET: target },
-  })
   const { styles } = await verifyNativeGraph(resolve(root, 'dist'), ['pages/index/index'])
   await write(resolve(root, 'linked.css'), styles)
   run(process.execPath, ['verify.mjs'], root)
@@ -877,7 +867,7 @@ try {
   }
   const cli = await binary(consumerRoot, '@varo-ui/cli', 'varo')
   if (!a2uiOnly && !reactOnly) {
-    for (const target of ['weapp-react', 'weapp', 'h5']) { await buildCustomKit(consumerRoot, cli, target) }
+    await buildCustomKits(temporaryRoot, consumerRoot, records, cli)
   }
   if (!a2uiOnly && !kitOnly) {
     for (const delivery of ['source', 'package']) { await buildReactOnDemand(consumerRoot, cli, delivery) }

@@ -1,0 +1,28 @@
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css';
+@source './';
+
+@theme {
+  --color-brand-primary: #075985;
+  --color-brand-on-primary: #fff;
+  --color-brand-quiet: #e0f2fe;
+  --color-brand-on-quiet: #0c4a6e;
+  --color-brand-night-primary: #7dd3fc;
+  --color-brand-night-on-primary: #082f49;
+  --color-brand-night-quiet: #0c4a6e;
+  --color-brand-night-on-quiet: #e0f2fe;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand-system {
+    --color-brand-primary: var(--color-brand-night-primary);
+    --color-brand-on-primary: var(--color-brand-night-on-primary);
+    --color-brand-quiet: var(--color-brand-night-quiet);
+    --color-brand-on-quiet: var(--color-brand-night-on-quiet);
+  }
+}
+
+.brand-button::after {
+  border: 0;
+}

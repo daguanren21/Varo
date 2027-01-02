@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runInContext } from 'node:vm'
-import { postcss } from 'weapp-tailwindcss/core'
 
+const entry = process.argv[2]
+const postcss = entry ? (await import('weapp-tailwindcss/core')).postcss : (await import('postcss')).default
+const { style } = JSON.parse(await readFile('varo.json', 'utf8'))
+const tailwind = style === 'hybrid' || style === 'tailwind'
 const styles = await readFile('linked.css', 'utf8')
-assert.match(styles, /\.inline-flex\s*\{[^}]*display:\s*inline-flex/)
-assert.match(styles, /\.px-6\s*\{/)
+if (tailwind) {
+  assert.match(styles, /\.inline-flex\s*\{[^}]*display:\s*inline-flex/)
+  assert.match(styles, /\.px-6\s*\{/)
+}
 assert.doesNotMatch(styles, /\.varo-button\b/)
 
 // Match the rendered classes to their actual declarations, not a generated hash.
@@ -15,25 +20,36 @@ const quiet = { 'background-color': '#e0f2fe', 'color': '#0c4a6e' }
 const darkPrimary = { 'background-color': '#7dd3fc', 'color': '#082f49' }
 const darkQuiet = { 'background-color': '#0c4a6e', 'color': '#e0f2fe' }
 
+function resolveColor(palette, key) {
+  const value = palette.get(key)?.value
+  const variable = /^var\((--color-brand-[\w-]+)\)$/.exec(value)
+  if (variable) { return resolveColor(palette, variable[1]) }
+  return value === '#fff' ? '#ffffff' : value
+}
+
 function checkPalette(classes, base, overrides) {
-  // StyleX emits atomic class selectors, sometimes repeated for specificity.
+  // The templates emit atomic classes and, in Tailwind, inherited color tokens.
   // At equal specificity the last matching declaration wins.
   const light = new Map()
   const dark = new Map()
   rules.walkRules((rule) => {
-    let specificity = 0
+    let specificity = -1
     for (const selector of rule.selectors) {
-      if (!/^\.sx[\w-]+(?:\.sx[\w-]+)*$/.test(selector)) { continue }
+      if ([':root', ':host', 'page'].includes(selector)) { specificity = Math.max(specificity, 0) }
+      if (!/^(?:\.[\w-]+)+$/.test(selector)) { continue }
       const names = selector.slice(1).split('.')
       if (names.every(name => classes.includes(name))) { specificity = Math.max(specificity, names.length) }
     }
-    if (!specificity) { return }
-    const media = rule.parent.type === 'atrule' && rule.parent.name === 'media'
-    if (media) {
-      assert.match(rule.parent.params, /^\(prefers-color-scheme:\s*dark\)$/)
-      assert(overrides, 'Fixed appearance inherited a system theme override')
+    if (specificity < 0) { return }
+    let media = false
+    for (let parent = rule.parent; parent.type === 'atrule'; parent = parent.parent) {
+      if (parent.name === 'media') {
+        assert.match(parent.params, /^\(prefers-color-scheme:\s*dark\)$/)
+        media = true
+      }
     }
-    rule.walkDecls(/^(?:background-color|color)$/, ({ prop, value, important }) => {
+    rule.walkDecls(/^(?:background-color|color|--color-brand-[\w-]+)$/, ({ prop, value, important }) => {
+      if (media) { assert(overrides, 'Fixed appearance inherited a system theme override') }
       const priority = important ? specificity + 1000 : specificity
       for (const palette of media ? [dark] : [light, dark]) {
         if ((palette.get(prop)?.priority ?? 0) <= priority) { palette.set(prop, { priority, value }) }
@@ -41,8 +57,8 @@ function checkPalette(classes, base, overrides) {
     })
   })
   for (const key of ['background-color', 'color']) {
-    assert.equal(light.get(key)?.value, base[key], `Light ${key} for ${classes}`)
-    assert.equal(dark.get(key)?.value, (overrides ?? base)[key], `Dark ${key} for ${classes}`)
+    assert.equal(resolveColor(light, key), base[key], `Light ${key} for ${classes}`)
+    assert.equal(resolveColor(dark, key), (overrides ?? base)[key], `Dark ${key} for ${classes}`)
   }
 }
 
@@ -51,7 +67,12 @@ async function exercise(button) {
     const action = await button(0)
     assert.equal(action.label, label)
     const classes = action.classes
-    assert(classes.includes('inline-flex') && classes.includes('px-6') && !classes.includes('px-4'), `Incorrect class merge: ${classes}`)
+    if (tailwind) {
+      assert(classes.includes('inline-flex') && classes.includes('px-6') && !classes.includes('px-4'), `Incorrect class merge: ${classes}`)
+    }
+    else {
+      assert(classes.includes('save-route'), `Missing consumer class: ${classes}`)
+    }
     checkPalette(classes, base, overrides)
     // The second button omits scheme. It must stay light through every change.
     checkPalette((await button(1)).classes, quiet)
@@ -73,7 +94,6 @@ async function exercise(button) {
   await check('收藏路线', primary, darkPrimary)
 }
 
-const entry = process.argv[2]
 if (entry) {
   const { JSDOM } = await import('jsdom')
   const dom = new JSDOM(await readFile('dist/index.html', 'utf8'), { runScripts: 'outside-only' })
@@ -100,4 +120,4 @@ else {
   }
   finally { await project.close() }
 }
-console.log('Verified local buttons: linked Tailwind utilities, StyleX palettes, system overrides and retained selection')
+console.log(`Verified ${style} buttons: linked palettes, system overrides and retained selection`)

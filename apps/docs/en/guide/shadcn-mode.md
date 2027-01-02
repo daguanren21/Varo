@@ -4,7 +4,60 @@
 
 ## Start with one branded component {#ui-kit}
 
-Choose one command in an existing project. `templates/ui-kit` does not depend on a styled package or replace your project configuration. Install the `Dependencies` and `Dev dependencies` reported by the CLI. Include items sharing files in a single `add` command.
+```bash
+pnpm dlx @varo-ui/cli init my-kit --target weapp-react --style panda
+cd my-kit
+pnpm install
+pnpm build
+```
+
+Run `pnpm dev` during development. Select `weapp-react` (WeChat function components and Hooks), `weapp` (default, Wevu) or `h5` (Vue 3) with `--target`. Configure your own AppID for WeChat. The CLI writes source and configuration without installing packages or running generators.
+
+| `--style`          | Layout and palette                                                                                      | Edit                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `hybrid` (default) | Tailwind layout and StyleX colors and states                                                            | `src/components/ui/brand.styles.ts`     |
+| `tailwind`         | Tailwind utilities and `@theme` brand variables                                                         | `src/ui-kit.css` and `brand.styles.ts`  |
+| `stylex`           | StyleX for both layout and palette                                                                      | `brand.styles.ts`                       |
+| `panda`            | Panda CSS atomic classes with [weapp-pandacss](https://panda.weapp.dev/) matching class names to styles | `brand.styles.ts` and `panda.config.ts` |
+
+Omit the directory to initialize the current one. If a `package.json` exists, only editable components, helpers, the style entry and two registry configuration files are added. The app entry, build configuration and package manifest stay untouched. Install the reported dependencies, load `src/ui-kit.css` and merge the selected plugins. `init` refuses overwrites and does not accept `--force`. Editing `varo.json` does not migrate installed files or change compiler settings.
+
+**Panda in existing apps:** add `"#styled-system/css": "./src/styled-system/css/index.mjs"` under `imports` in `package.json` to share the generated module across components. Register `weappPanda()` from `weapp-pandacss/panda` in `panda.config.ts`, set `polyfill: false`, `importMap: '#styled-system'`, `outdir: 'src/styled-system'`, `outExtension: 'mjs'`, `forceImportExtension: true`, and scan TS, TSX and Vue files under `src`. Register only `weapp-pandacss/postcss` in PostCSS, use `{ target: 'web' }` on H5 and disable Tailwind compilation on WeChat. Run `pnpm exec panda codegen` before building. New projects include generation in `dev` and `build`. Do not hand-edit `src/styled-system`.
+
+### Share and install your own components {#named-registries}
+
+With a project `style`, `add` leaves byte-identical shared files untouched. Any difference stops the entire batch unless you pass `--force`. Do not modify the project directory concurrently with installation.
+
+`varo.registry.json` points to your local brand component and its dependencies. `varo.json` records the target, style and named sources, including `@local` for this manifest. After editing, export the current files from the project root, not the bundled template:
+
+```bash
+pnpm dlx @varo-ui/cli export @local/brand-button > brand-button.json
+```
+
+Share this JSON with projects using the same target and styling toolchain. Another project can run `add --registry ./brand-button.json brand-button` or set up named sources in its `varo.json`:
+
+```json
+{
+  "target": "weapp-react",
+  "style": "panda",
+  "registries": {
+    "@design": "../shared/brand-button.json",
+    "@team": "https://ui.example.com/r/registry.json"
+  }
+}
+```
+
+```bash
+pnpm dlx @varo-ui/cli add @design/brand-button @team/notice
+# The caller sets TEAM_REGISTRY_TOKEN; pass only its name.
+pnpm dlx @varo-ui/cli add --registry https://ui.example.com/r/registry.json --token-env TEAM_REGISTRY_TOKEN notice
+```
+
+Repeat `--registry @team=source` during `init` to register sources. Relative paths start at the new project root. Use local or HTTP(S) Varo directories, standard catalogs or individual JSON items. Unqualified names use the bundled source. Each source resolves its own dependencies without fallback. Target mismatches, cycles or file collisions stop the entire batch. Only use trusted sources. Private access requires an explicit HTTPS URL, never reads credentials from project configuration, rejects redirects and limits credentials to the selected origin and directory. See [independent registries](/en/blocks/build-your-own#publish-an-independent-registry).
+
+### Manual hybrid setup
+
+To skip initialization, choose one command in an existing project. `templates/ui-kit` defaults to hybrid and follows `style` in an initialized project. For source only, select `templates/ui-kit-tailwind`, `templates/ui-kit-stylex` or `templates/ui-kit-panda` directly. Install the reported dependencies. Include items sharing files in a single `add` command.
 
 ```bash
 # React on WeChat: functions and Hooks with dynamic templates
@@ -18,7 +71,7 @@ pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
 - Edit the `day` and `night` palettes in `src/components/ui/brand.styles.ts`. Pair the `primary` and `quiet` fills with `onPrimary` and `onQuiet` text colors. Compile with [weapp-stylex](https://stylex.weapp.dev/styles/). Keep `stylex.create` maps out of page data.
-- Use Tailwind for layout, spacing and sizing in `brand-button.tsx` or `v-brand-button.vue`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
+- Use Tailwind for layout, spacing and sizing in `brandClasses`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
 - `src/ui-kit.css` is the global utilities entry. If you already use Tailwind, merge it into the existing entry, preserving source scanning, rather than generating utilities twice. There is no full Varo stylesheet to import. `--force` replaces local changes rather than merging them.
 
 ### Brand colors and dark mode {#brand-scheme}
@@ -57,13 +110,13 @@ export default defineConfig({
 })
 ```
 
-**React:** add `@import './ui-kit.css';` to `src/app.css`. Follow the [page registration guide](/en/guide/installation#weapp-react-page) and use this `src/pages/index/view.tsx`. The button merges the `className` from `stylex.props()` with utilities and also binds `style`.
+**React:** add `@import './ui-kit.css';` to `src/app.css`. Follow the [page registration guide](/en/guide/installation#weapp-react-page) and use this `src/pages/index/view.tsx`. `brandClasses` merges compiled atomic classes with utilities.
 
-<<< ../../../../scripts/consumer-fixtures/ui-kit/view.tsx
+<<< ../../../../packages/cli/starter/view.tsx
 
-**Wevu:** `weapp.styles` above loads the entry globally. Keep `apply-shared`, recalculate `stylex.attrs()` with `computed`, and bind both `class` and `style`. Use this `src/pages/index/index.vue`:
+**Wevu:** `weapp.styles` above loads the entry globally. Keep `apply-shared` and use `computed` to update the class list when state changes. Use this `src/pages/index/index.vue`:
 
-<<< ../../../../scripts/consumer-fixtures/ui-kit/index.vue
+<<< ../../../../packages/cli/starter/index.vue
 
 ### Vue 3 H5
 
@@ -71,7 +124,7 @@ Browsers do not need mini-program escaping or rpx conversion. Pair `@tailwindcss
 
 <<< ../../../../scripts/consumer-fixtures/ui-kit/vite.config.mjs
 
-<<< ../../../../scripts/consumer-fixtures/ui-kit/App.vue
+<<< ../../../../packages/cli/starter/App.vue
 
 ### Grow the local component into a library
 

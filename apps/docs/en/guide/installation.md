@@ -2,7 +2,7 @@
 
 ## Recommended package path
 
-- **Build a library:** start with the [shadcn-style Registry template](/en/guide/shadcn-mode#ui-kit). React and Wevu on WeChat combine `weapp-tailwindcss` and `weapp-stylex`; Vue 3 H5 uses the web build.
+- **Build a library:** use [varo init](/en/guide/shadcn-mode#ui-kit) for WeChat React, Wevu or Vue 3 H5. Choose Tailwind, StyleX, both, or Panda CSS (`weapp-pandacss`).
 - **Use ready-made controls:** if you prefer not to maintain a library, choose H5 components, Wevu SFCs or [React for WeChat](#weapp-react).
 - `@varo-ui/headless` provides only platform-neutral state, event, and controlled-state contracts; H5 handles DOM behavior, focus, and page scroll locking
 - Native projects use `weapp-vite` + `wevu` + Tailwind CSS v4 + `weapp-tailwindcss`, without a Vue renderer to simulate mini programs

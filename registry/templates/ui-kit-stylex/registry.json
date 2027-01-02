@@ -1,0 +1,37 @@
+{
+  "name": "ui-kit-stylex",
+  "type": "template",
+  "title": "Custom UI kit with StyleX",
+  "description": "An editable brand button with headless interactions, compiled StyleX layout and color variants.",
+  "docs": "/guide/shadcn-mode#ui-kit",
+  "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "dependencies": ["@varo-ui/headless", "weapp-stylex"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "targetDevDependencies": {
+    "h5": ["vite", "@vitejs/plugin-vue"],
+    "weapp": ["weapp-vite", "miniprogram-api-typings"]
+  },
+  "registryDependencies": ["utils/cn"],
+  "targetRegistryDependencies": { "weapp": ["utils/primitives"] },
+  "files": [
+    { "target": "weapp", "from": "registry/templates/ui-kit/weapp-vite.vue", "to": "src/components/ui/v-brand-button.vue" },
+    { "target": "weapp", "from": "registry/templates/ui-kit-stylex/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+    { "target": "weapp", "from": "registry/templates/ui-kit-stylex/ui-kit.css", "to": "src/ui-kit.css" },
+    { "target": "h5", "from": "registry/templates/ui-kit/h5.vue", "to": "src/components/ui/v-brand-button.vue" },
+    { "target": "h5", "from": "registry/templates/ui-kit-stylex/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+    { "target": "h5", "from": "registry/templates/ui-kit-stylex/ui-kit.css", "to": "src/ui-kit.css" }
+  ],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler", "weapp-stylex"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/templates/ui-kit/react.tsx", "to": "src/components/ui/brand-button.tsx" },
+        { "target": "weapp", "from": "registry/templates/ui-kit-stylex/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+        { "target": "weapp", "from": "registry/templates/ui-kit-stylex/ui-kit.css", "to": "src/ui-kit.css" }
+      ]
+    }
+  }
+}

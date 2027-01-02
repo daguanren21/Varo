@@ -4,14 +4,18 @@ import type { StandardFileOrigin } from './standard-types.ts'
 import { Buffer, isUtf8 } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 import { getRegistryProfile, getRegistrySourcePlan, isRegistryTarget, registryProfiles, validateRegistryItem } from '@varo/registry/source'
 import { mkdir, open, readFile, rename, rm, rmdir } from './file-system.ts'
-import { fetchRegistryFile, getRemoteRegistryRoot, registryUrl } from './remote-registry.ts'
+import { groupRequests, initConfig, kitTargets, kitTemplates, localKitManifest, readProjectConfig } from './project.ts'
+import { getRemoteRegistryRoot, registryFetch, registryUrl } from './remote-registry.ts'
 import { rewriteStandardFileImports } from './standard-files.ts'
 import { resolveStandardRegistryItems } from './standard-registry.ts'
+import { starterFiles } from './starter.ts'
 
 export type { RegistryFile, RegistryItem, RegistryRenderer, RegistryTarget } from '@varo/registry/source'
 
@@ -38,6 +42,10 @@ export interface RegistryInstallPreview extends RegistryInstallPlan {
 
 export interface ResolveRegistryOptions {
   registryRoot?: string
+  /** Named sources for @scope/item. Local paths are relative to projectRoot. */
+  registries?: Record<string, string>
+  /** Opt-in bearer token for an explicitly selected HTTPS registryRoot only. */
+  registryToken?: string
   /** Canonical resolves only the local authored Registry, ignoring standard catalogs. */
   registryFormat?: 'auto' | 'canonical'
   target?: RegistryTarget
@@ -46,6 +54,8 @@ export interface ResolveRegistryOptions {
 
 export interface InstallRegistryOptions extends ResolveRegistryOptions {
   force?: boolean
+  /** Reuse byte-identical files without writing; differing files still require force. */
+  reuseUnchanged?: boolean
   projectRoot: string
 }
 
@@ -72,7 +82,9 @@ function normalizeRegistryName(name: string): string {
   return normalized
 }
 
-async function resolveRegistryItem(name: string, registryRoot: string, remoteRoot?: URL): Promise<RegistryItem> {
+type RegistryFetch = ReturnType<typeof registryFetch>
+
+async function resolveRegistryItem(name: string, registryRoot: string, fetchFile: RegistryFetch, remoteRoot?: URL): Promise<RegistryItem> {
   const normalizedName = normalizeRegistryName(name)
   const unresolvedPath = remoteRoot
     ? registryUrl(remoteRoot, `${normalizedName}/registry.json`)
@@ -97,16 +109,13 @@ async function resolveRegistryItem(name: string, registryRoot: string, remoteRoo
     }
   }
 
-  const bytes = remoteRoot ? await fetchRegistryFile(path) : readFileSync(path)
+  const bytes = remoteRoot ? await fetchFile(path) : readFileSync(path)
   let input: unknown
   try {
     input = JSON.parse(bytes.toString('utf8')) as unknown
   }
-  catch (error) {
-    const reason = error instanceof Error ? error.message : String(error)
-    throw new Error(`Invalid registry item ${normalizedName} at ${path}: failed to parse JSON: ${reason}`, {
-      cause: error,
-    })
+  catch {
+    throw new Error(`Invalid registry item ${normalizedName} at ${path}: failed to parse JSON`)
   }
 
   const validationErrors = validateRegistryItem(input)
@@ -131,21 +140,32 @@ function assertRelativePath(path: string, label: string, rootName: string) {
 function resolveRegistrySource(registryRoot: string, from: string): string {
   assertRelativePath(from, 'Registry source', 'registry root')
   const canonicalRoot = realpathSync(registryRoot)
-  const sourcePath = realpathSync(resolve(canonicalRoot, '..', from))
+  const sourcePath = realpathSync(resolve(canonicalRoot, from.slice('registry/'.length)))
 
   if (!isWithinRoot(canonicalRoot, sourcePath)) {
     throw new Error(`Registry source is outside the registry root: ${from}`)
   }
 
+  if (!lstatSync(sourcePath).isFile()) {
+    throw new Error(`Registry source must be a regular file: ${from}`)
+  }
   return sourcePath
 }
 
-function resolveProjectTarget(canonicalRoot: string, to: string): string {
+// A download can outlive the destination check. Revalidate at every destructive
+// boundary, including recovery, rather than following a redirected parent.
+function checkDirectory(directory: string) {
+  if (realpathSync(directory) !== directory) {
+    throw new Error(`Project directory changed or contains a symbolic link: ${directory}`)
+  }
+}
+
+function resolveProjectTarget(canonicalRoot: string, to: string, trustedStarter = false): string {
   assertRelativePath(to, 'Registry target', 'project root')
-  const sourceRoot = resolve(canonicalRoot, 'src')
+  const boundary = trustedStarter ? canonicalRoot : resolve(canonicalRoot, 'src')
   const targetPath = resolve(canonicalRoot, to)
 
-  if (!isWithinRoot(sourceRoot, targetPath)) {
+  if (!isWithinRoot(boundary, targetPath)) {
     throw new Error(`Registry target is outside the project src directory: ${to}`)
   }
 
@@ -175,7 +195,7 @@ function resolveProjectTarget(canonicalRoot: string, to: string): string {
   return targetPath
 }
 
-export async function resolveRegistryItems(names: string[], options: ResolveRegistryOptions = {}): Promise<RegistryInstallPlan> {
+async function resolveSource(names: string[], options: ResolveRegistryOptions, fetchFile: RegistryFetch): Promise<RegistryInstallPlan> {
   const selectedProfile = options.target === undefined ? undefined : getRegistryProfile(options.target)
   const registryRoot = options.registryRoot ?? defaultRegistryRoot
   const canonical = options.registryFormat === 'canonical'
@@ -184,7 +204,7 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
     throw new Error('Canonical registry resolution requires a local filesystem root')
   }
   if (!canonical && options.registryRoot !== undefined) {
-    const standardPlan = await resolveStandardRegistryItems(names, options)
+    const standardPlan = await resolveStandardRegistryItems(names, options, fetchFile)
     if (standardPlan !== undefined) {
       return standardPlan
     }
@@ -210,7 +230,7 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
       throw new Error(`Cyclic registry dependency: ${cycle.join(' -> ')}`)
     }
 
-    const item = await resolveRegistryItem(requestName, registryRoot, remoteRoot)
+    const item = await resolveRegistryItem(requestName, registryRoot, fetchFile, remoteRoot)
     const source = getRegistrySourcePlan(item, target)
     if (!source) {
       throw new Error(`Registry item ${itemPathName} does not support target ${target}`)
@@ -267,22 +287,52 @@ export async function resolveRegistryItems(names: string[], options: ResolveRegi
   }
 }
 
-async function readRegistryFile(file: PlannedRegistryFile): Promise<Buffer> {
-  if (file.content !== undefined) {
-    return Buffer.from(file.content)
+async function resolveSources(names: string[], options: ResolveRegistryOptions) {
+  const requests = groupRequests(names, options)
+  const sources = await Promise.all(requests.map(async ({ names, registryRoot }) => {
+    const fetchFile = registryFetch(registryRoot ?? defaultRegistryRoot, options.registryToken)
+    const plan = await resolveSource(names, { ...options, registryRoot }, fetchFile)
+    return { plan, fetchFile }
+  }))
+  const first = sources[0].plan
+  if (sources.length === 1) { return { plan: first, sources } }
+  if (sources.some(({ plan }) => plan.target !== first.target)) {
+    throw new Error('Selected registries target different runtimes; specify a common --target')
   }
-  return /^https?:\/\//.test(file.sourcePath)
-    ? fetchRegistryFile(file.sourcePath)
-    : readFile(file.sourcePath)
+  const plan: RegistryInstallPlan = {
+    target: first.target,
+    items: sources.flatMap(source => source.plan.items),
+    files: sources.flatMap(source => source.plan.files),
+    dependencies: [...new Set(sources.flatMap(source => source.plan.dependencies))].sort(),
+    devDependencies: [...new Set(sources.flatMap(source => source.plan.devDependencies))].sort(),
+  }
+  return { plan, sources }
 }
 
-function assertUniqueTargets(targets: { file: RegistryFile, targetIdentity: string }[]) {
-  const filesByIdentity = new Map<string, RegistryFile>()
+export async function resolveRegistryItems(names: string[], options: ResolveRegistryOptions = {}): Promise<RegistryInstallPlan> {
+  return (await resolveSources(names, options)).plan
+}
+
+type Resolution = Awaited<ReturnType<typeof resolveSources>>
+
+async function readSources({ sources }: Resolution): Promise<Buffer[]> {
+  const contents = await Promise.all(sources.map(async ({ plan, fetchFile }) => {
+    const bytes = await Promise.all(plan.files.map((file) => {
+      if (file.content !== undefined) { return Buffer.from(file.content) }
+      return /^https?:\/\//.test(file.sourcePath) ? fetchFile(file.sourcePath) : readFile(file.sourcePath)
+    }))
+    return rewriteStandardFileImports(plan.files, bytes)
+  }))
+  return contents.length === 1 ? contents[0] : contents.flat()
+}
+
+function assertUniqueTargets(targets: { file: { to: string }, targetIdentity: string }[]) {
+  const filesByIdentity = new Map<string, string>()
   for (const { file, targetIdentity } of targets) {
     if (filesByIdentity.has(targetIdentity)) {
       throw new Error(`Registry items target the same file: ${file.to}`)
     }
-    filesByIdentity.set(targetIdentity, file)
+    filesByIdentity.set(targetIdentity, file.to)
   }
   for (const { file, targetIdentity } of targets) {
     let ancestor = targetIdentity
@@ -291,7 +341,7 @@ function assertUniqueTargets(targets: { file: RegistryFile, targetIdentity: stri
       if (parent === ancestor) { break }
       const parentFile = filesByIdentity.get(parent)
       if (parentFile) {
-        throw new Error(`Registry items target a file and its descendant: ${parentFile.to}, ${file.to}`)
+        throw new Error(`Registry items target a file and its descendant: ${parentFile}, ${file.to}`)
       }
       ancestor = parent
     }
@@ -312,14 +362,14 @@ export interface ShadcnRegistryItem {
 }
 
 export async function exportRegistryItem(name: string, options: ResolveRegistryOptions = {}): Promise<ShadcnRegistryItem> {
-  const plan = await resolveRegistryItems([name], options)
+  const resolution = await resolveSources([name], options)
+  const { plan } = resolution
   const item = plan.items[plan.items.length - 1]!
   assertUniqueTargets(plan.files.map(file => ({
     file,
     targetIdentity: file.to.normalize('NFC').toLowerCase().normalize('NFC'),
   })))
-  const sourceBytes = await Promise.all(plan.files.map(file => readRegistryFile(file)))
-  const rewrittenBytes = rewriteStandardFileImports(plan.files, sourceBytes)
+  const rewrittenBytes = await readSources(resolution)
   const files = plan.files.map((file, index) => {
     const bytes = rewrittenBytes[index]!
     if (!isUtf8(bytes)) {
@@ -348,10 +398,10 @@ export async function exportRegistryItem(name: string, options: ResolveRegistryO
   }
 }
 
-function preflightRegistryTargets(plan: RegistryInstallPlan, projectRoot: string) {
+function preflightRegistryTargets(plan: RegistryInstallPlan, projectRoot: string, starter: Record<string, string> = {}) {
   const canonicalProjectRoot = realpathSync(projectRoot)
-  const plannedTargets = plan.files.map((file) => {
-    const targetPath = resolveProjectTarget(canonicalProjectRoot, file.to)
+  function check(file: { to: string }, trustedStarter: boolean) {
+    const targetPath = resolveProjectTarget(canonicalProjectRoot, file.to, trustedStarter)
     const hadOriginal = existsSync(targetPath)
     const identityPath = hadOriginal ? realpathSync(targetPath) : targetPath
     return {
@@ -360,7 +410,10 @@ function preflightRegistryTargets(plan: RegistryInstallPlan, projectRoot: string
       targetIdentity: identityPath.normalize('NFC').toLowerCase().normalize('NFC'),
       targetPath,
     }
-  })
+  }
+  // The project-root exception belongs only to CLI-authored starter files, never to a manifest.
+  const plannedTargets = plan.files.map(file => check(file, false))
+  for (const to of Object.keys(starter)) { plannedTargets.push(check({ to }, true)) }
   assertUniqueTargets(plannedTargets)
   return { canonicalProjectRoot, plannedTargets }
 }
@@ -379,27 +432,40 @@ export async function previewRegistryInstall(
 }
 
 export async function installRegistryItems(names: string[], options: InstallRegistryOptions): Promise<RegistryInstallPlan> {
-  const plan = await resolveRegistryItems(names, options)
-  const { canonicalProjectRoot, plannedTargets } = preflightRegistryTargets(plan, options.projectRoot)
+  const projectRoot = realpathSync(options.projectRoot)
+  const sources = await resolveSources(names, options)
+  if (realpathSync(options.projectRoot) !== projectRoot) { throw new Error('Project root changed during registry resolution') }
+  return installSources(sources, { ...options, projectRoot })
+}
+
+async function installSources(resolution: Resolution, options: InstallRegistryOptions, starter: Record<string, string> = {}): Promise<RegistryInstallPlan> {
+  const { plan } = resolution
+  const { canonicalProjectRoot, plannedTargets } = preflightRegistryTargets(plan, options.projectRoot, starter)
   for (const { file, hadOriginal } of plannedTargets) {
-    if (hadOriginal && !options.force) {
+    if (hadOriginal && !options.force && !options.reuseUnchanged) {
       throw new Error(`Refusing to overwrite existing file: ${file.to}`)
     }
   }
 
-  const sourceBytes = rewriteStandardFileImports(
-    plan.files,
-    await Promise.all(plannedTargets.map(({ file }) => readRegistryFile(file))),
-  )
-  const commitStates = plannedTargets.map((plannedTarget, index) => ({
-    ...plannedTarget,
-    backupPath: plannedTarget.hadOriginal
-      ? resolve(dirname(plannedTarget.targetPath), `.varo-backup-${randomUUID()}`)
-      : undefined,
-    originalMoved: false,
-    sourceBytes: sourceBytes[index],
-    targetCreated: false,
-  }))
+  const sourceBytes = await readSources(resolution)
+  for (const value of Object.values(starter)) { sourceBytes.push(Buffer.from(value)) }
+  const commitStates = []
+  for (const [index, planned] of plannedTargets.entries()) {
+    if (planned.hadOriginal && !options.force) {
+      checkDirectory(dirname(planned.targetPath))
+      if (!lstatSync(planned.targetPath).isFile() || !readFileSync(planned.targetPath).equals(sourceBytes[index])) {
+        throw new Error(`Refusing to overwrite existing file: ${planned.file.to}`)
+      }
+      continue
+    }
+    commitStates.push({
+      ...planned,
+      backupPath: planned.hadOriginal ? resolve(dirname(planned.targetPath), `.varo-backup-${randomUUID()}`) : undefined,
+      originalMoved: false,
+      sourceBytes: sourceBytes[index],
+      targetCreated: false,
+    })
+  }
   const createdDirectories: string[] = []
 
   try {
@@ -411,13 +477,17 @@ export async function installRegistryItems(names: string[], options: InstallRegi
         targetDirectory = dirname(targetDirectory)
       }
       for (let index = missingDirectories.length - 1; index >= 0; index -= 1) {
+        checkDirectory(dirname(missingDirectories[index]))
         await mkdir(missingDirectories[index])
         createdDirectories.push(missingDirectories[index])
       }
 
+      checkDirectory(dirname(state.targetPath))
       if (state.backupPath !== undefined) {
+        if (!lstatSync(state.targetPath).isFile()) { throw new Error(`Registry target must be a regular file: ${state.file.to}`) }
         await rename(state.targetPath, state.backupPath)
         state.originalMoved = true
+        checkDirectory(dirname(state.targetPath))
       }
 
       const targetHandle = await open(state.targetPath, 'wx')
@@ -439,6 +509,7 @@ export async function installRegistryItems(names: string[], options: InstallRegi
 
       if (state.targetCreated) {
         try {
+          checkDirectory(dirname(state.targetPath))
           await rm(state.targetPath, { force: true })
           state.targetCreated = false
         }
@@ -456,6 +527,7 @@ export async function installRegistryItems(names: string[], options: InstallRegi
       }
 
       try {
+        checkDirectory(dirname(state.targetPath))
         await rename(state.backupPath, state.targetPath)
         state.originalMoved = false
       }
@@ -466,6 +538,7 @@ export async function installRegistryItems(names: string[], options: InstallRegi
 
     for (let index = createdDirectories.length - 1; index >= 0; index -= 1) {
       try {
+        checkDirectory(dirname(createdDirectories[index]))
         await rmdir(createdDirectories[index])
       }
       catch (rollbackError) {
@@ -502,6 +575,7 @@ export async function installRegistryItems(names: string[], options: InstallRegi
     if (!state.originalMoved || state.backupPath === undefined) { continue }
 
     try {
+      checkDirectory(dirname(state.backupPath))
       await rm(state.backupPath, { force: true })
       state.originalMoved = false
     }
@@ -514,86 +588,125 @@ export async function installRegistryItems(names: string[], options: InstallRegi
   return warnings.length > 0 ? { ...plan, warnings } : plan
 }
 
+function initDirectory(path: string) {
+  // The OS may expose its temporary directory under an alias (e.g. /var on macOS).
+  const directory = isWithinRoot(tmpdir(), path) ? resolve(realpathSync(tmpdir()), relative(tmpdir(), path)) : path
+  let parent = dirname(directory)
+  while (!lstatSync(parent, { throwIfNoEntry: false })) { parent = dirname(parent) }
+  checkDirectory(parent)
+  return directory
+}
+
+async function initProject(path: string, config: ReturnType<typeof initConfig>) {
+  const { target, style } = config
+  const projectRoot = initDirectory(path)
+  const root = lstatSync(projectRoot, { throwIfNoEntry: false })
+  if (root && !root.isDirectory()) { throw new Error('Project root must be a directory, not a file or symbolic link') }
+  const existing = !!lstatSync(resolve(projectRoot, 'package.json'), { throwIfNoEntry: false })
+  const names: string[] = [kitTemplates[style]]
+  if (target === 'weapp-react') { names.push('utils/react-page') }
+  const kit = await resolveSources(names, { target })
+  const starter: Record<string, string> = existing ? {} : starterFiles(target, style, kit.plan)
+  starter['varo.json'] = `${JSON.stringify(config, null, 2)}\n`
+  starter['varo.registry.json'] = `${JSON.stringify(localKitManifest(kit.plan), null, 2)}\n`
+  const createdRoot = root ? undefined : await mkdir(projectRoot, { recursive: true })
+  try {
+    if (realpathSync(projectRoot) !== projectRoot) { throw new Error('Project root changed during initialization') }
+    await installSources(kit, { projectRoot }, starter)
+  }
+  catch (error) {
+    if (createdRoot) {
+      let directory = projectRoot
+      while (true) {
+        try {
+          checkDirectory(dirname(directory))
+          await rmdir(directory)
+        }
+        catch (cleanupError) {
+          throw new AggregateError([error, cleanupError], `Initialization failed; check remaining files in ${directory}`, { cause: error })
+        }
+        if (directory === createdRoot) { break }
+        directory = dirname(directory)
+      }
+    }
+    throw error
+  }
+  printPlan(kit.plan, `Initialized ${style} UI kit for ${target} in ${projectRoot}`)
+  process.stdout.write(existing
+    ? 'Kept existing app configuration. Wire src/ui-kit.css and the selected compiler plugins: https://varo.weapp.dev/en/guide/shadcn-mode#ui-kit\n'
+    : 'Next: run pnpm install and pnpm build in the new project.\n')
+}
+
 async function runCli(argv: string[]) {
   const [command, ...args] = argv
   const targets = Object.keys(registryProfiles).join('|')
-  const usage = `Usage: varo add [--registry directory|json|url] [--target ${targets}] [--force] <component|blocks/name> [...items]\n`
-    + `       varo export [--registry directory|json|url] [--target ${targets}] <component|blocks/name>\n`
-    + 'Native registries default to weapp; standard registries use meta.varo.target or h5.\n'
+  const usage = `Usage: varo init [directory] [--target ${kitTargets.join('|')}] [--style ${Object.keys(kitTemplates).join('|')}] [--registry @scope=source]...\n`
+    + `       varo add [--registry directory|json|url] [--target ${targets}] [--force] <item|@scope/item> [...items]\n`
+    + `       varo export [--registry directory|json|url] [--target ${targets}] <item|@scope/item>\n`
+    + 'Init defaults to weapp and hybrid. A package.json keeps existing app and compiler settings intact.\n'
+    + 'Use --token-env NAME with an explicit HTTPS --registry for private add/export. No implicit credentials.\n'
+    + 'Without varo.json, native registries default to weapp; standard registries use meta.varo.target or h5.\n'
     + 'Profiles other than h5 and weapp are experimental; explicit admission is required for every dependency.\n'
   if (argv.includes('--help') || argv.includes('-h')) {
     process.stdout.write(usage)
     return
   }
-  let force = false
-  let target: RegistryTarget | undefined
-  let registryRoot: string | undefined
-  const items: string[] = []
-
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index]
-    if (arg === '--force') {
-      force = true
-      continue
+  const { values, positionals: items } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      'target': { type: 'string' },
+      'style': { type: 'string' },
+      'registry': { type: 'string', multiple: true },
+      'token-env': { type: 'string' },
+      'force': { type: 'boolean' },
+    },
+  })
+  const { target, registry, force, style, 'token-env': envName } = values
+  if (target !== undefined && !isRegistryTarget(target)) { throw new Error(`Unsupported registry target: ${target}`) }
+  if (command === 'init') {
+    if (items.length > 1 || force || envName !== undefined) {
+      throw new Error('Init accepts at most one directory and never accepts --force or credentials')
     }
-
-    if (arg === '--target') {
-      const value = args[index + 1]
-      if (!isRegistryTarget(value)) {
-        throw new Error(`Unsupported registry target: ${value ?? '(missing)'}`)
-      }
-      target = value
-      index += 1
-      continue
-    }
-
-    if (arg.startsWith('--target=')) {
-      const value = arg.slice('--target='.length)
-      if (!isRegistryTarget(value)) {
-        throw new Error(`Unsupported registry target: ${value || '(missing)'}`)
-      }
-      target = value
-      continue
-    }
-
-    if (arg === '--registry' || arg.startsWith('--registry=')) {
-      const value = arg === '--registry' ? args[++index] : arg.slice('--registry='.length)
-      if (!value || value.startsWith('--')) {
-        throw new Error('Missing registry path or URL')
-      }
-      registryRoot = value
-      continue
-    }
-
-    if (arg.startsWith('--')) {
-      throw new Error(`Unknown option: ${arg}`)
-    }
-
-    items.push(arg)
+    return initProject(resolve(items[0] ?? '.'), initConfig(target, style, registry))
   }
-
-  if ((command !== 'add' && command !== 'export') || items.length === 0) {
+  if ((command !== 'add' && command !== 'export') || !items.length) {
     process.stderr.write(usage)
     process.exitCode = 1
     return
   }
-
+  if (style !== undefined) { throw new Error('--style is only available with init') }
+  if (registry && (registry.length !== 1 || !registry[0])) { throw new Error('Select one --registry or use @scope/item') }
+  if (registry && items.some(item => item.startsWith('@'))) {
+    throw new Error('Use either an explicit --registry or @scope/item, not both')
+  }
+  const registryRoot = registry?.[0]
+  let registryToken: string | undefined
+  if (envName !== undefined) {
+    if (!registryRoot || !/^[A-Z_]\w*$/i.test(envName)) {
+      throw new Error('--token-env needs an environment variable name and an explicit HTTPS --registry')
+    }
+    registryToken = process.env[envName]
+    if (!registryToken) { throw new Error('Private registry token is missing or empty') }
+  }
+  const projectRoot = process.cwd()
+  const config = readProjectConfig(projectRoot)
+  const options = { projectRoot, registryRoot, registryToken, target: target ?? config.target, registries: config.registries }
+  const names = items.map(name => !registryRoot && name === kitTemplates.hybrid && config.style ? kitTemplates[config.style] : name)
   if (command === 'export') {
-    if (items.length !== 1 || force) {
+    if (names.length !== 1 || force) {
       throw new Error('Export requires exactly one registry item and does not accept --force')
     }
-    const item = await exportRegistryItem(items[0]!, { projectRoot: process.cwd(), registryRoot, target })
+    const item = await exportRegistryItem(names[0], options)
     process.stdout.write(`${JSON.stringify(item, null, 2)}\n`)
     return
   }
+  const plan = await installRegistryItems(names, { ...options, force, reuseUnchanged: config.style !== undefined })
+  printPlan(plan, `Installed ${plan.items.map(item => item.name).join(', ')} for ${plan.target}`)
+}
 
-  const plan = await installRegistryItems(items, {
-    force,
-    projectRoot: process.cwd(),
-    registryRoot,
-    target,
-  })
-  const output = [`Installed ${plan.items.map(item => item.name).join(', ')} for ${plan.target}`]
+function printPlan(plan: RegistryInstallPlan, headline: string) {
+  const output = [headline]
   if (getRegistryProfile(plan.target).maturity === 'experimental') {
     output.push(`Experimental profile ${plan.target}: source admission does not certify native device or Donut host behavior.`)
   }
