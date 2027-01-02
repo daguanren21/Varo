@@ -2,7 +2,7 @@
   "name": "react-page",
   "type": "util",
   "title": "React page lifecycle",
-  "description": "Register a React function component as a WeChat page and observe route, lifecycle, window, keyboard, connectivity and native scroll events.",
+  "description": "Register a React function component as a WeChat page and observe route, lifecycle, window, color scheme, keyboard, connectivity and native scroll events.",
   "docs": "/guide/installation#weapp-react-page",
   "targets": [],
   "registryDependencies": [],

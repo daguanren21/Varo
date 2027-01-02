@@ -1,33 +1,103 @@
 import assert from 'node:assert/strict'
-import { readdir, readFile } from 'node:fs/promises'
-import { artifactFromProject, createTestProject } from 'weapp-vite/test'
+import { readFile } from 'node:fs/promises'
+import { runInContext } from 'node:vm'
+import { postcss } from 'weapp-tailwindcss/core'
 
-const styles = (await Promise.all((await readdir('dist', { recursive: true }))
-  .filter(path => path.endsWith('.wxss')).map(path => readFile(`dist/${path}`, 'utf8')))).join('\n')
+const styles = await readFile('linked.css', 'utf8')
 assert.match(styles, /\.inline-flex\s*\{[^}]*display:\s*inline-flex/)
 assert.match(styles, /\.px-6\s*\{/)
 assert.doesNotMatch(styles, /\.varo-button\b/)
-const project = createTestProject({ artifact: artifactFromProject(process.cwd()) })
-try {
-  const page = await project.renderPage('/pages/index/index')
-  const native = await page.page.$('v-brand-button')
-  async function button() {
-    return native ? (await page.page.$('v-brand-button')).$('button') : page.getBySelector('.brand-button')
+
+// Match the rendered classes to their actual declarations, not a generated hash.
+const rules = postcss.parse(styles)
+const primary = { 'background-color': '#075985', 'color': '#ffffff' }
+const quiet = { 'background-color': '#e0f2fe', 'color': '#0c4a6e' }
+const darkPrimary = { 'background-color': '#7dd3fc', 'color': '#082f49' }
+const darkQuiet = { 'background-color': '#0c4a6e', 'color': '#e0f2fe' }
+
+function checkPalette(classes, base, overrides) {
+  // StyleX emits atomic class selectors, sometimes repeated for specificity.
+  // At equal specificity the last matching declaration wins.
+  const light = new Map()
+  const dark = new Map()
+  rules.walkRules((rule) => {
+    let specificity = 0
+    for (const selector of rule.selectors) {
+      if (!/^\.sx[\w-]+(?:\.sx[\w-]+)*$/.test(selector)) { continue }
+      const names = selector.slice(1).split('.')
+      if (names.every(name => classes.includes(name))) { specificity = Math.max(specificity, names.length) }
+    }
+    if (!specificity) { return }
+    const media = rule.parent.type === 'atrule' && rule.parent.name === 'media'
+    if (media) {
+      assert.match(rule.parent.params, /^\(prefers-color-scheme:\s*dark\)$/)
+      assert(overrides, 'Fixed appearance inherited a system theme override')
+    }
+    rule.walkDecls(/^(?:background-color|color)$/, ({ prop, value, important }) => {
+      const priority = important ? specificity + 1000 : specificity
+      for (const palette of media ? [dark] : [light, dark]) {
+        if ((palette.get(prop)?.priority ?? 0) <= priority) { palette.set(prop, { priority, value }) }
+      }
+    })
+  })
+  for (const key of ['background-color', 'color']) {
+    assert.equal(light.get(key)?.value, base[key], `Light ${key} for ${classes}`)
+    assert.equal(dark.get(key)?.value, (overrides ?? base)[key], `Dark ${key} for ${classes}`)
   }
-  async function check(label, color) {
-    await page.getByText(label).waitFor()
-    const classes = (await (await button()).attr('class')).split(/\s+/)
-    assert(classes.includes('inline-flex') && classes.includes('px-6') && !classes.includes('px-4'), `Incorrect class merge: ${classes}`)
-    const filled = classes.find(name => name.startsWith('sx') && new RegExp(`\\.${name}\\s*\\{[^}]*background-color:\\s*${color}`, 'i').test(styles))
-    assert(filled, `Missing ${color} StyleX variant on ${classes}`)
-    return filled
-  }
-  const initial = await check('收藏路线', '#075985')
-  await (await button()).tap()
-  const selected = await check('已收藏', '#e0f2fe')
-  assert.notEqual(selected, initial)
-  await (await button()).tap()
-  assert.equal(await check('收藏路线', '#075985'), initial)
-  console.log('Verified local button: Tailwind utilities, class override, StyleX states and tap')
 }
-finally { await project.close() }
+
+async function exercise(button) {
+  async function check(label, base, overrides) {
+    const action = await button(0)
+    assert.equal(action.label, label)
+    const classes = action.classes
+    assert(classes.includes('inline-flex') && classes.includes('px-6') && !classes.includes('px-4'), `Incorrect class merge: ${classes}`)
+    checkPalette(classes, base, overrides)
+    // The second button omits scheme. It must stay light through every change.
+    checkPalette((await button(1)).classes, quiet)
+  }
+  async function cycle(label) {
+    await (await button(1)).tap()
+    assert.equal((await button(1)).label, `外观：${label}`)
+  }
+  await check('收藏路线', primary, darkPrimary)
+  await (await button(0)).tap()
+  await check('已收藏', quiet, darkQuiet)
+  await cycle('浅色')
+  await check('已收藏', quiet)
+  await cycle('深色')
+  await check('已收藏', darkQuiet)
+  await (await button(0)).tap()
+  await check('收藏路线', darkPrimary)
+  await cycle('跟随系统')
+  await check('收藏路线', primary, darkPrimary)
+}
+
+const entry = process.argv[2]
+if (entry) {
+  const { JSDOM } = await import('jsdom')
+  const dom = new JSDOM(await readFile('dist/index.html', 'utf8'), { runScripts: 'outside-only' })
+  try {
+    runInContext(await readFile(entry, 'utf8'), dom.getInternalVMContext())
+    await exercise((index) => {
+      const node = dom.window.document.querySelectorAll('button')[index]
+      return { label: node.textContent.trim(), classes: [...node.classList], tap: () => node.click() }
+    })
+  }
+  finally { dom.window.close() }
+}
+else {
+  const { artifactFromProject, createTestProject } = await import('weapp-vite/test')
+  assert.equal(JSON.parse(await readFile('dist/app.json', 'utf8')).darkmode, true)
+  const project = createTestProject({ artifact: artifactFromProject(process.cwd()) })
+  try {
+    const page = await project.renderPage('/pages/index/index')
+    const native = await page.page.$('v-brand-button')
+    await exercise(async (index) => {
+      const node = native ? await (await page.page.$$('v-brand-button'))[index].$('button') : page.getBySelector('.brand-button').nth(index)
+      return { label: (await node.text()).trim(), classes: (await node.attr('class')).split(/\s+/), tap: () => node.tap() }
+    })
+  }
+  finally { await project.close() }
+}
+console.log('Verified local buttons: linked Tailwind utilities, StyleX palettes, system overrides and retained selection')

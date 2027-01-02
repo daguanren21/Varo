@@ -47,6 +47,14 @@ page {
   margin-top: 16px;
 }
 
+.adv-config.varo-theme-provider {
+  min-height: 0;
+  padding: 16px;
+  background-color: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-radius);
+}
+
 .adv-setting {
   display: flex;
   align-items: center;

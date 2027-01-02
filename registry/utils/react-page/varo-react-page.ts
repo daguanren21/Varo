@@ -107,6 +107,23 @@ function watchWindow(host: typeof wx, refresh: () => void) {
   return () => host.offWindowResize(refresh)
 }
 
+export type ColorScheme = 'light' | 'dark'
+export type ColorSchemePreference = ColorScheme | 'system'
+
+function watchScheme(host: typeof wx, receive: (scheme: ColorScheme) => void) {
+  function change({ theme }: { theme?: ColorScheme }) {
+    if (theme === 'light' || theme === 'dark') { receive(theme) }
+  }
+  if (typeof host.getAppBaseInfo === 'function') {
+    try { change(host.getAppBaseInfo()) }
+    catch { /* An event can still provide the first theme. */ }
+  }
+  if (typeof host.onThemeChange !== 'function' || typeof host.offThemeChange !== 'function') { return }
+  try { host.onThemeChange(change) }
+  catch (error) { console.error('[Varo] wx.onThemeChange failed', error) }
+  return () => host.offThemeChange(change)
+}
+
 type KeyboardHeightReport = WechatMiniprogram.OnKeyboardHeightChangeListenerResult
 
 function watchKeyboard(host: typeof wx, change: (event: KeyboardHeightReport) => void) {
@@ -238,6 +255,7 @@ interface MountedPage {
   window?: PageStore<ReactPageWindow>
   keyboard?: PageStore<number>
   network?: PageStore<ReactNetworkStatus>
+  scheme?: PageStore<ColorScheme>
   state: ReactPageState
   committed: boolean
   updating: boolean
@@ -248,6 +266,7 @@ function setStoreVisibility(page: MountedPage, visible: boolean) {
   page.keyboard?.setVisible(visible)
   page.window?.setVisible(visible)
   page.network?.setVisible(visible)
+  page.scheme?.setVisible(visible)
 }
 
 const PageContext = createContext<ReactPageState | null>(null)
@@ -327,6 +346,18 @@ export function useKeyboardHeight(): number | null {
     return page.keyboard.subscribe(listener)
   }, [page])
   return useSyncExternalStore(subscribe, () => page.keyboard?.getSnapshot() ?? null)
+}
+
+/** Fixed preferences need no device subscription. A missing system report is not a light-mode preference. */
+export function useColorScheme(preference: ColorSchemePreference = 'system'): ColorScheme | null {
+  const page = useContext(InstanceContext)
+  if (!page) { throw new Error('useColorScheme must be used inside a createReactPage view') }
+  const subscribe = useCallback((listener: () => void) => {
+    if (preference !== 'system') { return () => {} }
+    page.scheme ??= createPageStore<ColorScheme, ColorScheme>(page.state.visible, watchScheme, (_host, _previous, scheme) => scheme)
+    return page.scheme.subscribe(listener)
+  }, [page, preference])
+  return useSyncExternalStore(subscribe, () => preference === 'system' ? page.scheme?.getSnapshot() ?? null : preference)
 }
 
 /** Device connectivity only: no requests, service probes or automatic retries. */

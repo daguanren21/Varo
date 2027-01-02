@@ -37,14 +37,19 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
     statusBarHeight: 0,
     safeArea: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight },
   })
+  const appearance = window.matchMedia?.('(prefers-color-scheme: dark)')
+  const scheme = () => {
+    if (typeof appearance?.matches !== 'boolean') { return undefined }
+    return appearance.matches ? 'dark' : 'light'
+  }
   const systemInfo = () => ({
     ...windowInfo(),
     platform: 'web',
     model: 'Varo Web Preview',
     language: navigator.language,
-    theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    theme: scheme(),
   })
-  const listeners = (events: string[], payload: (event: Event) => unknown) => {
+  const listeners = (events: string[], payload: (event: Event) => unknown, target: EventTarget = window) => {
     const set = new Set<(value: unknown) => void>()
     const emit = (event: Event) => {
       const value = payload(event)
@@ -58,7 +63,7 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
         if (disposed) { return }
         if (typeof value !== 'function') { throw new TypeError('小程序事件监听器必须是函数') }
         if (!set.size) {
-          for (const event of events) { window.addEventListener(event, emit) }
+          for (const event of events) { target.addEventListener(event, emit) }
         }
         set.add(value as (value: unknown) => void)
       },
@@ -67,12 +72,15 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
         if (value === undefined) { set.clear() }
         else if (typeof value === 'function') { set.delete(value as (value: unknown) => void) }
         if (!set.size) {
-          for (const event of events) { window.removeEventListener(event, emit) }
+          for (const event of events) { target.removeEventListener(event, emit) }
         }
       },
     }
   }
   const resize = listeners(['resize'], () => ({ size: { windowWidth: window.innerWidth, windowHeight: window.innerHeight } }))
+  const theme = typeof appearance?.addEventListener === 'function' && typeof appearance.removeEventListener === 'function'
+    ? listeners(['change'], () => ({ theme: scheme() }), appearance)
+    : undefined
   const network = listeners(['online', 'offline'], (event) => {
     const isConnected = event.type === 'online'
     return { networkType: networkType(isConnected), isConnected }
@@ -138,7 +146,8 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
     getWindowInfo: windowInfo,
     getSystemInfoSync: systemInfo,
     getDeviceInfo: () => ({ platform: 'web', model: 'Varo Web Preview', system: navigator.userAgent }),
-    getAppBaseInfo: () => ({ language: navigator.language, theme: systemInfo().theme, version: 'Web Preview' }),
+    getAppBaseInfo: () => ({ language: navigator.language, theme: scheme(), version: 'Web Preview' }),
+    ...(theme && { onThemeChange: theme.add, offThemeChange: theme.remove }),
     getLaunchOptionsSync: launchOptions,
     getEnterOptionsSync: launchOptions,
     getCurrentPages: () => {
@@ -205,6 +214,7 @@ export function createWxHost({ pagePath, query = {}, getPage, enqueue, apis }: W
       cancelScroll = undefined
       resize.remove()
       network.remove()
+      theme?.remove()
       filePicker.dispose()
     },
   }
