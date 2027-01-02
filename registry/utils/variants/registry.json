@@ -1,0 +1,24 @@
+{
+  "name": "variants",
+  "type": "util",
+  "title": "Slot recipes",
+  "description": "Infer typed variant props, match compound states and merge each part's classes independently.",
+  "docs": "/guide/shadcn-mode#variants",
+  "targets": ["h5", "weapp"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "dependencies": [],
+  "registryDependencies": ["utils/cn"],
+  "files": [
+    { "target": "h5", "from": "registry/utils/variants/variants.ts", "to": "src/lib/variants.ts" },
+    { "target": "weapp", "from": "registry/utils/variants/variants.ts", "to": "src/lib/variants.ts" }
+  ],
+  "variants": {
+    "react": {
+      "dependencies": [],
+      "registryDependencies": ["utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/utils/variants/variants.ts", "to": "src/lib/variants.ts" }
+      ]
+    }
+  }
+}

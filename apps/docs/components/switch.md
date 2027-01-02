@@ -15,7 +15,14 @@ Switch 的滑块在 180ms 内完成位移，移动方向可反转。按住时，
 按[微信 React 接入说明](/guide/installation#weapp-react)从 `@varo-ui/react` 或本地 `src/components/ui/switch` 导入 `VSwitch`。传 `label` 后文字与开关共用一个点击区域，长标签自动换行；省略时只显示开关。
 
 ```tsx
-<VSwitch label="只看未备齐" checked={pendingOnly} onChange={setPendingOnly} />
+<VSwitch
+  label="只看未备齐"
+  checked={pendingOnly}
+  onChange={setPendingOnly}
+  size="sm"
+  tone="success"
+  classNames={{ track: 'filter-track', label: 'filter-label' }}
+/>
 ```
 
 `checked` 为受控值，`defaultChecked` 为非受控初始值。`disabled`、`readOnly` 或 `loading` 会同时锁定文字和开关。多行设置见[设置面板](/blocks/application-blocks#settings-panel-react)。
@@ -29,13 +36,19 @@ Switch 的滑块在 180ms 内完成位移，移动方向可反转。按住时，
 
 ## Props
 
-| Prop         | 类型                   | 默认值  | 描述             |
-| ------------ | ---------------------- | ------- | ---------------- |
-| `modelValue` | `boolean`              | `false` | 当前值           |
-| `disabled`   | `boolean`              | `false` | 禁用             |
-| `loading`    | `boolean`              | `false` | 加载中并阻止切换 |
-| `readonly`   | `boolean`              | `false` | 只读但仍可聚焦   |
-| `size`       | `'sm' \| 'md' \| 'lg'` | `'md'`  | 控件尺寸         |
+三端都支持 `size`、`tone` 和 `classNames`。`tone` 只改变开启时的轨道和加载指示器颜色。
+
+用 `classNames` 为 `root`、`track`、`thumb`、`spinner` 追加类名，React 还支持 `label`。仅加载时渲染 `spinner`，仅传入标签时渲染 `label`。根节点的工具类冲突时，以 H5 的 `class` 或 Wevu、React 的 `className` 为准。
+
+| Prop         | 类型                                 | 默认值      | 描述             |
+| ------------ | ------------------------------------ | ----------- | ---------------- |
+| `modelValue` | `boolean`                            | `false`     | 当前值           |
+| `disabled`   | `boolean`                            | `false`     | 禁用             |
+| `loading`    | `boolean`                            | `false`     | 加载中并阻止切换 |
+| `readonly`   | `boolean`                            | `false`     | 只读但仍可聚焦   |
+| `size`       | `'sm' \| 'md' \| 'lg'`               | `'md'`      | 控件尺寸         |
+| `tone`       | `'primary' \| 'success' \| 'danger'` | `'primary'` | 开启时的色调     |
+| `classNames` | 各部位可选的 `ClassValue`            | —           | 按部位追加类名   |
 
 ## Events
 

@@ -139,31 +139,31 @@
   box-shadow: none;
 }
 
-.varo-button[data-tone='default'][data-variant='text'] {
+.varo-button.varo-button--ink-default {
   color: var(--varo-ui-text);
 
   --varo-button-text-fill: var(--varo-ui-fill-light);
 }
 
-.varo-button[data-tone='success'][data-variant='text'] {
+.varo-button.varo-button--ink-success {
   color: var(--varo-ui-success-text);
 
   --varo-button-text-fill: var(--varo-ui-success-soft);
 }
 
-.varo-button[data-tone='warning'][data-variant='text'] {
+.varo-button.varo-button--ink-warning {
   color: var(--varo-ui-warning-text);
 
   --varo-button-text-fill: var(--varo-ui-warning-soft);
 }
 
-.varo-button[data-tone='danger'][data-variant='text'] {
+.varo-button.varo-button--ink-danger {
   color: var(--varo-ui-danger-text);
 
   --varo-button-text-fill: var(--varo-ui-danger-soft);
 }
 
-.varo-button[data-tone='info'][data-variant='text'] {
+.varo-button.varo-button--ink-info {
   color: var(--varo-ui-info-text);
 
   --varo-button-text-fill: var(--varo-ui-info-soft);

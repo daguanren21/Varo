@@ -4,8 +4,8 @@ import type { ClassValue } from '../../lib/cn'
 import { usePressableRoot } from '@varo-ui/headless'
 import { contrastSafeForeground } from '@varo-ui/theme/weapp'
 import { computed, toRef } from 'wevu'
-import { cn } from '../../lib/cn'
 import { varoReactiveRuntime } from '../../lib/varo-primitives'
+import { createButtonRecipe } from './button.variants'
 
 defineOptions({
   behaviors: ['wx://form-field-button'],
@@ -20,6 +20,12 @@ const props = withDefaults(
     ariaPressed?: boolean
     block?: boolean
     className?: ClassValue
+    classNames?: {
+      root?: ClassValue
+      label?: ClassValue
+      icon?: ClassValue
+      loadingIcon?: ClassValue
+    }
     color?: string
     disabled?: boolean
     hairline?: boolean
@@ -103,15 +109,19 @@ const loading = computed(() => pressable.state.loading.value)
 const pressed = computed(() => pressable.state.pressed.value)
 const size = computed(() => pressable.state.size.value)
 const variant = computed(() => pressable.state.variant.value)
+const buttonRecipe = createButtonRecipe((key, value) => typeof value === 'boolean' ? '' : `varo-button--${key}-${value}`)
 const classes = computed(() =>
-  cn(
-    'varo-button',
-    `varo-button--size-${pressable.state.size.value}`,
-    `varo-button--variant-${pressable.state.variant.value}`,
-    `varo-button--tone-${props.tone}`,
-    `varo-button--shape-${props.shape}`,
-    props.className,
-  ),
+  buttonRecipe({
+    size: size.value,
+    variant: variant.value,
+    tone: props.tone,
+    shape: props.shape,
+    plain: props.plain,
+    hairline: props.hairline,
+    block: props.block,
+    loading: loading.value,
+    disabled: disabled.value,
+  }, props.classNames, props.className),
 )
 const formType = computed(() => (props.nativeType === 'submit' || props.nativeType === 'reset' ? props.nativeType : undefined))
 const hoverClass = computed(() => (pressable.state.interactive.value ? 'varo-button--pressed' : 'none'))
@@ -136,7 +146,7 @@ function pressCancel() {
 
 <template>
   <button
-    :class="classes"
+    :class="classes.root"
     :style="customStyle"
     :aria-label="props.ariaLabel"
     :aria-pressed="ariaPressed"
@@ -161,21 +171,21 @@ function pressCancel() {
     @click="click"
   >
     <template v-if="loading">
-      <text class="varo-button__loading-icon" aria-hidden="true" />
-      <text class="varo-button__label">
+      <text :class="classes.loadingIcon" aria-hidden="true" />
+      <text :class="classes.label">
         {{ props.loadingText || '加载中...' }}
       </text>
     </template>
     <template v-else>
-      <view v-if="$slots.icon || (props.icon && props.iconPosition === 'left')" class="varo-button__icon" data-position="left">
+      <view v-if="$slots.icon || (props.icon && props.iconPosition === 'left')" :class="classes.icon" data-position="left">
         <slot name="icon">
           {{ props.icon }}
         </slot>
       </view>
-      <view class="varo-button__label">
+      <view :class="classes.label">
         <slot />
       </view>
-      <text v-if="props.icon && props.iconPosition === 'right'" class="varo-button__icon" data-position="right">
+      <text v-if="props.icon && props.iconPosition === 'right'" :class="classes.icon" data-position="right">
         {{ props.icon }}
       </text>
     </template>

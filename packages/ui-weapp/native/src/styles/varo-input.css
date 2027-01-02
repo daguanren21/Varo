@@ -43,9 +43,27 @@
   min-height: var(--varo-ui-input-height-lg);
 }
 
+.varo-input[data-variant='filled'] .varo-input__body {
+  background: var(--varo-ui-fill);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.varo-input[data-variant='underline'] .varo-input__body {
+  background: transparent;
+  border-color: var(--varo-ui-border-strong);
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.varo-input__body--line-focus {
+  --varo-input-focus-shadow: 0 2px 0 var(--varo-ui-ring);
+}
+
 .varo-input[data-focused='true'] .varo-input__body {
   border-color: var(--varo-ui-primary);
-  box-shadow: 0 0 0 3px var(--varo-ui-ring);
+  box-shadow: var(--varo-input-focus-shadow, 0 0 0 3px var(--varo-ui-ring));
 }
 
 .varo-input[data-invalid='true'] .varo-input__body {
@@ -60,6 +78,10 @@
   outline: 0;
   background: transparent;
   border: 0;
+}
+
+.varo-input[data-disabled='true'] .varo-input__control {
+  color: var(--varo-ui-text-disabled);
 }
 
 textarea.varo-input__control {

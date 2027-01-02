@@ -15,7 +15,14 @@ The thumb moves over 180ms and can reverse direction. Holding the control slight
 Follow the [React setup guide](/en/guide/installation#weapp-react) and import `VSwitch` from `@varo-ui/react` or the local `src/components/ui/switch`. Pass `label` to make the wrapped text and switch one tap target. Omit it for the switch alone.
 
 ```tsx
-<VSwitch label="Show unpacked items only" checked={pendingOnly} onChange={setPendingOnly} />
+<VSwitch
+  label="Show unpacked items only"
+  checked={pendingOnly}
+  onChange={setPendingOnly}
+  size="sm"
+  tone="success"
+  classNames={{ track: 'filter-track', label: 'filter-label' }}
+/>
 ```
 
 Use `checked` for a controlled value or `defaultChecked` for an initial local value. `disabled`, `readOnly` and `loading` lock both label and switch. For multiple settings, see [Settings Panel](/en/blocks/application-blocks#settings-panel-react).
@@ -29,13 +36,19 @@ Use a `SwitchInstance` ref. `ref.current?.toggle()` requests the opposite state;
 
 ## Props
 
-| Prop         | Type                   | Default | Description                  |
-| ------------ | ---------------------- | ------- | ---------------------------- |
-| `modelValue` | `boolean`              | `false` | Current value                |
-| `disabled`   | `boolean`              | `false` | Disabled state               |
-| `loading`    | `boolean`              | `false` | Loading and blocks toggling  |
-| `readonly`   | `boolean`              | `false` | Readonly but still focusable |
-| `size`       | `'sm' \| 'md' \| 'lg'` | `'md'`  | Control size                 |
+All three renderers support `size`, `tone` and `classNames`. `tone` colors the track and loading indicator only when checked.
+
+Use `classNames` to add classes to `root`, `track`, `thumb` and `spinner`, plus `label` on React. The spinner renders only while loading, and the label only when supplied. If root utilities conflict, `class` (H5) or `className` (Wevu and React) takes precedence over `classNames.root`.
+
+| Prop         | Type                                 | Default     | Description                  |
+| ------------ | ------------------------------------ | ----------- | ---------------------------- |
+| `modelValue` | `boolean`                            | `false`     | Current value                |
+| `disabled`   | `boolean`                            | `false`     | Disabled state               |
+| `loading`    | `boolean`                            | `false`     | Loading and blocks toggling  |
+| `readonly`   | `boolean`                            | `false`     | Readonly but still focusable |
+| `size`       | `'sm' \| 'md' \| 'lg'`               | `'md'`      | Control size                 |
+| `tone`       | `'primary' \| 'success' \| 'danger'` | `'primary'` | Checked color                |
+| `classNames` | Optional `ClassValue` per part       | —           | Additional classes by part   |
 
 ## Events
 

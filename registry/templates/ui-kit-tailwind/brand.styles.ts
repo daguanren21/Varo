@@ -1,25 +1,29 @@
-import type { ClassValue } from '../../lib/cn'
-import { cn } from '../../lib/cn'
+export const brand = {
+  base: 'inline-flex items-center justify-center rounded-xl px-4 font-semibold leading-normal',
+  sm: 'min-h-9',
+  md: 'min-h-11',
+  lg: 'min-h-13',
+  solid: 'border-0',
+  disabled: 'opacity-50',
+}
 
-export type BrandScheme = 'light' | 'dark' | 'system'
-export type BrandTone = 'primary' | 'quiet'
-
-const day = {
+export const light = {
   primary: 'bg-brand-primary text-brand-on-primary',
   quiet: 'bg-brand-quiet text-brand-on-quiet',
-}
-const night = {
-  primary: 'bg-brand-night-primary text-brand-night-on-primary',
-  quiet: 'bg-brand-night-quiet text-brand-night-on-quiet',
+  outlinePrimary: 'text-brand-primary',
+  outlineQuiet: 'text-brand-on-quiet',
 }
 
-export function brandClasses(tone: BrandTone | undefined, scheme: BrandScheme | undefined, disabled: boolean, className?: ClassValue) {
-  const palette = scheme === 'dark' ? night : day
-  return cn(
-    'brand-button inline-flex min-h-11 items-center justify-center rounded-xl border-0 px-4 font-semibold leading-normal',
-    tone === 'quiet' ? palette.quiet : palette.primary,
-    scheme === 'system' && 'brand-system',
-    disabled && 'opacity-50',
-    className,
-  )
+export const dark = {
+  primary: 'bg-brand-night-primary text-brand-night-on-primary',
+  quiet: 'bg-brand-night-quiet text-brand-night-on-quiet',
+  outlinePrimary: 'text-brand-night-primary',
+  outlineQuiet: 'text-brand-night-on-quiet',
+}
+
+export const system = {
+  primary: [light.primary, 'brand-system'],
+  quiet: [light.quiet, 'brand-system'],
+  outlinePrimary: [light.outlinePrimary, 'brand-system'],
+  outlineQuiet: [light.outlineQuiet, 'brand-system'],
 }

@@ -1,19 +1,24 @@
 // Generated from registry/components/input/react.tsx; edit the Registry source.
 import type { MiniProgramHostProps } from '@weapp-vite/react'
 import type { ClassValue } from '../../lib/cn'
+import type { SlotClasses, VariantProps } from '../../lib/variants'
 import type { TextFieldOptions } from '../../lib/varo-primitives'
 import type { KeyboardOptions, NativeFields } from '../../lib/varo-react-host'
 import { Button, Input, Text, View } from '@weapp-vite/react'
-import { cn } from '../../lib/cn'
 import { useVaroConfig } from '../../lib/varo-config'
 import { useTextField } from '../../lib/varo-primitives'
 import { keyboardFields, NativeTextInput } from '../../lib/varo-react-host'
+import { createInputRecipe } from './input.variants'
+
+const inputRecipe = createInputRecipe((key, value) => key === 'align' ? { control: `varo-align-${value}` } : `varo-${key}-${value}`)
+type InputVariants = VariantProps<typeof inputRecipe>
 
 export interface VInputProps extends TextFieldOptions, KeyboardOptions {
-  align?: 'left' | 'center' | 'right'
+  align?: InputVariants['align']
   ariaLabel?: string
   autoFocus?: boolean
   className?: ClassValue
+  classNames?: Omit<SlotClasses<typeof inputRecipe>, 'prefix' | 'suffix'>
   clearable?: boolean
   confirmType?: NativeFields['text-input']['confirmType']
   focus?: boolean
@@ -22,9 +27,10 @@ export interface VInputProps extends TextFieldOptions, KeyboardOptions {
   password?: boolean
   placeholder?: string
   showWordLimit?: boolean
-  size?: 'sm' | 'md' | 'lg'
+  size?: InputVariants['size']
   style?: MiniProgramHostProps['style']
   type?: MiniProgramHostProps['type']
+  variant?: InputVariants['variant']
 }
 
 export function VInput(props: VInputProps) {
@@ -36,27 +42,25 @@ export function VInput(props: VInputProps) {
   const { input, state, focused, clear, length, maxLength } = useTextField(props, extended ? 'text-input' : 'input')
   const { messages, size, defaults } = useVaroConfig()
   const canClear = (props.clearable ?? defaults.input?.clearable) && !input.disabled && length > 0
-  const classes = cn(
-    'varo-input',
-    `varo-size-${props.size ?? defaults.input?.size ?? size ?? 'md'}`,
-    `varo-invalid-${state.invalid.value}`,
-    `varo-disabled-${state.disabled.value}`,
-    `varo-readonly-${state.readonly.value}`,
-    `varo-focused-${focused}`,
-    canClear && 'varo-clearable-true',
-    props.label && 'varo-has-label',
-    props.className,
-  )
-  const control = cn('varo-input__control', props.align && `varo-align-${props.align}`)
+  const classes = inputRecipe({
+    size: props.size ?? defaults.input?.size ?? size,
+    variant: props.variant,
+    align: props.align,
+    invalid: state.invalid.value,
+    disabled: state.disabled.value,
+    readonly: state.readonly.value,
+    focused,
+    clearable: canClear,
+  }, props.classNames, props.label ? ['varo-has-label', props.className] : props.className)
   return (
-    <View className={classes} style={props.style}>
-      {props.label && <Text className="varo-input__label">{props.label}</Text>}
-      <View className="varo-input__body" key={input.disabled ? 'locked' : 'editable'}>
+    <View className={classes.root} style={props.style}>
+      {props.label && <Text className={classes.label}>{props.label}</Text>}
+      <View className={classes.body} key={input.disabled ? 'locked' : 'editable'}>
         {extended
           ? (
               <NativeTextInput
                 id={props.id}
-                className={control}
+                className={classes.control}
                 value={{
                   text: input.value,
                   type: props.type === 'password' ? 'text' : props.type ?? 'text',
@@ -79,12 +83,12 @@ export function VInput(props: VInputProps) {
               />
             )
           : (
-              <Input {...input} id={props.id} className={control} type={props.type ?? 'text'} placeholder={props.placeholder} />
+              <Input {...input} id={props.id} className={classes.control} type={props.type ?? 'text'} placeholder={props.placeholder} />
             )}
       </View>
-      {canClear && <Button className="varo-input__clear" onTap={clear}>{messages.clear}</Button>}
-      {props.showWordLimit && <Text className="varo-input__word-limit">{maxLength < 0 ? String(length) : `${length}/${maxLength}`}</Text>}
-      {props.errorMessage && <Text className="varo-input__error">{props.errorMessage}</Text>}
+      {canClear && <Button className={classes.clear} onTap={clear}>{messages.clear}</Button>}
+      {props.showWordLimit && <Text className={classes.wordLimit}>{maxLength < 0 ? String(length) : `${length}/${maxLength}`}</Text>}
+      {props.errorMessage && <Text className={classes.error}>{props.errorMessage}</Text>}
     </View>
   )
 }

@@ -1,7 +1,12 @@
 // @vitest-environment node
+import type { SerializedHostNode } from '@weapp-vite/react'
 import { describe, expect, it, vi } from 'vitest'
 import { VBadge, VButton, VCard, VCell, VCellGroup, VCheckbox, VDivider, VInput, VInputNumber, VLoading, VProgress, VRadio, VRadioGroup, VSpace, VSwitch, VTag } from '../src'
 import { mount } from './host'
+
+function text(node: SerializedHostNode): string {
+  return node.v ?? node.cn?.map(text).join('') ?? ''
+}
 
 describe('WeChat React controls', () => {
   it('gates nested taps and uses the latest handler after loading ends', () => {
@@ -219,7 +224,8 @@ describe('WeChat React controls', () => {
         <VCell disabled title="Details" onClick={change} />
       </VCard>,
     )
-    const [tag, cell] = page.nodes()[0].cn!
+    const body = page.nodes()[0].cn!.find(node => node.cl?.includes('varo-card__content'))!
+    const [tag, cell] = body.cn!
     page.dispatch(tag.cn!.at(-1)!)
     expect(close).toHaveBeenCalledTimes(1)
     expect(click).not.toHaveBeenCalled()
@@ -259,8 +265,8 @@ describe('WeChat React controls', () => {
     const [space] = page.nodes()
     expect(space.st).toContain('--varo-space-gap-x:0px;--varo-space-gap-y:8px;padding:4px')
     const [zero, count, line, circle, divider, loading] = space.cn!
-    expect(zero.cn![0].v).toBe('0')
-    expect(count.cn![0].v).toBe('99+')
+    expect(text(zero)).toBe('0')
+    expect(text(count)).toBe('99+')
     expect(line.st).toContain('--varo-progress-value:100%')
     expect(circle.st).toContain('--varo-progress-value:0deg')
     expect(divider.st).toContain('--varo-divider-spacing:0px;opacity:0.5')

@@ -1,30 +1,30 @@
 import type { HostEventHandler } from '@weapp-vite/react'
 import type { ReactNode } from 'react'
 import type { ClassValue } from '../../lib/cn'
-import type { BrandScheme, BrandTone } from './brand.styles'
+import type { SlotClasses } from '../../lib/variants'
+import type { BrandVariants } from './brand.variants'
 import { ref, usePressableRoot } from '@varo-ui/headless'
-import { Button } from '@weapp-vite/react'
-import { brandClasses } from './brand.styles'
+import { Button, View } from '@weapp-vite/react'
+import { brandRecipe } from './brand.variants'
 
-export interface BrandButtonProps {
+export interface BrandButtonProps extends BrandVariants {
   children: ReactNode
   className?: ClassValue
-  disabled?: boolean
+  classNames?: SlotClasses<typeof brandRecipe>
   onClick?: HostEventHandler
-  scheme?: BrandScheme
-  tone?: BrandTone
 }
 
-export function BrandButton({ children, className, disabled, onClick, scheme, tone }: BrandButtonProps) {
+export function BrandButton({ children, className, classNames, disabled, onClick, scheme, size, tone, variant }: BrandButtonProps) {
   const { state, events } = usePressableRoot({ disabled: ref(disabled) })
   const locked = !state.interactive.value
+  const classes = brandRecipe({ scheme, size, tone, variant, disabled: locked }, classNames, className)
   return (
     <Button
-      className={brandClasses(tone, scheme, locked, className)}
+      className={classes.root}
       disabled={locked}
       onTap={(event) => { if (events.click(event)) { onClick?.(event) } }}
     >
-      {children}
+      <View className={classes.label}>{children}</View>
     </Button>
   )
 }

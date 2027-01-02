@@ -13,10 +13,12 @@
     "h5": ["vite", "@vitejs/plugin-vue"],
     "weapp": ["weapp-vite", "miniprogram-api-typings"]
   },
-  "registryDependencies": ["utils/cn"],
+  "registryDependencies": ["utils/variants"],
   "targetRegistryDependencies": { "weapp": ["utils/primitives"] },
   "files": [
     { "target": "weapp", "from": "registry/templates/ui-kit/weapp-vite.vue", "to": "src/components/ui/v-brand-button.vue" },
+    { "target": "weapp", "from": "registry/templates/ui-kit/brand.variants.ts", "to": "src/components/ui/brand.variants.ts" },
+    { "target": "h5", "from": "registry/templates/ui-kit/brand.variants.ts", "to": "src/components/ui/brand.variants.ts" },
     { "target": "weapp", "from": "registry/templates/ui-kit-panda/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
     { "target": "weapp", "from": "registry/templates/ui-kit-panda/ui-kit.css", "to": "src/ui-kit.css" },
     { "target": "h5", "from": "registry/templates/ui-kit/h5.vue", "to": "src/components/ui/v-brand-button.vue" },
@@ -27,9 +29,10 @@
     "react": {
       "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@pandacss/dev", "@pandacss/preset-base", "@pandacss/preset-panda", "@types/react", "miniprogram-api-typings", "postcss", "weapp-pandacss", "weapp-vite"],
-      "registryDependencies": ["utils/cn"],
+      "registryDependencies": ["utils/variants"],
       "files": [
         { "target": "weapp", "from": "registry/templates/ui-kit/react.tsx", "to": "src/components/ui/brand-button.tsx" },
+        { "target": "weapp", "from": "registry/templates/ui-kit/brand.variants.ts", "to": "src/components/ui/brand.variants.ts" },
         { "target": "weapp", "from": "registry/templates/ui-kit-panda/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
         { "target": "weapp", "from": "registry/templates/ui-kit-panda/ui-kit.css", "to": "src/ui-kit.css" }
       ]

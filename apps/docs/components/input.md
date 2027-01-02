@@ -56,6 +56,19 @@ const value = ref('')
 </template>
 ```
 
+## 外观与部位样式
+
+`variant` 默认为 `outline`（描边），也可选 `filled`（填充）或 `underline`（下划线）。三种外观都保留聚焦和验证提示。
+
+```vue
+<template>
+  <VInput variant="filled" label="姓名" :class-names="{ label: 'name-label', control: 'name-field' }" />
+  <VInput variant="underline" invalid error-message="请填写姓名" />
+</template>
+```
+
+`classNames` 可给 `root`、`label`、`body`、`control`、`clear`、`wordLimit`、`error` 追加类名；H5 和 Wevu 还支持 `prefix`、`suffix`。React 写法为 `classNames={ { control: 'name-field' } }`。根元素上冲突的工具类以 `className`（H5 为 `class`）为准。通过 CLI 安装后，可在 `src/components/ui/input.variants.ts` 编辑样式规则。
+
 ## 清空与字数统计
 
 ```vue
@@ -113,6 +126,8 @@ const digits = (value: string) => value.replace(/\D/g, '')
 | `placeholder`   | `string \| undefined`                               | `undefined` | 占位文本                          |
 | `type`          | `string`                                            | `'text'`    | 输入类型，`textarea` 会渲染文本域 |
 | `size`          | `'sm' \| 'md' \| 'lg'`                              | `'md'`      | 尺寸                              |
+| `variant`       | `'outline' \| 'filled' \| 'underline'`              | `'outline'` | 输入框外观                        |
+| `classNames`    | `object`                                            | `undefined` | 按部位追加类名                    |
 | `align`         | `'left' \| 'center' \| 'right'`                     | `'left'`    | 输入内容对齐                      |
 | `disabled`      | `boolean`                                           | `false`     | 禁用                              |
 | `readonly`      | `boolean`                                           | `false`     | 只读                              |
@@ -166,6 +181,7 @@ Weapp 无法区分省略 `value` 与 `:value="undefined"`，两者都会使用 `
 | Attribute        | 描述         |
 | ---------------- | ------------ |
 | `data-size`      | 当前尺寸     |
+| `data-variant`   | 当前外观     |
 | `data-align`     | 当前对齐方式 |
 | `data-clearable` | 是否允许清空 |
 | `data-focused`   | 是否聚焦     |

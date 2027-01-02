@@ -56,6 +56,19 @@ const value = ref('')
 </template>
 ```
 
+## Appearance and part styles
+
+`variant` defaults to `outline`. Choose `filled` for a tinted background or `underline` for a bottom border. All three retain focus and validation feedback.
+
+```vue
+<template>
+  <VInput variant="filled" label="Name" :class-names="{ label: 'name-label', control: 'name-field' }" />
+  <VInput variant="underline" invalid error-message="Enter a name" />
+</template>
+```
+
+Use `classNames` to add classes to `root`, `label`, `body`, `control`, `clear`, `wordLimit`, or `error`. H5 and Wevu also support `prefix` and `suffix`. In React, use `classNames={ { control: 'name-field' } }`. For conflicting root utilities, `className` (`class` on H5) wins. After CLI installation, edit `src/components/ui/input.variants.ts` to customize the rules.
+
 ## Clearable And Word Limit
 
 ```vue
@@ -113,6 +126,8 @@ const digits = (value: string) => value.replace(/\D/g, '')
 | `placeholder`   | `string \| undefined`                               | `undefined` | Placeholder text                          |
 | `type`          | `string`                                            | `'text'`    | Input type; `textarea` renders a textarea |
 | `size`          | `'sm' \| 'md' \| 'lg'`                              | `'md'`      | Input size                                |
+| `variant`       | `'outline' \| 'filled' \| 'underline'`              | `'outline'` | Input appearance                          |
+| `classNames`    | `object`                                            | `undefined` | Additional classes by part                |
 | `align`         | `'left' \| 'center' \| 'right'`                     | `'left'`    | Text alignment                            |
 | `disabled`      | `boolean`                                           | `false`     | Disabled state                            |
 | `readonly`      | `boolean`                                           | `false`     | Readonly state                            |
@@ -163,12 +178,13 @@ Native events are not browser DOM objects; do not rely on `MouseEvent` / `FocusE
 
 ## Data Attributes
 
-| Attribute        | Description       |
-| ---------------- | ----------------- |
-| `data-size`      | Current size      |
-| `data-align`     | Current alignment |
-| `data-clearable` | Clearable state   |
-| `data-focused`   | Focus state       |
-| `data-invalid`   | Invalid state     |
-| `data-readonly`  | Readonly state    |
-| `data-disabled`  | Disabled state    |
+| Attribute        | Description        |
+| ---------------- | ------------------ |
+| `data-size`      | Current size       |
+| `data-variant`   | Current appearance |
+| `data-align`     | Current alignment  |
+| `data-clearable` | Clearable state    |
+| `data-focused`   | Focus state        |
+| `data-invalid`   | Invalid state      |
+| `data-readonly`  | Readonly state     |
+| `data-disabled`  | Disabled state     |

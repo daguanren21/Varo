@@ -127,11 +127,13 @@ describe('varo add targets', () => {
     const plan = await resolveRegistryItems(['button'], { registryRoot, target: 'h5' })
 
     expect(plan.target).toBe('h5')
-    expect(plan.items.map(item => item.name)).toEqual(['base', 'cn', 'primitives', 'button'])
+    expect(plan.items.map(item => item.name)).toEqual(['base', 'cn', 'variants', 'primitives', 'button'])
     expect(plan.files.map(file => file.to)).toEqual([
       'src/styles/varo.css',
       'src/lib/cn.ts',
+      'src/lib/variants.ts',
       'src/lib/varo-primitives.ts',
+      'src/components/ui/button.variants.ts',
       'src/components/ui/button.ts',
       'src/styles/varo-button.css',
     ])
@@ -258,7 +260,7 @@ describe('varo add targets', () => {
       encoding: 'utf8',
     })
 
-    expect(output).toContain('Installed base, cn, primitives, button for h5')
+    expect(output).toContain('Installed base, cn, variants, primitives, button for h5')
     expect(output).toContain('Dependencies:')
     expect(readFileSync(join(projectRoot, 'src/lib/varo-primitives.ts'), 'utf8')).toContain('@varo-ui/h5/primitives')
   })
@@ -326,7 +328,7 @@ describe('varo add safety', () => {
       encoding: 'utf8',
     })
 
-    expect(output).toContain('Installed base, cn, primitives, button for weapp')
+    expect(output).toContain('Installed base, cn, variants, primitives, button for weapp')
     const installedPath = join(projectRoot, 'src/components/ui/v-button.vue')
     expect(existsSync(installedPath)).toBe(true)
 
@@ -336,7 +338,7 @@ describe('varo add safety', () => {
       encoding: 'utf8',
     })
 
-    expect(forcedOutput).toContain('Installed base, cn, primitives, button for weapp')
+    expect(forcedOutput).toContain('Installed base, cn, variants, primitives, button for weapp')
     expect(readFileSync(installedPath, 'utf8')).toContain('<script setup lang="ts">')
   })
 

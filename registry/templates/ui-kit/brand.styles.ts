@@ -1,17 +1,13 @@
-import type { ClassValue } from '../../lib/cn'
 import * as stylex from 'weapp-stylex'
-import { cn } from '../../lib/cn'
-
-export type BrandScheme = 'light' | 'dark' | 'system'
-export type BrandTone = 'primary' | 'quiet'
 
 // Keep foregrounds paired with the fill they were chosen for.
 const day = { primary: '#075985', onPrimary: '#ffffff', quiet: '#e0f2fe', onQuiet: '#0c4a6e' }
 const night = { primary: '#7dd3fc', onPrimary: '#082f49', quiet: '#0c4a6e', onQuiet: '#e0f2fe' }
 const prefersDark = '@media (prefers-color-scheme: dark)'
 
-const brand = stylex.create({
-  base: { borderRadius: 12, borderWidth: 0, lineHeight: 1.5 },
+const styles = stylex.create({
+  base: { borderRadius: 'var(--brand-radius)', lineHeight: 1.5 },
+  solid: { borderWidth: 0 },
   primary: { backgroundColor: day.primary, color: day.onPrimary },
   quiet: { backgroundColor: day.quiet, color: day.onQuiet },
   darkPrimary: { backgroundColor: night.primary, color: night.onPrimary },
@@ -24,17 +20,41 @@ const brand = stylex.create({
     backgroundColor: { default: day.quiet, [prefersDark]: night.quiet },
     color: { default: day.onQuiet, [prefersDark]: night.onQuiet },
   },
+  outlinePrimary: { color: day.primary },
+  outlineQuiet: { color: day.onQuiet },
+  darkOutlinePrimary: { color: night.primary },
+  darkOutlineQuiet: { color: night.onQuiet },
+  systemOutlinePrimary: { color: { default: day.primary, [prefersDark]: night.primary } },
+  systemOutlineQuiet: { color: { default: day.onQuiet, [prefersDark]: night.onQuiet } },
   disabled: { opacity: 0.5 },
 })
 
-function brandTone(tone?: BrandTone, scheme?: BrandScheme) {
-  const quiet = tone === 'quiet'
-  if (scheme === 'system') { return quiet ? brand.systemQuiet : brand.systemPrimary }
-  if (scheme === 'dark') { return quiet ? brand.darkQuiet : brand.darkPrimary }
-  return quiet ? brand.quiet : brand.primary
+export const brand = {
+  base: ['inline-flex items-center justify-center px-4 font-semibold', stylex.props(styles.base).className],
+  sm: 'min-h-9',
+  md: 'min-h-11',
+  lg: 'min-h-13',
+  solid: stylex.props(styles.solid).className,
+  disabled: stylex.props(styles.disabled).className,
 }
 
-export function brandClasses(tone: BrandTone | undefined, scheme: BrandScheme | undefined, disabled: boolean, className?: ClassValue) {
-  const sx = stylex.props(brand.base, brandTone(tone, scheme), disabled && brand.disabled)
-  return cn('brand-button inline-flex min-h-11 items-center justify-center px-4 font-semibold', sx.className, className)
+export const light = {
+  primary: stylex.props(styles.primary).className,
+  quiet: stylex.props(styles.quiet).className,
+  outlinePrimary: stylex.props(styles.outlinePrimary).className,
+  outlineQuiet: stylex.props(styles.outlineQuiet).className,
+}
+
+export const dark = {
+  primary: stylex.props(styles.darkPrimary).className,
+  quiet: stylex.props(styles.darkQuiet).className,
+  outlinePrimary: stylex.props(styles.darkOutlinePrimary).className,
+  outlineQuiet: stylex.props(styles.darkOutlineQuiet).className,
+}
+
+export const system = {
+  primary: stylex.props(styles.systemPrimary).className,
+  quiet: stylex.props(styles.systemQuiet).className,
+  outlinePrimary: stylex.props(styles.systemOutlinePrimary).className,
+  outlineQuiet: stylex.props(styles.systemOutlineQuiet).className,
 }

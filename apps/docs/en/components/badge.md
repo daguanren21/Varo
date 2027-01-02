@@ -12,7 +12,7 @@ import { VBadge } from '@varo-ui/h5'
 </script>
 
 <template>
-  <VBadge :content="3" />
+  <VBadge :content="3" size="sm" :class-names="{ content: 'unread-count' }" />
   <VBadge tone="primary">
     New
   </VBadge>
@@ -98,14 +98,18 @@ import { VBadge } from '@varo-ui/h5'
 
 ## Props
 
-| Prop       | Type                                                           | Default     | Description              |
-| ---------- | -------------------------------------------------------------- | ----------- | ------------------------ |
-| `content`  | `number \| string`                                             | `undefined` | Badge content            |
-| `dot`      | `boolean`                                                      | `false`     | Render only a status dot |
-| `max`      | `number`                                                       | `99`        | Numeric content cap      |
-| `showZero` | `boolean`                                                      | `false`     | Render numeric `0`       |
-| `tone`     | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'danger'`  | Semantic tone            |
-| `variant`  | `'solid' \| 'soft' \| 'outline'`                               | `'solid'`   | Visual variant           |
+| Prop         | Type                                                           | Default     | Description                |
+| ------------ | -------------------------------------------------------------- | ----------- | -------------------------- |
+| `content`    | `number \| string`                                             | `undefined` | Badge content              |
+| `dot`        | `boolean`                                                      | `false`     | Render only a status dot   |
+| `max`        | `number`                                                       | `99`        | Numeric content cap        |
+| `showZero`   | `boolean`                                                      | `false`     | Render numeric `0`         |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                         | `'md'`      | Badge or dot size          |
+| `classNames` | `object`                                                       | `undefined` | Additional classes by part |
+| `tone`       | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'danger'`  | Semantic tone              |
+| `variant`    | `'solid' \| 'soft' \| 'outline'`                               | `'solid'`   | Visual variant             |
+
+Use `classNames.root` for the badge and `classNames.content` for the label. Dots ignore `classNames.content`. H5 `class` or Wevu and React `className` takes precedence over `classNames.root`.
 
 ## Slots
 
@@ -118,5 +122,6 @@ import { VBadge } from '@varo-ui/h5'
 | Attribute      | Description            |
 | -------------- | ---------------------- |
 | `data-dot`     | Dot state              |
+| `data-size`    | Current size           |
 | `data-tone`    | Current semantic tone  |
 | `data-variant` | Current visual variant |

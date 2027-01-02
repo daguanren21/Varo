@@ -233,6 +233,9 @@ export function createThemeCssVariables(
     '--varo-ui-input-height-lg': theme.components.input.heightLg,
     '--varo-ui-radius': 'var(--varo-ui-button-radius)',
     '--varo-ui-radius-sm': 'var(--varo-ui-input-radius)',
+    '--varo-ui-space-sm': '8px',
+    '--varo-ui-space-md': '12px',
+    '--varo-ui-space-lg': '16px',
     '--varo-ui-shadow-sm': theme.seed.mode === 'dark'
       ? '0 1px 2px rgb(0 0 0 / 46%)'
       : '0 1px 2px rgb(48 49 51 / 6%)',

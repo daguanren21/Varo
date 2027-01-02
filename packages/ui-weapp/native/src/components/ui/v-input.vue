@@ -2,8 +2,8 @@
 import type { ClassValue } from '../../lib/cn'
 import { createVariantClass, useFieldRoot } from '@varo-ui/headless'
 import { computed, getCurrentInstance, inject, onUnmounted, shallowRef, toRef, useSlots, watch } from 'wevu'
-import { cn } from '../../lib/cn'
 import { varoReactiveRuntime } from '../../lib/varo-primitives'
+import { createInputRecipe } from './input.variants'
 import VIcon from './v-icon.vue'
 
 type InputAlign = 'left' | 'center' | 'right'
@@ -59,6 +59,17 @@ const props = withDefaults(
     autoFocus?: boolean
     autosize?: InputAutosize
     className?: ClassValue
+    classNames?: {
+      root?: ClassValue
+      label?: ClassValue
+      body?: ClassValue
+      prefix?: ClassValue
+      control?: ClassValue
+      clear?: ClassValue
+      wordLimit?: ClassValue
+      suffix?: ClassValue
+      error?: ClassValue
+    }
     clearable?: boolean
     clearTrigger?: InputClearTrigger
     confirmHold?: boolean
@@ -109,6 +120,7 @@ const props = withDefaults(
     tabindex?: number | string
     type?: string
     value?: string
+    variant?: 'outline' | 'filled' | 'underline'
   }>(),
   {
     adjustPosition: true,
@@ -148,6 +160,7 @@ const props = withDefaults(
     size: 'md',
     type: 'text',
     value: undefined,
+    variant: 'outline',
   },
 )
 
@@ -304,19 +317,18 @@ const labelStyle = computed(() => {
   const width = typeof props.labelWidth === 'number' ? `${props.labelWidth}px` : props.labelWidth
   return `width:${width};flex-basis:${width}`
 })
-const rootClass = computed(() =>
-  cn(
-    createVariantClass('varo-input', {
-      radius: '12px',
-      size: props.size,
-      align: props.align,
-      disabled: disabled.value,
-      invalid: props.invalid,
-      readonly: props.readonly,
-      clearable: props.clearable,
-    }),
-    props.className,
-  ),
+const inputRecipe = createInputRecipe((key, value) => createVariantClass('', { [key]: value }), 'radius-12px')
+const classes = computed(() =>
+  inputRecipe({
+    size: props.size,
+    variant: props.variant,
+    align: props.align,
+    disabled: field.state.disabled.value,
+    invalid: field.state.invalid.value,
+    readonly: props.readonly,
+    focused: focused.value,
+    clearable: props.clearable,
+  }, props.classNames, props.className),
 )
 const showClear = computed(
   () =>
@@ -476,7 +488,7 @@ function touchstart(event: unknown) {
 
 <template>
   <view
-    :class="rootClass"
+    :class="classes.root"
     :style="props.customStyle"
     :data-align="props.align"
     :data-clearable="dataClearable"
@@ -486,11 +498,12 @@ function touchstart(event: unknown) {
     :data-readonly="dataReadonly"
     :data-size="props.size"
     :data-type="props.type"
+    :data-variant="props.variant"
   >
     <label
       v-if="labelVisible"
       :id="ownLabelId"
-      class="varo-input__label"
+      :class="classes.label"
       :for="controlId"
       :style="labelStyle"
     >
@@ -498,10 +511,10 @@ function touchstart(event: unknown) {
         {{ props.label }}
       </slot>
     </label>
-    <view class="varo-input__body">
+    <view :class="classes.body">
       <view
         v-if="$slots.prefix || props.prefixIcon"
-        class="varo-input__prefix"
+        :class="classes.prefix"
       >
         <slot name="prefix">
           <text aria-hidden="true">
@@ -512,7 +525,7 @@ function touchstart(event: unknown) {
       <textarea
         v-if="isTextarea"
         :id="controlId"
-        class="varo-input__control"
+        :class="classes.control"
         :aria-label="props.ariaLabel"
         :aria-invalid="ariaInvalid"
         :aria-controls="props.ariaControls"
@@ -567,7 +580,7 @@ function touchstart(event: unknown) {
       <input
         v-else
         :id="controlId"
-        class="varo-input__control"
+        :class="classes.control"
         :aria-label="props.ariaLabel"
         :aria-invalid="ariaInvalid"
         :aria-controls="props.ariaControls"
@@ -627,7 +640,7 @@ function touchstart(event: unknown) {
       >
       <button
         v-if="showClear"
-        class="varo-input__clear"
+        :class="classes.clear"
         type="button"
         aria-label="Clear input"
         @click="clear"
@@ -637,12 +650,12 @@ function touchstart(event: unknown) {
       >
         <VIcon name="danger" :size="16" />
       </button>
-      <text v-if="props.showWordLimit" class="varo-input__word-limit">
+      <text v-if="props.showWordLimit" :class="classes.wordLimit">
         {{ wordLimit }}
       </text>
       <view
         v-if="$slots.suffix || props.suffixIcon"
-        class="varo-input__suffix"
+        :class="classes.suffix"
       >
         <slot name="suffix">
           <text aria-hidden="true">
@@ -651,7 +664,7 @@ function touchstart(event: unknown) {
         </slot>
       </view>
     </view>
-    <view v-if="props.errorMessage" :id="ownErrorId" class="varo-input__error">
+    <view v-if="props.errorMessage" :id="ownErrorId" :class="classes.error">
       {{ props.errorMessage }}
     </view>
   </view>

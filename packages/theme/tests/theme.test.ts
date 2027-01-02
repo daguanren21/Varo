@@ -240,6 +240,7 @@ describe('theme', () => {
 
     const variables = createThemeCssVariables(theme, {
       '--varo-ui-radius': '20px',
+      '--varo-ui-space-md': '14px',
     })
 
     expect(variables).toMatchObject({
@@ -260,6 +261,9 @@ describe('theme', () => {
       '--varo-ui-input-height-md': '44px',
       '--varo-ui-input-height-lg': '48px',
       '--varo-ui-radius': '20px',
+      '--varo-ui-space-sm': '8px',
+      '--varo-ui-space-md': '14px',
+      '--varo-ui-space-lg': '16px',
       '--varo-ui-ring': 'rgb(37 99 235 / 16%)',
       '--varo-ui-focus': '#000000',
       '--varo-ui-shadow-sm': '0 1px 2px rgb(48 49 51 / 6%)',

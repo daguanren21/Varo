@@ -5,8 +5,9 @@
     "react": {
       "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
-      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "registryDependencies": ["themes/base", "utils/variants", "utils/react-config"],
       "files": [
+        { "target": "weapp", "from": "registry/components/button/button.variants.ts", "to": "src/components/ui/button.variants.ts" },
         {
           "target": "weapp",
           "from": "registry/components/button/react.tsx",
@@ -43,9 +44,12 @@
   "registryDependencies": [
     "themes/base",
     "utils/cn",
+    "utils/variants",
     "utils/primitives"
   ],
   "files": [
+    { "target": "h5", "from": "registry/components/button/button.variants.ts", "to": "src/components/ui/button.variants.ts" },
+    { "target": "weapp", "from": "registry/components/button/button.variants.ts", "to": "src/components/ui/button.variants.ts" },
     {
       "target": "h5",
       "from": "registry/components/button/button.ts",
