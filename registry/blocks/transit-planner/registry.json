@@ -2,7 +2,7 @@
   "name": "transit-planner",
   "type": "block",
   "title": "Transit Planner & Fare Calculator",
-  "description": "Metro station swapper, route list, and monthly commute fare savings estimator.",
+  "description": "Metro station swapper, interactive route cards, and monthly fare savings composed with Varo shadcn Card, Tag, Divider, and Button.",
   "docs": "/blocks/application-blocks#transit-planner",
   "targets": ["h5", "weapp"],
   "platforms": ["weapp-react"],
@@ -10,7 +10,12 @@
     "react": {
       "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
-      "registryDependencies": ["components/button"],
+      "registryDependencies": [
+        "components/button",
+        "components/card",
+        "components/divider",
+        "components/tag"
+      ],
       "files": [
         { "target": "weapp", "from": "registry/blocks/transit-planner/react.tsx", "to": "src/components/blocks/transit-planner.tsx" },
         { "target": "weapp", "from": "registry/blocks/transit-planner/transit-planner-actions.ts", "to": "src/components/blocks/transit-planner-actions.ts" }
@@ -19,7 +24,12 @@
   },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
-  "registryDependencies": ["components/button"],
+  "registryDependencies": [
+    "components/button",
+    "components/card",
+    "components/divider",
+    "components/tag"
+  ],
   "files": [
     { "target": "h5", "from": "registry/blocks/transit-planner/h5.vue", "to": "src/components/blocks/transit-planner.vue" },
     { "target": "weapp", "from": "registry/blocks/transit-planner/weapp-vite.vue", "to": "src/components/blocks/transit-planner.vue" },

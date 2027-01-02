@@ -2,6 +2,10 @@
 import type { QuoteAddon, ServiceQuoteIntent } from './service-quote-actions'
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VDivider } from '../ui/divider'
+import { VSwitch } from '../ui/switch'
+import { VTag } from '../ui/tag'
 import { calculateQuoteTotal } from './service-quote-actions'
 
 const props = withDefaults(defineProps<{
@@ -44,15 +48,17 @@ function book() {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <div class="flex items-center justify-between gap-2">
       <h2 class="m-0 text-base font-semibold">
         {{ deviceTitle }}
       </h2>
-      <span class="rounded-md bg-[var(--varo-ui-success-soft)] px-2 py-0.5 text-xs text-[var(--varo-ui-success-text)]">{{ warrantyLabel }}</span>
+      <VTag tone="success" size="sm" round>
+        {{ warrantyLabel }}
+      </VTag>
     </div>
 
-    <div class="grid gap-2 rounded-xl border border-[var(--varo-ui-border-lighter)] p-3">
+    <VCard variant="outline" class="grid gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="font-medium">
@@ -65,36 +71,38 @@ function book() {
         <span class="font-mono font-semibold tabular-nums">¥{{ basePrice.toFixed(2) }}</span>
       </div>
 
-      <div
-        v-for="addon in addons"
-        :key="addon.id"
-        class="flex items-center justify-between gap-2 border-t border-[var(--varo-ui-border-lighter)] pt-2"
-      >
-        <div class="min-w-0">
-          <div class="font-medium">
-            {{ addon.title }}
+      <template v-for="addon in addons" :key="addon.id">
+        <VDivider />
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-medium">
+              {{ addon.title }}
+            </div>
+            <div class="text-xs text-[var(--varo-ui-text-muted)]">
+              {{ addon.detail }}
+            </div>
           </div>
-          <div class="text-xs text-[var(--varo-ui-text-muted)]">
-            {{ addon.detail }}
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">+¥{{ addon.price }}</span>
+            <VSwitch
+              :model-value="selectedSet.has(addon.id)"
+              size="sm"
+              :disabled="disabled"
+              @change="toggleAddon(addon.id)"
+            />
           </div>
         </div>
-        <VButton
-          :variant="selectedSet.has(addon.id) ? 'solid' : 'outline'"
-          size="sm"
-          :disabled="disabled"
-          @click="toggleAddon(addon.id)"
-        >
-          {{ selectedSet.has(addon.id) ? `已选 +¥${addon.price}` : `+¥${addon.price}` }}
-        </VButton>
-      </div>
-    </div>
+      </template>
+    </VCard>
 
     <div class="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
       <span>预约时段</span>
       <span class="font-mono tabular-nums">{{ slotLabel }}</span>
     </div>
 
-    <div class="flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] pt-3">
+    <VDivider />
+
+    <div class="flex items-center justify-between gap-3">
       <div>
         <div class="text-xs text-[var(--varo-ui-text-muted)]">
           修好再付款
@@ -107,11 +115,16 @@ function book() {
         立即预约上门
       </VButton>
     </div>
-  </section>
+  </VCard>
 </template>
 
 <style>
 /* Registry styles: generated from the dependency closure. */
 @import '../../styles/varo.css';
 @import '../../styles/varo-button.css';
+@import '../../styles/varo-card.css';
+@import '../../styles/varo-divider.css';
+@import '../../styles/varo-switch.css';
+@import '../../styles/varo-icon.css';
+@import '../../styles/varo-tag.css';
 </style>

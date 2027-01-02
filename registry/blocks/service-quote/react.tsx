@@ -1,6 +1,10 @@
 import type { QuoteAddon, ServiceQuoteIntent } from './service-quote-actions'
 import { Text, View } from '@weapp-vite/react'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VDivider } from '../ui/divider'
+import { VSwitch } from '../ui/switch'
+import { VTag } from '../ui/tag'
 import { calculateQuoteTotal } from './service-quote-actions'
 
 export interface ServiceQuoteProps {
@@ -39,13 +43,13 @@ export function ServiceQuote({
   }
 
   return (
-    <View className="varo-service-quote grid gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]">
+    <VCard className="varo-service-quote grid gap-4 text-sm text-[var(--varo-ui-text)]">
       <View className="flex items-center justify-between gap-2">
         <Text className="text-base font-semibold">{deviceTitle}</Text>
-        <Text className="rounded-md bg-[var(--varo-ui-success-soft)] px-2 py-0.5 text-xs text-[var(--varo-ui-success-text)]">{warrantyLabel}</Text>
+        <VTag tone="success" size="sm" round>{warrantyLabel}</VTag>
       </View>
 
-      <View className="grid gap-2 rounded-xl border border-[var(--varo-ui-border-lighter)] p-3">
+      <VCard variant="outline" className="grid gap-3">
         <View className="flex items-center justify-between gap-2">
           <View>
             <Text className="block font-medium">{baseTitle}</Text>
@@ -57,30 +61,36 @@ export function ServiceQuote({
         {addons.map((addon) => {
           const picked = selected.has(addon.id)
           return (
-            <View key={addon.id} className="flex items-center justify-between gap-2 border-t border-[var(--varo-ui-border-lighter)] pt-2">
-              <View className="min-w-0">
-                <Text className="block font-medium">{addon.title}</Text>
-                <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{addon.detail}</Text>
+            <View key={addon.id} className="grid gap-3">
+              <VDivider />
+              <View className="flex items-center justify-between gap-2">
+                <View className="min-w-0">
+                  <Text className="block font-medium">{addon.title}</Text>
+                  <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{addon.detail}</Text>
+                </View>
+                <View className="flex items-center gap-2">
+                  <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`+¥${addon.price}`}</Text>
+                  <VSwitch
+                    checked={picked}
+                    size="sm"
+                    disabled={disabled}
+                    onChange={() => toggleAddon(addon.id)}
+                  />
+                </View>
               </View>
-              <VButton
-                variant={picked ? 'solid' : 'outline'}
-                size="sm"
-                disabled={disabled}
-                onClick={() => toggleAddon(addon.id)}
-              >
-                {picked ? `已选 +¥${addon.price}` : `+¥${addon.price}`}
-              </VButton>
             </View>
           )
         })}
-      </View>
+      </VCard>
 
       <View className="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
         <Text>预约时段</Text>
         <Text className="font-mono tabular-nums">{slotLabel}</Text>
       </View>
 
-      <View className="flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] pt-3">
+      <VDivider />
+
+      <View className="flex items-center justify-between gap-3">
         <View>
           <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
           <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
@@ -89,6 +99,6 @@ export function ServiceQuote({
           立即预约上门
         </VButton>
       </View>
-    </View>
+    </VCard>
   )
 }

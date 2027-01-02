@@ -2,7 +2,7 @@
   "name": "service-quote",
   "type": "block",
   "title": "On-site Service Quote & Booking",
-  "description": "Transparent itemized repair or local-service quote with toggleable add-ons and booking intent.",
+  "description": "Transparent itemized repair quote composed with Varo shadcn Card, Tag, Switch, Divider, and Button.",
   "docs": "/blocks/application-blocks#service-quote",
   "targets": ["h5", "weapp"],
   "platforms": ["weapp-react"],
@@ -10,7 +10,13 @@
     "react": {
       "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
-      "registryDependencies": ["components/button"],
+      "registryDependencies": [
+        "components/button",
+        "components/card",
+        "components/divider",
+        "components/switch",
+        "components/tag"
+      ],
       "files": [
         { "target": "weapp", "from": "registry/blocks/service-quote/react.tsx", "to": "src/components/blocks/service-quote.tsx" },
         { "target": "weapp", "from": "registry/blocks/service-quote/service-quote-actions.ts", "to": "src/components/blocks/service-quote-actions.ts" }
@@ -19,7 +25,13 @@
   },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
-  "registryDependencies": ["components/button"],
+  "registryDependencies": [
+    "components/button",
+    "components/card",
+    "components/divider",
+    "components/switch",
+    "components/tag"
+  ],
   "files": [
     { "target": "h5", "from": "registry/blocks/service-quote/h5.vue", "to": "src/components/blocks/service-quote.vue" },
     { "target": "weapp", "from": "registry/blocks/service-quote/weapp-vite.vue", "to": "src/components/blocks/service-quote.vue" },

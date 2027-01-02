@@ -2,6 +2,9 @@
 import type { QuizFlowIntent, QuizOption } from './quiz-flow-actions'
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VProgress } from '../ui/progress'
+import { VTag } from '../ui/tag'
 import { calculateQuizProgress, canNavigateQuiz } from './quiz-flow-actions'
 
 const props = withDefaults(defineProps<{
@@ -41,31 +44,34 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
-    <div class="grid gap-2">
-      <div class="flex items-center justify-between text-xs">
-        <span class="font-medium text-[var(--varo-ui-primary-text)]">{{ dimensionLabel }}</span>
-        <span class="font-mono tabular-nums text-[var(--varo-ui-text-muted)]">{{ stepText }} · {{ progress }}%</span>
+  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+    <div class="grid gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <VTag tone="primary" size="sm" round>
+          {{ dimensionLabel }}
+        </VTag>
+        <span class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">{{ stepText }}</span>
       </div>
+      <VProgress :percentage="progress" :show-text="false" />
       <h2 class="m-0 text-base font-semibold leading-6">
         {{ stem }}
       </h2>
     </div>
 
     <div class="grid gap-2" role="radiogroup">
-      <button
+      <VCard
         v-for="opt in options"
         :key="opt.id"
-        type="button"
-        class="flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors"
-        :class="opt.id === selectedOptionId ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : 'border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)]'"
-        :aria-pressed="opt.id === selectedOptionId"
-        :disabled="disabled"
+        :variant="opt.id === selectedOptionId ? 'muted' : 'outline'"
+        interactive
+        class="flex items-center gap-3"
         @click="selectOption(opt.id)"
       >
-        <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--varo-ui-fill)] font-mono text-xs font-semibold">{{ opt.keyLabel }}</span>
+        <VTag :tone="opt.id === selectedOptionId ? 'primary' : 'default'" size="sm">
+          {{ opt.keyLabel }}
+        </VTag>
         <span class="leading-5">{{ opt.label }}</span>
-      </button>
+      </VCard>
     </div>
 
     <div class="flex gap-2">
@@ -76,11 +82,15 @@ function navigate(action: 'prev' | 'next') {
         {{ nextLabel }}
       </VButton>
     </div>
-  </section>
+  </VCard>
 </template>
 
 <style>
 /* Registry styles: generated from the dependency closure. */
 @import '../../styles/varo.css';
 @import '../../styles/varo-button.css';
+@import '../../styles/varo-card.css';
+@import '../../styles/varo-progress.css';
+@import '../../styles/varo-icon.css';
+@import '../../styles/varo-tag.css';
 </style>

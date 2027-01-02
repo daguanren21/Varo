@@ -1,6 +1,11 @@
 import type { FocusBuddy, FocusCheckinIntent } from './focus-checkin-actions'
 import { Text, View } from '@weapp-vite/react'
+import { VAvatar } from '../ui/avatar'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VDivider } from '../ui/divider'
+import { VProgress } from '../ui/progress'
+import { VTag } from '../ui/tag'
 import { calculateFocusProgress, canTriggerFocusAction, countCheckedInBuddies, formatCountdown } from './focus-checkin-actions'
 
 export interface FocusCheckinProps {
@@ -35,16 +40,16 @@ export function FocusCheckin({
   }
 
   return (
-    <View className="varo-focus-checkin grid gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]">
+    <VCard className="varo-focus-checkin grid gap-4 text-sm text-[var(--varo-ui-text)]">
       <View className="flex items-center justify-between gap-2">
         <Text className="text-base font-semibold">{title}</Text>
-        <Text className="text-xs text-[var(--varo-ui-text-muted)]">{taskLabel}</Text>
+        <VTag tone="primary" size="sm" round>{taskLabel}</VTag>
       </View>
 
-      <View className="grid justify-items-center gap-2 rounded-xl bg-[var(--varo-ui-surface-muted)] px-4 py-5">
-        <Text className="font-mono text-4xl font-semibold tabular-nums">{countdown}</Text>
-        <Text className="text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`已完成 ${progress}%`}</Text>
-      </View>
+      <VCard variant="muted" className="grid gap-3">
+        <Text className="block text-center font-mono text-4xl font-semibold tabular-nums">{countdown}</Text>
+        <VProgress percentage={progress} status={running ? 'active' : 'default'} />
+      </VCard>
 
       <View className="flex gap-2">
         <VButton
@@ -64,17 +69,19 @@ export function FocusCheckin({
       </View>
 
       {buddies.length > 0 && (
-        <View className="grid gap-2 border-t border-[var(--varo-ui-border-lighter)] pt-3">
+        <View className="grid gap-3">
+          <VDivider />
           <View className="flex items-center justify-between text-xs text-[var(--varo-ui-text-muted)]">
             <Text>今日搭子组</Text>
-            <Text className="tabular-nums">{`${checkedIn} / ${buddies.length} 已打卡`}</Text>
+            <Text className="font-mono tabular-nums">{`${checkedIn} / ${buddies.length} 已打卡`}</Text>
           </View>
           <View className="grid grid-cols-3 gap-2">
             {buddies.map(buddy => (
-              <View key={buddy.id} className="grid gap-1 rounded-xl border border-[var(--varo-ui-border-lighter)] p-2 text-center">
-                <Text className="truncate text-xs font-medium">{buddy.name}</Text>
-                <Text className="truncate text-xs text-[var(--varo-ui-text-regular)]">{buddy.statusLabel}</Text>
-              </View>
+              <VCard key={buddy.id} variant="outline" className="grid justify-items-center gap-1.5 text-center">
+                <VAvatar fallback={buddy.name.slice(0, 1)} size={32} />
+                <Text className="w-full truncate text-xs font-medium">{buddy.name}</Text>
+                <VTag tone={buddy.checkedIn ? 'success' : 'default'} size="sm">{buddy.statusLabel}</VTag>
+              </VCard>
             ))}
           </View>
           <VButton
@@ -86,6 +93,6 @@ export function FocusCheckin({
           </VButton>
         </View>
       )}
-    </View>
+    </VCard>
   )
 }

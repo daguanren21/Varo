@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { FocusBuddy, FocusCheckinIntent } from './focus-checkin-actions'
 import { computed } from 'vue'
+import { VAvatar } from '../ui/avatar'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VDivider } from '../ui/divider'
+import { VProgress } from '../ui/progress'
+import { VTag } from '../ui/tag'
 import { calculateFocusProgress, canTriggerFocusAction, countCheckedInBuddies, formatCountdown } from './focus-checkin-actions'
 
 const props = withDefaults(defineProps<{
@@ -40,22 +45,22 @@ function trigger(action: FocusCheckinIntent['action']) {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]" :aria-label="title">
+  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" :aria-label="title">
     <div class="flex items-center justify-between gap-2">
       <h2 class="m-0 text-base font-semibold">
         {{ title }}
       </h2>
-      <span class="text-xs text-[var(--varo-ui-text-muted)]">{{ taskLabel }}</span>
+      <VTag tone="primary" size="sm" round>
+        {{ taskLabel }}
+      </VTag>
     </div>
 
-    <div class="grid justify-items-center gap-2 rounded-xl bg-[var(--varo-ui-surface-muted)] px-4 py-5">
-      <div class="font-mono text-4xl font-semibold tabular-nums tracking-tight">
+    <VCard variant="muted" class="grid gap-3">
+      <div class="text-center font-mono text-4xl font-semibold tabular-nums tracking-tight">
         {{ countdownText }}
       </div>
-      <div class="text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
-        已完成 {{ progressPercent }}%
-      </div>
-    </div>
+      <VProgress :percentage="progressPercent" :status="running ? 'active' : 'default'" />
+    </VCard>
 
     <div class="flex gap-2">
       <VButton variant="outline" :disabled="!canReset" @click="trigger('reset')">
@@ -66,26 +71,39 @@ function trigger(action: FocusCheckinIntent['action']) {
       </VButton>
     </div>
 
-    <div v-if="buddies.length" class="grid gap-2 border-t border-[var(--varo-ui-border-lighter)] pt-3">
-      <div class="flex items-center justify-between text-xs text-[var(--varo-ui-text-muted)]">
-        <span>今日搭子组</span>
-        <span class="tabular-nums">{{ checkedInSummary }}</span>
+    <template v-if="buddies.length">
+      <VDivider />
+      <div class="grid gap-3">
+        <div class="flex items-center justify-between text-xs text-[var(--varo-ui-text-muted)]">
+          <span>今日搭子组</span>
+          <span class="font-mono tabular-nums">{{ checkedInSummary }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <VCard v-for="buddy in buddies" :key="buddy.id" variant="outline" class="grid justify-items-center gap-1.5 text-center">
+            <VAvatar :fallback="buddy.name.slice(0, 1)" size="32" />
+            <span class="w-full truncate text-xs font-medium">{{ buddy.name }}</span>
+            <VTag :tone="buddy.checkedIn ? 'success' : 'default'" size="sm">
+              {{ buddy.statusLabel }}
+            </VTag>
+          </VCard>
+        </div>
+        <VButton variant="ghost" :disabled="!canCheckin" @click="trigger('checkin')">
+          立即打卡
+        </VButton>
       </div>
-      <ul class="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        <li v-for="buddy in buddies" :key="buddy.id" class="grid gap-1 rounded-xl border border-[var(--varo-ui-border-lighter)] p-2 text-center">
-          <span class="truncate text-xs font-medium">{{ buddy.name }}</span>
-          <span class="truncate text-xs text-[var(--varo-ui-text-regular)]">{{ buddy.statusLabel }}</span>
-        </li>
-      </ul>
-      <VButton variant="ghost" :disabled="!canCheckin" @click="trigger('checkin')">
-        立即打卡
-      </VButton>
-    </div>
-  </section>
+    </template>
+  </VCard>
 </template>
 
 <style>
 /* Registry styles: generated from the dependency closure. */
 @import '../../styles/varo.css';
+@import '../../styles/varo-image.css';
+@import '../../styles/varo-avatar.css';
 @import '../../styles/varo-button.css';
+@import '../../styles/varo-card.css';
+@import '../../styles/varo-divider.css';
+@import '../../styles/varo-progress.css';
+@import '../../styles/varo-icon.css';
+@import '../../styles/varo-tag.css';
 </style>

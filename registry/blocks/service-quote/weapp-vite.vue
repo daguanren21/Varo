@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { QuoteAddon, ServiceQuoteIntent } from './service-quote-actions'
 import { computed } from 'wevu'
+import VTag from '../ui/tag.vue'
 import VButton from '../ui/v-button.vue'
+import VCard from '../ui/v-card.vue'
+import VDivider from '../ui/v-divider.vue'
+import VSwitch from '../ui/v-switch.vue'
 import { calculateQuoteTotal } from './service-quote-actions'
 
 defineOptions({
@@ -40,14 +44,11 @@ const basePriceText = computed(() => `¥${props.basePrice.toFixed(2)}`)
 const totalText = computed(() => `¥${total.value.toFixed(2)}`)
 const addonRows = computed(() => {
   const selected = new Set(props.selectedAddonIds)
-  return props.addons.map((addon) => {
-    const picked = selected.has(addon.id)
-    return {
-      ...addon,
-      variant: picked ? 'solid' as const : 'outline' as const,
-      buttonLabel: picked ? `已选 +¥${addon.price}` : `+¥${addon.price}`,
-    }
-  })
+  return props.addons.map(addon => ({
+    ...addon,
+    checked: selected.has(addon.id),
+    priceText: `+¥${addon.price}`,
+  }))
 })
 
 function toggleAddon(addonId: string) {
@@ -63,17 +64,15 @@ function book() {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <VCard class-name="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <view class="flex items-center justify-between gap-2">
       <text class="text-base font-semibold">
         {{ deviceTitle }}
       </text>
-      <text class="rounded-md bg-[var(--varo-ui-success-soft)] px-2 py-0.5 text-xs text-[var(--varo-ui-success-text)]">
-        {{ warrantyLabel }}
-      </text>
+      <VTag tone="success" size="sm" round :label="warrantyLabel" />
     </view>
 
-    <view class="grid gap-2 rounded-xl border border-[var(--varo-ui-border-lighter)] p-3">
+    <VCard variant="outline" class-name="grid gap-3">
       <view class="flex items-center justify-between gap-2">
         <view>
           <text class="block font-medium">
@@ -88,29 +87,31 @@ function book() {
         </text>
       </view>
 
-      <view
-        v-for="addon in addonRows"
-        :key="addon.id"
-        class="flex items-center justify-between gap-2 border-t border-[var(--varo-ui-border-lighter)] pt-2"
-      >
-        <view class="min-w-0">
-          <text class="block font-medium">
-            {{ addon.title }}
-          </text>
-          <text class="block text-xs text-[var(--varo-ui-text-muted)]">
-            {{ addon.detail }}
-          </text>
+      <view v-for="addon in addonRows" :key="addon.id" class="grid gap-3">
+        <VDivider />
+        <view class="flex items-center justify-between gap-2">
+          <view class="min-w-0">
+            <text class="block font-medium">
+              {{ addon.title }}
+            </text>
+            <text class="block text-xs text-[var(--varo-ui-text-muted)]">
+              {{ addon.detail }}
+            </text>
+          </view>
+          <view class="flex items-center gap-2">
+            <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
+              {{ addon.priceText }}
+            </text>
+            <VSwitch
+              :model-value="addon.checked"
+              size="sm"
+              :disabled="disabled"
+              @change="toggleAddon(addon.id)"
+            />
+          </view>
         </view>
-        <VButton
-          :variant="addon.variant"
-          size="sm"
-          :disabled="disabled"
-          @click="toggleAddon(addon.id)"
-        >
-          {{ addon.buttonLabel }}
-        </VButton>
       </view>
-    </view>
+    </VCard>
 
     <view class="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
       <text>预约时段</text>
@@ -119,7 +120,9 @@ function book() {
       </text>
     </view>
 
-    <view class="flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] pt-3">
+    <VDivider />
+
+    <view class="flex items-center justify-between gap-3">
       <view>
         <text class="block text-xs text-[var(--varo-ui-text-muted)]">
           修好再付款
@@ -132,7 +135,7 @@ function book() {
         立即预约上门
       </VButton>
     </view>
-  </view>
+  </VCard>
 </template>
 
 <json lang="jsonc">

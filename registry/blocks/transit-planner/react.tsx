@@ -1,6 +1,9 @@
 import type { TransitPlannerIntent, TransitRoute } from './transit-planner-actions'
 import { Text, View } from '@weapp-vite/react'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VDivider } from '../ui/divider'
+import { VTag } from '../ui/tag'
 import { calculateMonthlySavings } from './transit-planner-actions'
 
 export interface TransitPlannerProps {
@@ -32,13 +35,13 @@ export function TransitPlanner({
   }
 
   return (
-    <View className="varo-transit-planner grid gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]">
+    <VCard className="varo-transit-planner grid gap-4 text-sm text-[var(--varo-ui-text)]">
       <View className="flex items-center justify-between gap-2">
         <Text className="text-base font-semibold">城轨换乘与票价</Text>
-        <Text className="rounded-md bg-[var(--varo-ui-fill)] px-2 py-0.5 text-xs text-[var(--varo-ui-text-regular)]">{city}</Text>
+        <VTag tone="primary" size="sm" round>{city}</VTag>
       </View>
 
-      <View className="flex items-center justify-between gap-3 rounded-xl border border-[var(--varo-ui-border-lighter)] p-3">
+      <VCard variant="outline" className="flex items-center justify-between gap-3">
         <View className="min-w-0">
           <Text className="block text-xs text-[var(--varo-ui-text-muted)]">出发站</Text>
           <Text className="block truncate text-base font-semibold">{fromStation}</Text>
@@ -50,49 +53,53 @@ export function TransitPlanner({
           <Text className="block text-xs text-[var(--varo-ui-text-muted)]">到达站</Text>
           <Text className="block truncate text-base font-semibold">{toStation}</Text>
         </View>
-      </View>
+      </VCard>
 
       {routes.length > 0 && (
         <View className="grid gap-2">
           {routes.map((route) => {
             const selected = route.id === activeRoute?.id
             return (
-              <View
+              <VCard
                 key={route.id}
-                className={selected
-                  ? 'grid gap-1 rounded-xl border border-[var(--varo-ui-primary)] bg-[var(--varo-ui-surface-muted)] p-3'
-                  : 'grid gap-1 rounded-xl border border-[var(--varo-ui-border-lighter)] p-3'}
-                onTap={() => send({ action: 'select-route', routeId: route.id })}
+                variant={selected ? 'muted' : 'outline'}
+                interactive
+                className="grid gap-1.5"
+                onClick={() => send({ action: 'select-route', routeId: route.id })}
               >
                 <View className="flex items-center justify-between gap-2">
-                  <Text className="font-medium">{`${route.lineLabel} · ${route.stops} 站`}</Text>
+                  <View className="flex items-center gap-2">
+                    <VTag tone={selected ? 'primary' : 'default'} size="sm">{route.lineLabel}</VTag>
+                    <Text className="text-xs text-[var(--varo-ui-text-muted)]">{`${route.stops} 站`}</Text>
+                  </View>
                   <Text className="font-mono font-semibold tabular-nums">{`${route.durationMinutes} 分钟`}</Text>
                 </View>
                 <Text className="text-xs text-[var(--varo-ui-text-regular)]">{route.summary}</Text>
                 <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
                   {`${route.firstLastLabel} · 单程 ¥${route.singleFare.toFixed(2)}`}
                 </Text>
-              </View>
+              </VCard>
             )
           })}
         </View>
       )}
 
       {activeRoute && (
-        <View className="flex items-center justify-between rounded-xl bg-[var(--varo-ui-surface-muted)] p-3">
-          <View>
-            <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{`月通勤 ${monthlyTrips} 次测算`}</Text>
-            <Text className="block font-mono text-base font-semibold tabular-nums">{`¥${estimate.discountedTotal.toFixed(2)} / 月`}</Text>
-          </View>
-          <Text className="font-mono text-xs font-medium tabular-nums text-[var(--varo-ui-success-text)]">
-            {`月省 ¥${estimate.savings.toFixed(2)}`}
-          </Text>
+        <View className="grid gap-3">
+          <VDivider />
+          <VCard variant="muted" className="flex items-center justify-between gap-2">
+            <View>
+              <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{`月通勤 ${monthlyTrips} 次测算`}</Text>
+              <Text className="block font-mono text-base font-semibold tabular-nums">{`¥${estimate.discountedTotal.toFixed(2)} / 月`}</Text>
+            </View>
+            <VTag tone="success" size="sm" round>{`月省 ¥${estimate.savings.toFixed(2)}`}</VTag>
+          </VCard>
         </View>
       )}
 
       <VButton disabled={disabled || !activeRoute} onClick={() => send({ action: 'log-trip', routeId: activeRoute?.id })}>
         记录本次出行足迹
       </VButton>
-    </View>
+    </VCard>
   )
 }

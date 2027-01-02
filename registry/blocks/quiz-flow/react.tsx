@@ -1,6 +1,9 @@
 import type { QuizFlowIntent, QuizOption } from './quiz-flow-actions'
 import { Text, View } from '@weapp-vite/react'
 import { VButton } from '../ui/button'
+import { VCard } from '../ui/card'
+import { VProgress } from '../ui/progress'
+import { VTag } from '../ui/tag'
 import { calculateQuizProgress, canNavigateQuiz } from './quiz-flow-actions'
 
 export interface QuizFlowProps {
@@ -37,14 +40,15 @@ export function QuizFlow({
   }
 
   return (
-    <View className="varo-quiz-flow grid gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]">
-      <View className="grid gap-2">
-        <View className="flex items-center justify-between text-xs">
-          <Text className="font-medium text-[var(--varo-ui-primary-text)]">{dimensionLabel}</Text>
-          <Text className="font-mono tabular-nums text-[var(--varo-ui-text-muted)]">
-            {`${currentIndex + 1} / ${total} · ${progress}%`}
+    <VCard className="varo-quiz-flow grid gap-4 text-sm text-[var(--varo-ui-text)]">
+      <View className="grid gap-2.5">
+        <View className="flex items-center justify-between gap-2">
+          <VTag tone="primary" size="sm" round>{dimensionLabel}</VTag>
+          <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            {`${currentIndex + 1} / ${total}`}
           </Text>
         </View>
+        <VProgress percentage={progress} showText={false} />
         <Text className="block text-base font-semibold leading-6">{stem}</Text>
       </View>
 
@@ -52,18 +56,16 @@ export function QuizFlow({
         {options.map((opt) => {
           const selected = opt.id === selectedOptionId
           return (
-            <View
+            <VCard
               key={opt.id}
-              className={selected
-                ? 'flex items-center gap-3 rounded-xl border border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)] p-3'
-                : 'flex items-center gap-3 rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] p-3'}
-              onTap={() => selectOption(opt.id)}
+              variant={selected ? 'muted' : 'outline'}
+              interactive
+              className="flex items-center gap-3"
+              onClick={() => selectOption(opt.id)}
             >
-              <Text className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--varo-ui-fill)] text-center font-mono text-xs font-semibold">
-                {opt.keyLabel}
-              </Text>
+              <VTag tone={selected ? 'primary' : 'default'} size="sm">{opt.keyLabel}</VTag>
               <Text className="leading-5">{opt.label}</Text>
-            </View>
+            </VCard>
           )
         })}
       </View>
@@ -84,6 +86,6 @@ export function QuizFlow({
           {currentIndex + 1 >= total ? '生成报告' : '下一题'}
         </VButton>
       </View>
-    </View>
+    </VCard>
   )
 }

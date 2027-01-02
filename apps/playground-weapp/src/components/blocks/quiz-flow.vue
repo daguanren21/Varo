@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { QuizFlowIntent, QuizOption } from './quiz-flow-actions'
 import { computed } from 'wevu'
+import VTag from '../ui/tag.vue'
 import VButton from '../ui/v-button.vue'
+import VCard from '../ui/v-card.vue'
+import VProgress from '../ui/v-progress.vue'
 import { calculateQuizProgress, canNavigateQuiz } from './quiz-flow-actions'
 
 defineOptions({ properties: { options: { type: Array, value: [] } } })
@@ -25,16 +28,19 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ intent: [intent: QuizFlowIntent] }>()
 
-const progressText = computed(() => `${props.currentIndex + 1} / ${props.total} · ${calculateQuizProgress(props.currentIndex, props.total)}%`)
+const progress = computed(() => calculateQuizProgress(props.currentIndex, props.total))
+const stepText = computed(() => `${props.currentIndex + 1} / ${props.total}`)
 const prevDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'prev', props.disabled))
 const nextDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'next', props.disabled))
 const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : '下一题'))
-const optionRows = computed(() => props.options.map(opt => ({
-  ...opt,
-  rowClass: opt.id === props.selectedOptionId
-    ? 'flex items-center gap-3 rounded-xl border border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)] p-3'
-    : 'flex items-center gap-3 rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] p-3',
-})))
+const optionRows = computed(() => props.options.map((opt) => {
+  const active = opt.id === props.selectedOptionId
+  return {
+    ...opt,
+    cardVariant: active ? 'muted' as const : 'outline' as const,
+    tagTone: active ? 'primary' as const : 'default' as const,
+  }
+}))
 
 function selectOption(optionId: string) {
   if (!props.disabled) { emit('intent', { action: 'select', optionId }) }
@@ -47,35 +53,34 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-4 rounded-2xl border border-[var(--varo-ui-border)] bg-[var(--varo-ui-surface)] p-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
-    <view class="grid gap-2">
-      <view class="flex items-center justify-between text-xs">
-        <text class="font-medium text-[var(--varo-ui-primary-text)]">
-          {{ dimensionLabel }}
-        </text>
-        <text class="font-mono tabular-nums text-[var(--varo-ui-text-muted)]">
-          {{ progressText }}
+  <VCard class-name="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+    <view class="grid gap-2.5">
+      <view class="flex items-center justify-between gap-2">
+        <VTag tone="primary" size="sm" round :label="dimensionLabel" />
+        <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+          {{ stepText }}
         </text>
       </view>
+      <VProgress :percentage="progress" :show-text="false" />
       <text class="block text-base font-semibold leading-6">
         {{ stem }}
       </text>
     </view>
 
     <view class="grid gap-2">
-      <view
+      <VCard
         v-for="opt in optionRows"
         :key="opt.id"
-        :class="opt.rowClass"
-        @tap="selectOption(opt.id)"
+        :variant="opt.cardVariant"
+        interactive
+        class-name="flex items-center gap-3"
+        @click="selectOption(opt.id)"
       >
-        <text class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--varo-ui-fill)] text-center font-mono text-xs font-semibold">
-          {{ opt.keyLabel }}
-        </text>
+        <VTag :tone="opt.tagTone" size="sm" :label="opt.keyLabel" />
         <text class="leading-5">
           {{ opt.label }}
         </text>
-      </view>
+      </VCard>
     </view>
 
     <view class="flex gap-2">
@@ -86,7 +91,7 @@ function navigate(action: 'prev' | 'next') {
         {{ nextLabel }}
       </VButton>
     </view>
-  </view>
+  </VCard>
 </template>
 
 <json lang="jsonc">

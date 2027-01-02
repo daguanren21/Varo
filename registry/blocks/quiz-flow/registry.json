@@ -2,7 +2,7 @@
   "name": "quiz-flow",
   "type": "block",
   "title": "AI Quiz & Assessment Flow",
-  "description": "Step-tracked assessment stem with single-select option cards and guarded prev/next intents.",
+  "description": "Step-tracked assessment stem composed with Varo shadcn Card, Tag, Progress, and Button.",
   "docs": "/blocks/application-blocks#quiz-flow",
   "targets": ["h5", "weapp"],
   "platforms": ["weapp-react"],
@@ -10,7 +10,12 @@
     "react": {
       "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
-      "registryDependencies": ["components/button"],
+      "registryDependencies": [
+        "components/button",
+        "components/card",
+        "components/progress",
+        "components/tag"
+      ],
       "files": [
         { "target": "weapp", "from": "registry/blocks/quiz-flow/react.tsx", "to": "src/components/blocks/quiz-flow.tsx" },
         { "target": "weapp", "from": "registry/blocks/quiz-flow/quiz-flow-actions.ts", "to": "src/components/blocks/quiz-flow-actions.ts" }
@@ -19,7 +24,12 @@
   },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
-  "registryDependencies": ["components/button"],
+  "registryDependencies": [
+    "components/button",
+    "components/card",
+    "components/progress",
+    "components/tag"
+  ],
   "files": [
     { "target": "h5", "from": "registry/blocks/quiz-flow/h5.vue", "to": "src/components/blocks/quiz-flow.vue" },
     { "target": "weapp", "from": "registry/blocks/quiz-flow/weapp-vite.vue", "to": "src/components/blocks/quiz-flow.vue" },
