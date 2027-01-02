@@ -1,0 +1,43 @@
+{
+  "name": "focus-checkin",
+  "type": "block",
+  "title": "Focus & Buddy Check-in",
+  "description": "Pomodoro countdown timer with Varo shadcn Card, Progress, Avatar, Tag, Switch, and Button composition.",
+  "docs": "/blocks/application-blocks#focus-checkin",
+  "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "components/avatar",
+        "components/button",
+        "components/card",
+        "components/progress",
+        "components/switch",
+        "components/tag"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/focus-checkin/react.tsx", "to": "src/components/blocks/focus-checkin.tsx" },
+        { "target": "weapp", "from": "registry/blocks/focus-checkin/focus-checkin-actions.ts", "to": "src/components/blocks/focus-checkin-actions.ts" }
+      ]
+    }
+  },
+  "dependencies": [],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": [
+    "components/avatar",
+    "components/button",
+    "components/card",
+    "components/progress",
+    "components/switch",
+    "components/tag"
+  ],
+  "files": [
+    { "target": "h5", "from": "registry/blocks/focus-checkin/h5.vue", "to": "src/components/blocks/focus-checkin.vue" },
+    { "target": "weapp", "from": "registry/blocks/focus-checkin/weapp-vite.vue", "to": "src/components/blocks/focus-checkin.vue" },
+    { "target": "h5", "from": "registry/blocks/focus-checkin/focus-checkin-actions.ts", "to": "src/components/blocks/focus-checkin-actions.ts" },
+    { "target": "weapp", "from": "registry/blocks/focus-checkin/focus-checkin-actions.ts", "to": "src/components/blocks/focus-checkin-actions.ts" }
+  ]
+}

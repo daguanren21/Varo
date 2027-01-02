@@ -13,7 +13,7 @@ const props = withDefaults(
     interactive?: boolean
     padding?: boolean
     role?: string
-    variant?: 'default' | 'outline' | 'elevated' | 'muted'
+    variant?: 'default' | 'outline' | 'elevated' | 'muted' | 'accent' | 'selected'
   }>(),
   {
     ariaLabel: '',

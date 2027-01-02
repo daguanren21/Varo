@@ -38,7 +38,10 @@ const props = withDefaults(
 const accessibleLabel = computed(() => props.label || undefined)
 const ariaHidden = computed(() => (props.label ? undefined : 'true'))
 const classes = computed(() => cn('varo-icon', props.className))
-const dimension = computed(() => (typeof props.size === 'number' ? `${props.size}px` : props.size))
+const dimension = computed(() => {
+  const value = props.size ?? 16
+  return typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(value) ? `${value}px` : value
+})
 const iconRole = computed(() => (props.label ? 'img' : undefined))
 const iconSource = computed(() => iconMask(props.name || ''))
 const assetStyle = computed(() => {

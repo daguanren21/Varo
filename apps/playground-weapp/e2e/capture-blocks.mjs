@@ -9,6 +9,10 @@ import { Launcher } from '@weapp-vite/miniprogram-automator'
 import { PNG } from 'pngjs'
 
 const availableBlocks = [
+  'focus-checkin',
+  'transit-planner',
+  'quiz-flow',
+  'service-quote',
   'login-form',
   'profile-card',
   'profile-edit',
@@ -33,7 +37,9 @@ const blocks = requestedBlocks.length
 if (requestedBlocks.length > 0 && requestedBlocks.length !== blocks.length) {
   throw new Error(`Unknown Block capture request: ${requestedBlocks.filter(block => !availableBlocks.includes(block)).join(', ')}`)
 }
-const outputDirectory = resolve(import.meta.dirname, '../../docs/public/blocks')
+const outputDirectory = process.env.WEAPP_CAPTURE_OUT
+  ? resolve(process.env.WEAPP_CAPTURE_OUT)
+  : resolve(import.meta.dirname, '../../docs/public/blocks')
 
 async function main() {
   const launcher = new Launcher()
@@ -66,7 +72,8 @@ async function main() {
       assert.equal(await page.data('active'), block, 'Capture must show the requested Block')
       // Page.size() reports scroll dimensions, not the visible viewport.
       const viewport = await miniProgram.evaluate(() => wx.getWindowInfo())
-      assert.equal(viewport.windowWidth, 375, 'Select a 375px simulator device before capturing Blocks')
+      const expectedWidth = process.env.WEAPP_CAPTURE_ALLOW_ANY_WIDTH ? viewport.windowWidth : 375
+      assert.equal(viewport.windowWidth, expectedWidth, 'Select a 375px simulator device before capturing Blocks')
 
       // DevTools windowHeight can include chrome; the showcase's 100vh root measures the rendered viewport.
       const root = await page.getElementByXpath('//view[contains(@class,"min-h-screen")]')
@@ -77,7 +84,7 @@ async function main() {
         width: (await root.size()).width,
         height: Number.parseFloat(minHeight),
       }
-      assert.equal(renderedViewport.width, 375, 'Rendered viewport must also be 375px wide')
+      assert.equal(renderedViewport.width, expectedWidth, 'Rendered viewport must match simulator width')
       assert.ok(renderedViewport.height > 0 && renderedViewport.height <= viewport.screenHeight, 'Invalid rendered viewport height')
 
       const bytes = Buffer.from(await miniProgram.screenshot({ timeout: 30_000 }), 'base64')

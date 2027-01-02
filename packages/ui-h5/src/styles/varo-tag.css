@@ -10,7 +10,7 @@
   color: var(--varo-ui-text);
   background: var(--varo-ui-surface-muted);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 7px;
   transition:
     background-color 150ms ease-out,
     border-color 150ms ease-out,
@@ -31,6 +31,26 @@
 
 .varo-tag[data-round='true'] {
   border-radius: 999px;
+}
+
+.varo-tag[data-tone='primary'] {
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+}
+
+.varo-tag[data-tone='success'] {
+  color: var(--varo-ui-success-text);
+  background: var(--varo-ui-success-soft);
+}
+
+.varo-tag[data-tone='warning'] {
+  color: var(--varo-ui-warning-text);
+  background: var(--varo-ui-warning-soft);
+}
+
+.varo-tag[data-tone='danger'] {
+  color: var(--varo-ui-danger-text);
+  background: var(--varo-ui-danger-soft);
 }
 
 .varo-tag[data-tone='primary'][data-variant='solid'],

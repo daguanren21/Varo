@@ -22,6 +22,16 @@
   background: var(--varo-ui-surface-muted);
 }
 
+.varo-card--accent {
+  border-color: var(--varo-ui-primary);
+}
+
+.varo-card--selected {
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+  border-color: var(--varo-ui-primary);
+}
+
 .varo-card--interactive {
   cursor: pointer;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;

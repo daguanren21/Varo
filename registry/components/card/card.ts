@@ -4,7 +4,7 @@ import { ButtonRoot } from '../../lib/varo-primitives'
 import '../../styles/varo.css'
 import '../../styles/varo-card.css'
 
-export type CardVariant = 'default' | 'outline' | 'elevated' | 'muted'
+export type CardVariant = 'default' | 'outline' | 'elevated' | 'muted' | 'accent' | 'selected'
 
 export const VCard = defineComponent({
   name: 'VCard',
