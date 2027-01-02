@@ -31,7 +31,7 @@ const progress = computed(() => calculateQuizProgress(props.currentIndex, props.
 const stepText = computed(() => `${props.currentIndex + 1} / ${props.total}`)
 const canPrev = computed(() => canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'prev', props.disabled))
 const canNext = computed(() => canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'next', props.disabled))
-const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : '下一题'))
+const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : `下一题 (${props.currentIndex + 2} / ${props.total})`))
 
 function selectOption(optionId: string) {
   if (!props.disabled) { emit('intent', { action: 'select', optionId }) }
@@ -44,8 +44,8 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
-    <div class="grid gap-2.5">
+  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+    <VCard class="grid gap-3">
       <div class="flex items-center justify-between gap-2">
         <VTag tone="primary" size="sm" round>
           {{ dimensionLabel }}
@@ -56,33 +56,34 @@ function navigate(action: 'prev' | 'next') {
       <h2 class="m-0 text-base font-semibold leading-6">
         {{ stem }}
       </h2>
-    </div>
+    </VCard>
 
     <div class="grid gap-2" role="radiogroup">
       <VCard
         v-for="opt in options"
         :key="opt.id"
-        :variant="opt.id === selectedOptionId ? 'muted' : 'outline'"
         interactive
-        class="flex items-center gap-3"
+        :class="opt.id === selectedOptionId ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : ''"
         @click="selectOption(opt.id)"
       >
-        <VTag :tone="opt.id === selectedOptionId ? 'primary' : 'default'" size="sm">
-          {{ opt.keyLabel }}
-        </VTag>
-        <span class="leading-5">{{ opt.label }}</span>
+        <div class="flex items-center gap-3">
+          <VTag :tone="opt.id === selectedOptionId ? 'primary' : 'default'" :variant="opt.id === selectedOptionId ? 'solid' : 'soft'" size="sm">
+            {{ opt.keyLabel }}
+          </VTag>
+          <span class="flex-1 leading-5">{{ opt.label }}</span>
+        </div>
       </VCard>
     </div>
 
-    <div class="flex gap-2">
-      <VButton variant="outline" :disabled="!canPrev" @click="navigate('prev')">
+    <div class="flex gap-2 pt-1">
+      <VButton variant="outline" class="flex-1" :disabled="!canPrev" @click="navigate('prev')">
         上一题
       </VButton>
-      <VButton class="flex-1" :disabled="!canNext" @click="navigate('next')">
+      <VButton class="flex-[1.5]" :disabled="!canNext" @click="navigate('next')">
         {{ nextLabel }}
       </VButton>
     </div>
-  </VCard>
+  </section>
 </template>
 
 <style>

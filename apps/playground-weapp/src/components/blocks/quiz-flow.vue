@@ -32,13 +32,14 @@ const progress = computed(() => calculateQuizProgress(props.currentIndex, props.
 const stepText = computed(() => `${props.currentIndex + 1} / ${props.total}`)
 const prevDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'prev', props.disabled))
 const nextDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'next', props.disabled))
-const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : '下一题'))
+const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : `下一题 (${props.currentIndex + 2} / ${props.total})`))
 const optionRows = computed(() => props.options.map((opt) => {
   const active = opt.id === props.selectedOptionId
   return {
     ...opt,
-    cardVariant: active ? 'muted' as const : 'outline' as const,
+    cardClass: active ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : '',
     tagTone: active ? 'primary' as const : 'default' as const,
+    tagVariant: active ? 'solid' as const : 'soft' as const,
   }
 }))
 
@@ -53,45 +54,52 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <VCard class-name="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
-    <view class="grid gap-2.5">
-      <view class="flex items-center justify-between gap-2">
-        <VTag tone="primary" size="sm" round :label="dimensionLabel" />
-        <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
-          {{ stepText }}
+  <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+    <VCard>
+      <view class="grid gap-3">
+        <view class="flex items-center justify-between gap-2">
+          <VTag tone="primary" size="sm" round :label="dimensionLabel" />
+          <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            {{ stepText }}
+          </text>
+        </view>
+        <VProgress :percentage="progress" :show-text="false" />
+        <text class="block text-base font-semibold leading-6">
+          {{ stem }}
         </text>
       </view>
-      <VProgress :percentage="progress" :show-text="false" />
-      <text class="block text-base font-semibold leading-6">
-        {{ stem }}
-      </text>
-    </view>
+    </VCard>
 
     <view class="grid gap-2">
       <VCard
         v-for="opt in optionRows"
         :key="opt.id"
-        :variant="opt.cardVariant"
         interactive
-        class-name="flex items-center gap-3"
+        :class-name="opt.cardClass"
         @click="selectOption(opt.id)"
       >
-        <VTag :tone="opt.tagTone" size="sm" :label="opt.keyLabel" />
-        <text class="leading-5">
-          {{ opt.label }}
-        </text>
+        <view class="flex items-center gap-3">
+          <VTag :tone="opt.tagTone" :variant="opt.tagVariant" size="sm" :label="opt.keyLabel" />
+          <text class="flex-1 leading-5">
+            {{ opt.label }}
+          </text>
+        </view>
       </VCard>
     </view>
 
-    <view class="flex gap-2">
-      <VButton variant="outline" :disabled="prevDisabled" @click="navigate('prev')">
-        上一题
-      </VButton>
-      <VButton class-name="flex-1" :disabled="nextDisabled" @click="navigate('next')">
-        {{ nextLabel }}
-      </VButton>
+    <view class="flex gap-2 pt-1">
+      <view class="flex-1">
+        <VButton variant="outline" block :disabled="prevDisabled" @click="navigate('prev')">
+          上一题
+        </VButton>
+      </view>
+      <view class="flex-[1.5]">
+        <VButton block :disabled="nextDisabled" @click="navigate('next')">
+          {{ nextLabel }}
+        </VButton>
+      </view>
     </view>
-  </VCard>
+  </view>
 </template>
 
 <json lang="jsonc">

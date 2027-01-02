@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import type { AgentConversationMessage } from '../../components/agent-ui/types'
 import type { RetailCartLine, RetailOrderSummary } from '../../lib/retail'
+import { createTheme } from '@varo-ui/theme/weapp'
 import { computed, onLoad, shallowRef, watch } from 'wevu'
 import bannerImage from '../../assets/retail/banner.jpg'
 import AgentChat from '../../components/blocks/agent-chat.vue'
+import FocusCheckin from '../../components/blocks/focus-checkin.vue'
 import LoginForm from '../../components/blocks/login-form.vue'
 import OrderFilter from '../../components/blocks/order-filter.vue'
 import ProductList from '../../components/blocks/product-list.vue'
 import ProfileCard from '../../components/blocks/profile-card.vue'
 import ProfileEdit from '../../components/blocks/profile-edit.vue'
+import QuizFlow from '../../components/blocks/quiz-flow.vue'
+import ServiceQuote from '../../components/blocks/service-quote.vue'
+import TransitPlanner from '../../components/blocks/transit-planner.vue'
 import VButton from '../../components/ui/v-button.vue'
+import VThemeProvider from '../../components/ui/v-theme-provider.vue'
 import { retailCategories } from '../../features/retail/data'
 import { errorMessage } from '../../features/retail/service'
 import { useRetailStore } from '../../features/retail/store'
@@ -24,11 +30,13 @@ import RetailProfile from '../components/retail-profile.vue'
 
 type BlockId
   = | 'agent-chat'
+    | 'focus-checkin'
     | 'login-form'
     | 'order-filter'
     | 'product-list'
     | 'profile-card'
     | 'profile-edit'
+    | 'quiz-flow'
     | 'retail-cart'
     | 'retail-category'
     | 'retail-checkout'
@@ -36,8 +44,60 @@ type BlockId
     | 'retail-order-list'
     | 'retail-product-detail'
     | 'retail-profile'
+    | 'service-quote'
+    | 'transit-planner'
+
+const indigoTheme = createTheme({
+  primary: '#4f46e5',
+  success: '#15803d',
+  warning: '#b45309',
+  error: '#dc2626',
+  neutral: '#11131c',
+  info: '#747b92',
+})
+
+const focusBuddies = [
+  { id: '1', name: '林知行', statusLabel: '已打卡', checkedIn: true },
+  { id: '2', name: '陈思远', statusLabel: '专注中', checkedIn: false },
+  { id: '3', name: '周明远', statusLabel: '连胜14天', checkedIn: true },
+]
+const transitRoutes = [
+  {
+    id: 'line2',
+    lineLabel: '2号线 直达',
+    durationMinutes: 12,
+    stops: 3,
+    summary: '静安寺 → 南京西路 → 人民广场 → 南京东路 → 陆家嘴',
+    firstLastLabel: '首班 05:38 · 末班 23:02',
+    singleFare: 3,
+  },
+  {
+    id: 'line14',
+    lineLabel: '14号线 直达',
+    durationMinutes: 14,
+    stops: 4,
+    summary: '静安寺 → 一大会址·黄陂南路 → 大世界 → 豫园 → 陆家嘴',
+    firstLastLabel: '首班 05:45 · 末班 22:50',
+    singleFare: 3,
+  },
+]
+const quizOptions = [
+  { id: 'a', keyLabel: 'A', label: '列出量化指标与风险矩阵，直接按逻辑最优解拍板' },
+  { id: 'b', keyLabel: 'B', label: '先分别沟通核心成员顾虑，争取多数人认同的折中方案' },
+  { id: 'c', keyLabel: 'C', label: '拆分最小可验证版本上线，用真实数据决定下一轮方向' },
+  { id: 'd', keyLabel: 'D', label: '记录分歧点并保留回退方案，优先保证如期交付' },
+]
+const quoteAddons = [
+  { id: 'bat', title: '同步更换高容电池', detail: '加购立减 ¥40 · 循环 0 次', price: 159 },
+  { id: 'seal', title: '防水胶密封复原', detail: '随单免费赠送', price: 0 },
+]
+const quoteSelectedIds = ['bat']
 
 const blockDefinitions: { id: BlockId, label: string }[] = [
+  { id: 'focus-checkin', label: '专注打卡' },
+  { id: 'transit-planner', label: '城轨票价' },
+  { id: 'quiz-flow', label: 'AI 测评' },
+  { id: 'service-quote', label: '维修估价' },
   { id: 'login-form', label: '登录' },
   { id: 'profile-card', label: '资料卡' },
   { id: 'profile-edit', label: '资料编辑' },
@@ -370,6 +430,48 @@ function notify(title: string) {
         @retry="prepareCheckout"
         @submit="submitOrder"
       />
+      <VThemeProvider v-else-if="active === 'focus-checkin'" :theme="indigoTheme">
+        <FocusCheckin
+          title="专注与打卡"
+          task-label="第 3 轮 · 25 分钟"
+          :remaining-seconds="1084"
+          :total-seconds="1500"
+          :running="true"
+          :buddies="focusBuddies"
+        />
+      </VThemeProvider>
+      <VThemeProvider v-else-if="active === 'transit-planner'" :theme="indigoTheme">
+        <TransitPlanner
+          city="上海"
+          from-station="静安寺"
+          to-station="陆家嘴"
+          :routes="transitRoutes"
+          selected-route-id="line2"
+          :monthly-trips="44"
+        />
+      </VThemeProvider>
+      <VThemeProvider v-else-if="active === 'quiz-flow'" :theme="indigoTheme">
+        <QuizFlow
+          dimension-label="维度 · 决策偏好 (T / F)"
+          :current-index="11"
+          :total="20"
+          stem="当团队方案在截止日前出现明显分歧时，你通常更倾向于？"
+          :options="quizOptions"
+          selected-option-id="a"
+        />
+      </VThemeProvider>
+      <VThemeProvider v-else-if="active === 'service-quote'" :theme="indigoTheme">
+        <ServiceQuote
+          device-title="iPhone 16 Pro · 256GB"
+          warranty-label="180 天质保"
+          base-title="外屏玻璃破裂（显示正常）"
+          base-detail="原厂级压屏 · 保留原装液晶"
+          :base-price="380"
+          :addons="quoteAddons"
+          :selected-addon-ids="quoteSelectedIds"
+          slot-label="今日 19:00 – 20:00"
+        />
+      </VThemeProvider>
       <RetailOrderList
         v-else-if="active === 'retail-order-list'"
         :orders="orderSummaries"

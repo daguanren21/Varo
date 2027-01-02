@@ -48,17 +48,29 @@ function book() {
 </script>
 
 <template>
-  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="m-0 text-base font-semibold">
-        {{ deviceTitle }}
-      </h2>
-      <VTag tone="success" size="sm" round>
-        {{ warrantyLabel }}
-      </VTag>
+  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+    <VCard>
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="m-0 text-base font-semibold">
+            {{ deviceTitle }}
+          </h2>
+          <div class="mt-0.5 text-xs text-[var(--varo-ui-text-muted)]">
+            工程师 45 分钟内上门
+          </div>
+        </div>
+        <VTag tone="success" size="sm" round>
+          {{ warrantyLabel }}
+        </VTag>
+      </div>
+    </VCard>
+
+    <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+      <span>故障与可选加项</span>
+      <span class="font-mono">透明一口价</span>
     </div>
 
-    <VCard variant="outline" class="grid gap-3">
+    <VCard class="grid gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="font-medium">
@@ -95,27 +107,34 @@ function book() {
       </template>
     </VCard>
 
-    <div class="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
-      <span>预约时段</span>
-      <span class="font-mono tabular-nums">{{ slotLabel }}</span>
-    </div>
-
-    <VDivider />
-
-    <div class="flex items-center justify-between gap-3">
-      <div>
-        <div class="text-xs text-[var(--varo-ui-text-muted)]">
-          修好再付款
-        </div>
-        <div class="font-mono text-xl font-semibold tabular-nums">
-          ¥{{ total.toFixed(2) }}
-        </div>
+    <VCard class="grid gap-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-[var(--varo-ui-text-regular)]">预约时段</span>
+        <span class="font-mono font-medium tabular-nums">{{ slotLabel }}</span>
       </div>
-      <VButton :disabled="disabled" @click="book">
-        立即预约上门
-      </VButton>
-    </div>
-  </VCard>
+      <VDivider />
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-[var(--varo-ui-text-regular)]">上门服务费</span>
+        <span class="font-mono font-medium text-[var(--varo-ui-success-text)]">首单免 ¥30</span>
+      </div>
+    </VCard>
+
+    <VCard>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--varo-ui-text-muted)]">
+            修好再付款
+          </div>
+          <div class="font-mono text-xl font-semibold tabular-nums">
+            ¥{{ total.toFixed(2) }}
+          </div>
+        </div>
+        <VButton :disabled="disabled" @click="book">
+          立即预约上门
+        </VButton>
+      </div>
+    </VCard>
+  </section>
 </template>
 
 <style>

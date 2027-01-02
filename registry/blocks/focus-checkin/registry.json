@@ -14,7 +14,6 @@
         "components/avatar",
         "components/button",
         "components/card",
-        "components/divider",
         "components/progress",
         "components/tag"
       ],
@@ -30,7 +29,6 @@
     "components/avatar",
     "components/button",
     "components/card",
-    "components/divider",
     "components/progress",
     "components/tag"
   ],

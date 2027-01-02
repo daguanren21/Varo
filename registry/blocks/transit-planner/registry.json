@@ -13,7 +13,6 @@
       "registryDependencies": [
         "components/button",
         "components/card",
-        "components/divider",
         "components/tag"
       ],
       "files": [
@@ -27,7 +26,6 @@
   "registryDependencies": [
     "components/button",
     "components/card",
-    "components/divider",
     "components/tag"
   ],
   "files": [

@@ -3,7 +3,6 @@ import type { TransitPlannerIntent, TransitRoute } from './transit-planner-actio
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
 import { VCard } from '../ui/card'
-import { VDivider } from '../ui/divider'
 import { VTag } from '../ui/tag'
 import { calculateMonthlySavings } from './transit-planner-actions'
 
@@ -29,6 +28,7 @@ const emit = defineEmits<{ intent: [intent: TransitPlannerIntent] }>()
 
 const activeRoute = computed(() => props.routes.find(r => r.id === props.selectedRouteId) ?? props.routes[0])
 const estimate = computed(() => calculateMonthlySavings(activeRoute.value?.singleFare ?? 0, props.monthlyTrips))
+const discountedSingle = computed(() => ((activeRoute.value?.singleFare ?? 0) * 0.9).toFixed(2))
 
 function send(intent: TransitPlannerIntent) {
   if (!props.disabled) { emit('intent', intent) }
@@ -36,8 +36,8 @@ function send(intent: TransitPlannerIntent) {
 </script>
 
 <template>
-  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
-    <div class="flex items-center justify-between gap-2">
+  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
+    <div class="flex items-center justify-between px-1">
       <h2 class="m-0 text-base font-semibold">
         城轨换乘与票价
       </h2>
@@ -46,35 +46,40 @@ function send(intent: TransitPlannerIntent) {
       </VTag>
     </div>
 
-    <VCard variant="outline" class="flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="text-xs text-[var(--varo-ui-text-muted)]">
-          出发站
+    <VCard>
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs text-[var(--varo-ui-text-muted)]">
+            出发站
+          </div>
+          <div class="truncate text-lg font-semibold">
+            {{ fromStation }}
+          </div>
         </div>
-        <div class="truncate text-base font-semibold">
-          {{ fromStation }}
-        </div>
-      </div>
-      <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
-        互换
-      </VButton>
-      <div class="min-w-0 text-right">
-        <div class="text-xs text-[var(--varo-ui-text-muted)]">
-          到达站
-        </div>
-        <div class="truncate text-base font-semibold">
-          {{ toStation }}
+        <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
+          互换
+        </VButton>
+        <div class="min-w-0 text-right">
+          <div class="text-xs text-[var(--varo-ui-text-muted)]">
+            到达站
+          </div>
+          <div class="truncate text-lg font-semibold">
+            {{ toStation }}
+          </div>
         </div>
       </div>
     </VCard>
 
     <div v-if="routes.length" class="grid gap-2">
+      <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+        <span>推荐换乘方案</span>
+        <span class="font-mono tabular-nums">{{ routes.length }} 条线路</span>
+      </div>
       <VCard
         v-for="route in routes"
         :key="route.id"
-        :variant="route.id === activeRoute?.id ? 'muted' : 'outline'"
         interactive
-        class="grid gap-1.5"
+        :class="route.id === activeRoute?.id ? 'grid gap-1.5 border-[var(--varo-ui-primary)]' : 'grid gap-1.5'"
         @click="send({ action: 'select-route', routeId: route.id })"
       >
         <div class="flex items-center justify-between gap-2">
@@ -84,7 +89,7 @@ function send(intent: TransitPlannerIntent) {
             </VTag>
             <span class="text-xs text-[var(--varo-ui-text-muted)]">{{ route.stops }} 站</span>
           </div>
-          <span class="font-mono font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
+          <span class="font-mono text-base font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
         </div>
         <div class="text-xs text-[var(--varo-ui-text-regular)]">
           {{ route.summary }}
@@ -95,27 +100,49 @@ function send(intent: TransitPlannerIntent) {
       </VCard>
     </div>
 
-    <template v-if="activeRoute">
-      <VDivider />
-      <VCard variant="muted" class="flex items-center justify-between gap-2">
-        <div>
-          <div class="text-xs text-[var(--varo-ui-text-muted)]">
-            月通勤 {{ monthlyTrips }} 次测算
+    <div v-if="activeRoute" class="grid gap-2">
+      <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+        <span>新规票价测算</span>
+        <span class="font-mono tabular-nums">月通勤 {{ monthlyTrips }} 次</span>
+      </div>
+      <VCard class="grid gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold">最省购票方案</span>
+          <VTag tone="success" size="sm" round>
+            月省 ¥{{ estimate.savings.toFixed(2) }}
+          </VTag>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface-muted)] p-3">
+            <div class="text-xs text-[var(--varo-ui-text-muted)]">
+              单程标准票
+            </div>
+            <div class="mt-1 font-mono text-lg font-semibold tabular-nums">
+              ¥{{ activeRoute.singleFare.toFixed(2) }}
+            </div>
+            <div class="mt-0.5 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+              月计 ¥{{ estimate.standardTotal.toFixed(2) }}
+            </div>
           </div>
-          <div class="font-mono text-base font-semibold tabular-nums">
-            ¥{{ estimate.discountedTotal.toFixed(2) }} / 月
+          <div class="rounded-xl border border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)] p-3 text-[var(--varo-ui-primary-text)]">
+            <div class="text-xs">
+              满 70 元 9 折
+            </div>
+            <div class="mt-1 font-mono text-lg font-semibold tabular-nums">
+              ¥{{ discountedSingle }}
+            </div>
+            <div class="mt-0.5 font-mono text-xs tabular-nums">
+              月计 ¥{{ estimate.discountedTotal.toFixed(2) }}
+            </div>
           </div>
         </div>
-        <VTag tone="success" size="sm" round>
-          月省 ¥{{ estimate.savings.toFixed(2) }}
-        </VTag>
       </VCard>
-    </template>
+    </div>
 
-    <VButton :disabled="disabled || !activeRoute" @click="send({ action: 'log-trip', routeId: activeRoute?.id })">
+    <VButton block :disabled="disabled || !activeRoute" @click="send({ action: 'log-trip', routeId: activeRoute?.id })">
       记录本次出行足迹
     </VButton>
-  </VCard>
+  </section>
 </template>
 
 <style>
@@ -123,7 +150,6 @@ function send(intent: TransitPlannerIntent) {
 @import '../../styles/varo.css';
 @import '../../styles/varo-button.css';
 @import '../../styles/varo-card.css';
-@import '../../styles/varo-divider.css';
 @import '../../styles/varo-icon.css';
 @import '../../styles/varo-tag.css';
 </style>

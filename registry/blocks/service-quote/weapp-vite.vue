@@ -64,78 +64,109 @@ function book() {
 </script>
 
 <template>
-  <VCard class-name="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
-    <view class="flex items-center justify-between gap-2">
-      <text class="text-base font-semibold">
-        {{ deviceTitle }}
-      </text>
-      <VTag tone="success" size="sm" round :label="warrantyLabel" />
-    </view>
-
-    <VCard variant="outline" class-name="grid gap-3">
+  <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+    <VCard>
       <view class="flex items-center justify-between gap-2">
         <view>
-          <text class="block font-medium">
-            {{ baseTitle }}
+          <text class="block text-base font-semibold">
+            {{ deviceTitle }}
           </text>
-          <text class="block text-xs text-[var(--varo-ui-text-muted)]">
-            {{ baseDetail }}
+          <text class="mt-0.5 block text-xs text-[var(--varo-ui-text-muted)]">
+            工程师 45 分钟内上门
           </text>
         </view>
-        <text class="font-mono font-semibold tabular-nums">
-          {{ basePriceText }}
-        </text>
+        <VTag tone="success" size="sm" round :label="warrantyLabel" />
       </view>
+    </VCard>
 
-      <view v-for="addon in addonRows" :key="addon.id" class="grid gap-3">
-        <VDivider />
+    <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+      <text>故障与可选加项</text>
+      <text class="font-mono">
+        透明一口价
+      </text>
+    </view>
+
+    <VCard>
+      <view class="grid gap-3">
         <view class="flex items-center justify-between gap-2">
-          <view class="min-w-0">
+          <view>
             <text class="block font-medium">
-              {{ addon.title }}
+              {{ baseTitle }}
             </text>
             <text class="block text-xs text-[var(--varo-ui-text-muted)]">
-              {{ addon.detail }}
+              {{ baseDetail }}
             </text>
           </view>
-          <view class="flex items-center gap-2">
-            <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
-              {{ addon.priceText }}
-            </text>
-            <VSwitch
-              :model-value="addon.checked"
-              size="sm"
-              :disabled="disabled"
-              @change="toggleAddon(addon.id)"
-            />
+          <text class="font-mono font-semibold tabular-nums">
+            {{ basePriceText }}
+          </text>
+        </view>
+
+        <view v-for="addon in addonRows" :key="addon.id" class="grid gap-3">
+          <VDivider />
+          <view class="flex items-center justify-between gap-2">
+            <view class="min-w-0">
+              <text class="block font-medium">
+                {{ addon.title }}
+              </text>
+              <text class="block text-xs text-[var(--varo-ui-text-muted)]">
+                {{ addon.detail }}
+              </text>
+            </view>
+            <view class="flex items-center gap-2">
+              <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
+                {{ addon.priceText }}
+              </text>
+              <VSwitch
+                :model-value="addon.checked"
+                size="sm"
+                :disabled="disabled"
+                @change="toggleAddon(addon.id)"
+              />
+            </view>
           </view>
         </view>
       </view>
     </VCard>
 
-    <view class="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
-      <text>预约时段</text>
-      <text class="font-mono tabular-nums">
-        {{ slotLabel }}
-      </text>
-    </view>
-
-    <VDivider />
-
-    <view class="flex items-center justify-between gap-3">
-      <view>
-        <text class="block text-xs text-[var(--varo-ui-text-muted)]">
-          修好再付款
-        </text>
-        <text class="block font-mono text-xl font-semibold tabular-nums">
-          {{ totalText }}
-        </text>
+    <VCard>
+      <view class="grid gap-3">
+        <view class="flex items-center justify-between text-xs">
+          <text class="text-[var(--varo-ui-text-regular)]">
+            预约时段
+          </text>
+          <text class="font-mono font-medium tabular-nums">
+            {{ slotLabel }}
+          </text>
+        </view>
+        <VDivider />
+        <view class="flex items-center justify-between text-xs">
+          <text class="text-[var(--varo-ui-text-regular)]">
+            上门服务费
+          </text>
+          <text class="font-mono font-medium text-[var(--varo-ui-success-text)]">
+            首单免 ¥30
+          </text>
+        </view>
       </view>
-      <VButton :disabled="disabled" @click="book">
-        立即预约上门
-      </VButton>
-    </view>
-  </VCard>
+    </VCard>
+
+    <VCard>
+      <view class="flex items-center justify-between gap-3">
+        <view>
+          <text class="block text-xs text-[var(--varo-ui-text-muted)]">
+            修好再付款
+          </text>
+          <text class="block font-mono text-xl font-semibold tabular-nums">
+            {{ totalText }}
+          </text>
+        </view>
+        <VButton :disabled="disabled" @click="book">
+          立即预约上门
+        </VButton>
+      </view>
+    </VCard>
+  </view>
 </template>
 
 <json lang="jsonc">

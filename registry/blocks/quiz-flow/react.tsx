@@ -40,17 +40,19 @@ export function QuizFlow({
   }
 
   return (
-    <VCard className="varo-quiz-flow grid gap-4 text-sm text-[var(--varo-ui-text)]">
-      <View className="grid gap-2.5">
-        <View className="flex items-center justify-between gap-2">
-          <VTag tone="primary" size="sm" round>{dimensionLabel}</VTag>
-          <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
-            {`${currentIndex + 1} / ${total}`}
-          </Text>
+    <View className="varo-quiz-flow grid gap-3 text-sm text-[var(--varo-ui-text)]">
+      <VCard>
+        <View className="grid gap-3">
+          <View className="flex items-center justify-between gap-2">
+            <VTag tone="primary" size="sm" round>{dimensionLabel}</VTag>
+            <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+              {`${currentIndex + 1} / ${total}`}
+            </Text>
+          </View>
+          <VProgress percentage={progress} showText={false} />
+          <Text className="block text-base font-semibold leading-6">{stem}</Text>
         </View>
-        <VProgress percentage={progress} showText={false} />
-        <Text className="block text-base font-semibold leading-6">{stem}</Text>
-      </View>
+      </VCard>
 
       <View className="grid gap-2">
         {options.map((opt) => {
@@ -58,34 +60,40 @@ export function QuizFlow({
           return (
             <VCard
               key={opt.id}
-              variant={selected ? 'muted' : 'outline'}
               interactive
-              className="flex items-center gap-3"
+              className={selected ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : undefined}
               onClick={() => selectOption(opt.id)}
             >
-              <VTag tone={selected ? 'primary' : 'default'} size="sm">{opt.keyLabel}</VTag>
-              <Text className="leading-5">{opt.label}</Text>
+              <View className="flex items-center gap-3">
+                <VTag tone={selected ? 'primary' : 'default'} variant={selected ? 'solid' : 'soft'} size="sm">{opt.keyLabel}</VTag>
+                <Text className="flex-1 leading-5">{opt.label}</Text>
+              </View>
             </VCard>
           )
         })}
       </View>
 
-      <View className="flex gap-2">
-        <VButton
-          variant="outline"
-          disabled={!canNavigateQuiz(currentIndex, total, hasAnswer, 'prev', disabled)}
-          onClick={() => navigate('prev')}
-        >
-          上一题
-        </VButton>
-        <VButton
-          className="flex-1"
-          disabled={!canNavigateQuiz(currentIndex, total, hasAnswer, 'next', disabled)}
-          onClick={() => navigate('next')}
-        >
-          {currentIndex + 1 >= total ? '生成报告' : '下一题'}
-        </VButton>
+      <View className="flex gap-2 pt-1">
+        <View className="flex-1">
+          <VButton
+            variant="outline"
+            block
+            disabled={!canNavigateQuiz(currentIndex, total, hasAnswer, 'prev', disabled)}
+            onClick={() => navigate('prev')}
+          >
+            上一题
+          </VButton>
+        </View>
+        <View className="flex-[1.5]">
+          <VButton
+            block
+            disabled={!canNavigateQuiz(currentIndex, total, hasAnswer, 'next', disabled)}
+            onClick={() => navigate('next')}
+          >
+            {currentIndex + 1 >= total ? '生成报告' : `下一题 (${currentIndex + 2} / ${total})`}
+          </VButton>
+        </View>
       </View>
-    </VCard>
+    </View>
   )
 }

@@ -43,62 +43,83 @@ export function ServiceQuote({
   }
 
   return (
-    <VCard className="varo-service-quote grid gap-4 text-sm text-[var(--varo-ui-text)]">
-      <View className="flex items-center justify-between gap-2">
-        <Text className="text-base font-semibold">{deviceTitle}</Text>
-        <VTag tone="success" size="sm" round>{warrantyLabel}</VTag>
-      </View>
-
-      <VCard variant="outline" className="grid gap-3">
+    <View className="varo-service-quote grid gap-3 text-sm text-[var(--varo-ui-text)]">
+      <VCard>
         <View className="flex items-center justify-between gap-2">
           <View>
-            <Text className="block font-medium">{baseTitle}</Text>
-            <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{baseDetail}</Text>
+            <Text className="block text-base font-semibold">{deviceTitle}</Text>
+            <Text className="mt-0.5 block text-xs text-[var(--varo-ui-text-muted)]">工程师 45 分钟内上门</Text>
           </View>
-          <Text className="font-mono font-semibold tabular-nums">{`¥${basePrice.toFixed(2)}`}</Text>
+          <VTag tone="success" size="sm" round>{warrantyLabel}</VTag>
         </View>
-
-        {addons.map((addon) => {
-          const picked = selected.has(addon.id)
-          return (
-            <View key={addon.id} className="grid gap-3">
-              <VDivider />
-              <View className="flex items-center justify-between gap-2">
-                <View className="min-w-0">
-                  <Text className="block font-medium">{addon.title}</Text>
-                  <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{addon.detail}</Text>
-                </View>
-                <View className="flex items-center gap-2">
-                  <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`+¥${addon.price}`}</Text>
-                  <VSwitch
-                    checked={picked}
-                    size="sm"
-                    disabled={disabled}
-                    onChange={() => toggleAddon(addon.id)}
-                  />
-                </View>
-              </View>
-            </View>
-          )
-        })}
       </VCard>
 
-      <View className="flex items-center justify-between text-xs text-[var(--varo-ui-text-regular)]">
-        <Text>预约时段</Text>
-        <Text className="font-mono tabular-nums">{slotLabel}</Text>
+      <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+        <Text>故障与可选加项</Text>
+        <Text className="font-mono">透明一口价</Text>
       </View>
 
-      <VDivider />
+      <VCard>
+        <View className="grid gap-3">
+          <View className="flex items-center justify-between gap-2">
+            <View>
+              <Text className="block font-medium">{baseTitle}</Text>
+              <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{baseDetail}</Text>
+            </View>
+            <Text className="font-mono font-semibold tabular-nums">{`¥${basePrice.toFixed(2)}`}</Text>
+          </View>
 
-      <View className="flex items-center justify-between gap-3">
-        <View>
-          <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
-          <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
+          {addons.map((addon) => {
+            const picked = selected.has(addon.id)
+            return (
+              <View key={addon.id} className="grid gap-3">
+                <VDivider />
+                <View className="flex items-center justify-between gap-2">
+                  <View className="min-w-0">
+                    <Text className="block font-medium">{addon.title}</Text>
+                    <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{addon.detail}</Text>
+                  </View>
+                  <View className="flex items-center gap-2">
+                    <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`+¥${addon.price}`}</Text>
+                    <VSwitch
+                      checked={picked}
+                      size="sm"
+                      disabled={disabled}
+                      onChange={() => toggleAddon(addon.id)}
+                    />
+                  </View>
+                </View>
+              </View>
+            )
+          })}
         </View>
-        <VButton disabled={disabled} onClick={book}>
-          立即预约上门
-        </VButton>
-      </View>
-    </VCard>
+      </VCard>
+
+      <VCard>
+        <View className="grid gap-3">
+          <View className="flex items-center justify-between text-xs">
+            <Text className="text-[var(--varo-ui-text-regular)]">预约时段</Text>
+            <Text className="font-mono font-medium tabular-nums">{slotLabel}</Text>
+          </View>
+          <VDivider />
+          <View className="flex items-center justify-between text-xs">
+            <Text className="text-[var(--varo-ui-text-regular)]">上门服务费</Text>
+            <Text className="font-mono font-medium text-[var(--varo-ui-success-text)]">首单免 ¥30</Text>
+          </View>
+        </View>
+      </VCard>
+
+      <VCard>
+        <View className="flex items-center justify-between gap-3">
+          <View>
+            <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
+            <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
+          </View>
+          <VButton disabled={disabled} onClick={book}>
+            立即预约上门
+          </VButton>
+        </View>
+      </VCard>
+    </View>
   )
 }

@@ -41,11 +41,15 @@ const classes = computed(() =>
   ),
 )
 const orientation = computed(() => (props.vertical ? 'vertical' : 'horizontal'))
-const rootStyle = computed(() => ({
-  '--varo-divider-line-color': props.lineColor ?? props.borderColor,
-  '--varo-divider-spacing': normalizeSize(props.spacing),
-  '--varo-divider-text-color': props.textColor,
-}))
+const rootStyle = computed(() => {
+  const style: Record<string, string> = {}
+  const line = props.lineColor ?? props.borderColor
+  if (line) { style['--varo-divider-line-color'] = line }
+  const spacing = normalizeSize(props.spacing)
+  if (spacing) { style['--varo-divider-spacing'] = spacing }
+  if (props.textColor) { style['--varo-divider-text-color'] = props.textColor }
+  return style
+})
 </script>
 
 <template>

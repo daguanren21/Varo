@@ -4,7 +4,6 @@ import { computed } from 'vue'
 import { VAvatar } from '../ui/avatar'
 import { VButton } from '../ui/button'
 import { VCard } from '../ui/card'
-import { VDivider } from '../ui/divider'
 import { VProgress } from '../ui/progress'
 import { VTag } from '../ui/tag'
 import { calculateFocusProgress, canTriggerFocusAction, countCheckedInBuddies, formatCountdown } from './focus-checkin-actions'
@@ -45,54 +44,60 @@ function trigger(action: FocusCheckinIntent['action']) {
 </script>
 
 <template>
-  <VCard class="grid min-w-0 gap-4 text-sm text-[var(--varo-ui-text)]" :aria-label="title">
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="m-0 text-base font-semibold">
-        {{ title }}
-      </h2>
-      <VTag tone="primary" size="sm" round>
-        {{ taskLabel }}
-      </VTag>
-    </div>
-
-    <VCard variant="muted" class="grid gap-3">
-      <div class="text-center font-mono text-4xl font-semibold tabular-nums tracking-tight">
-        {{ countdownText }}
+  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" :aria-label="title">
+    <VCard class="grid justify-items-center gap-4">
+      <div class="flex w-full items-center justify-between gap-2">
+        <h2 class="m-0 text-base font-semibold">
+          {{ title }}
+        </h2>
+        <VTag tone="primary" size="sm" round>
+          {{ taskLabel }}
+        </VTag>
       </div>
-      <VProgress :percentage="progressPercent" :status="running ? 'active' : 'default'" />
-    </VCard>
 
-    <div class="flex gap-2">
-      <VButton variant="outline" :disabled="!canReset" @click="trigger('reset')">
-        重置
-      </VButton>
-      <VButton class="flex-1" :disabled="!canToggle" @click="trigger('toggle')">
-        {{ toggleLabel }}
-      </VButton>
-    </div>
+      <div class="relative grid place-items-center py-1">
+        <VProgress type="circle" :percentage="progressPercent" :size="176" :stroke-width="8" :status="running ? 'active' : 'default'" :show-text="false" />
+        <div class="pointer-events-none absolute inset-0 grid content-center justify-items-center gap-1">
+          <div class="font-mono text-4xl font-semibold tabular-nums tracking-tight">
+            {{ countdownText }}
+          </div>
+          <div class="text-xs text-[var(--varo-ui-text-muted)]">
+            {{ progressPercent }}% 已完成
+          </div>
+        </div>
+      </div>
 
-    <template v-if="buddies.length">
-      <VDivider />
-      <div class="grid gap-3">
-        <div class="flex items-center justify-between text-xs text-[var(--varo-ui-text-muted)]">
-          <span>今日搭子组</span>
-          <span class="font-mono tabular-nums">{{ checkedInSummary }}</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <VCard v-for="buddy in buddies" :key="buddy.id" variant="outline" class="grid justify-items-center gap-1.5 text-center">
-            <VAvatar :fallback="buddy.name.slice(0, 1)" size="32" />
-            <span class="w-full truncate text-xs font-medium">{{ buddy.name }}</span>
-            <VTag :tone="buddy.checkedIn ? 'success' : 'default'" size="sm">
-              {{ buddy.statusLabel }}
-            </VTag>
-          </VCard>
-        </div>
-        <VButton variant="ghost" :disabled="!canCheckin" @click="trigger('checkin')">
-          立即打卡
+      <div class="flex w-full gap-2">
+        <VButton variant="outline" class="flex-1" :disabled="!canReset" @click="trigger('reset')">
+          重置
+        </VButton>
+        <VButton class="flex-[1.5]" :disabled="!canToggle" @click="trigger('toggle')">
+          {{ toggleLabel }}
         </VButton>
       </div>
+    </VCard>
+
+    <template v-if="buddies.length">
+      <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
+        <span>今日搭子组</span>
+        <span class="font-mono tabular-nums">{{ checkedInSummary }}</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <VCard v-for="buddy in buddies" :key="buddy.id" class="grid justify-items-center gap-1.5 text-center">
+          <VAvatar :fallback="buddy.name.slice(0, 1)" size="32" />
+          <span class="w-full truncate text-xs font-medium">{{ buddy.name }}</span>
+          <VTag :tone="buddy.checkedIn ? 'success' : 'default'" size="sm">
+            {{ buddy.statusLabel }}
+          </VTag>
+        </VCard>
+      </div>
+
+      <VButton variant="outline" block :disabled="!canCheckin" @click="trigger('checkin')">
+        立即打卡
+      </VButton>
     </template>
-  </VCard>
+  </section>
 </template>
 
 <style>
@@ -102,7 +107,6 @@ function trigger(action: FocusCheckinIntent['action']) {
 @import '../../styles/varo-avatar.css';
 @import '../../styles/varo-button.css';
 @import '../../styles/varo-card.css';
-@import '../../styles/varo-divider.css';
 @import '../../styles/varo-progress.css';
 @import '../../styles/varo-icon.css';
 @import '../../styles/varo-tag.css';
