@@ -136,9 +136,14 @@ const tabs = computed(() => blockDefinitions.map(tab => ({
   ...tab,
   variant: active.value === tab.id ? 'solid' as const : 'ghost' as const,
 })))
-const rootClass = computed(() => captureMode.value
-  ? 'min-h-screen bg-[#e8edf2] p-4 text-slate-950'
-  : 'min-h-screen bg-[#e8edf2] pb-8 text-slate-950')
+const rootClass = computed(() => {
+  if (captureMode.value) {
+    return active.value === 'focus-checkin'
+      ? 'min-h-screen bg-[#0b0c10] p-4 text-[#eef0f7]'
+      : 'min-h-screen bg-[#f6f7fb] p-4 text-slate-950'
+  }
+  return 'min-h-screen bg-[#f6f7fb] pb-8 text-slate-950'
+})
 const contentClass = computed(() => captureMode.value ? '' : 'p-4')
 const initialProfile = {
   bio: '用源码组装稳定的产品界面。',

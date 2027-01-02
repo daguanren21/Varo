@@ -2,7 +2,7 @@
   "name": "focus-checkin",
   "type": "block",
   "title": "Focus & Buddy Check-in",
-  "description": "Pomodoro countdown timer with Varo shadcn Card, Progress, Avatar, Tag, Divider, and Button composition.",
+  "description": "Pomodoro countdown timer with Varo shadcn Card, Progress, Avatar, Tag, Switch, and Button composition.",
   "docs": "/blocks/application-blocks#focus-checkin",
   "targets": ["h5", "weapp"],
   "platforms": ["weapp-react"],
@@ -15,6 +15,7 @@
         "components/button",
         "components/card",
         "components/progress",
+        "components/switch",
         "components/tag"
       ],
       "files": [
@@ -30,6 +31,7 @@
     "components/button",
     "components/card",
     "components/progress",
+    "components/switch",
     "components/tag"
   ],
   "files": [

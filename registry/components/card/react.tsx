@@ -17,7 +17,7 @@ export interface VCardProps {
   padding?: boolean
   style?: MiniProgramHostProps['style']
   title?: ReactNode
-  variant?: 'default' | 'outline' | 'elevated' | 'muted'
+  variant?: 'default' | 'outline' | 'elevated' | 'muted' | 'accent' | 'selected'
 }
 
 export function VCard({

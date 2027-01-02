@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { VButton } from '../ui/button'
 import { VCard } from '../ui/card'
 import { VDivider } from '../ui/divider'
+import { VIcon } from '../ui/icon'
 import { VSwitch } from '../ui/switch'
 import { VTag } from '../ui/tag'
 import { calculateQuoteTotal } from './service-quote-actions'
@@ -50,13 +51,16 @@ function book() {
 <template>
   <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <VCard>
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="m-0 text-base font-semibold">
+      <div class="flex items-center gap-3">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
+          <VIcon name="info" size="20" tone="primary" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 class="m-0 truncate text-base font-semibold">
             {{ deviceTitle }}
           </h2>
-          <div class="mt-0.5 text-xs text-[var(--varo-ui-text-muted)]">
-            工程师 45 分钟内上门
+          <div class="mt-0.5 truncate text-xs text-[var(--varo-ui-text-muted)]">
+            沙漠钛金属 · 45 分钟上门
           </div>
         </div>
         <VTag tone="success" size="sm" round>
@@ -143,7 +147,7 @@ function book() {
 @import '../../styles/varo-button.css';
 @import '../../styles/varo-card.css';
 @import '../../styles/varo-divider.css';
-@import '../../styles/varo-switch.css';
 @import '../../styles/varo-icon.css';
+@import '../../styles/varo-switch.css';
 @import '../../styles/varo-tag.css';
 </style>

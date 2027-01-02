@@ -28,16 +28,14 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ intent: [intent: TransitPlannerIntent] }>()
 
 const activeRoute = computed(() => props.routes.find(r => r.id === props.selectedRouteId) ?? props.routes[0])
-const routeCountText = computed(() => `${props.routes.length} 条线路`)
 const routeItems = computed(() => props.routes.map((route) => {
   const active = route.id === activeRoute.value?.id
   return {
     ...route,
-    cardClass: active ? 'border-[var(--varo-ui-primary)]' : '',
+    cardVariant: active ? 'accent' as const : 'default' as const,
     tagTone: active ? 'primary' as const : 'default' as const,
-    stopsText: `${route.stops} 站`,
+    stopsText: `最快 · ${route.stops} 站`,
     durationText: `${route.durationMinutes} 分钟`,
-    metaText: `${route.firstLastLabel} · 单程 ¥${route.singleFare.toFixed(2)}`,
   }
 }))
 const estimate = computed(() => calculateMonthlySavings(activeRoute.value?.singleFare ?? 0, props.monthlyTrips))
@@ -77,6 +75,14 @@ function logTrip() {
           <text class="block truncate text-lg font-semibold">
             {{ fromStation }}
           </text>
+          <view class="mt-1 flex gap-1">
+            <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+              2号线
+            </text>
+            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+              14号线
+            </text>
+          </view>
         </view>
         <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
           互换
@@ -88,6 +94,14 @@ function logTrip() {
           <text class="block truncate text-lg font-semibold">
             {{ toStation }}
           </text>
+          <view class="mt-1 flex justify-end gap-1">
+            <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+              2号线
+            </text>
+            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+              14号线
+            </text>
+          </view>
         </view>
       </view>
     </VCard>
@@ -96,23 +110,23 @@ function logTrip() {
       <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <text>推荐换乘方案</text>
         <text class="font-mono tabular-nums">
-          {{ routeCountText }}
+          6.4 km
         </text>
       </view>
       <VCard
         v-for="route in routeItems"
         :key="route.id"
+        :variant="route.cardVariant"
         interactive
-        :class-name="route.cardClass"
         @click="send({ action: 'select-route', routeId: route.id })"
       >
-        <view class="grid gap-1.5">
+        <view class="grid gap-2">
           <view class="flex items-center justify-between gap-2">
-            <view class="flex items-center gap-2">
-              <VTag :tone="route.tagTone" size="sm" :label="route.lineLabel" />
-              <text class="text-xs text-[var(--varo-ui-text-muted)]">
-                {{ route.stopsText }}
+            <view class="flex items-center gap-1.5">
+              <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+                {{ route.lineLabel }}
               </text>
+              <VTag :tone="route.tagTone" size="sm" :label="route.stopsText" />
             </view>
             <text class="font-mono text-base font-semibold tabular-nums">
               {{ route.durationText }}
@@ -121,16 +135,17 @@ function logTrip() {
           <text class="text-xs text-[var(--varo-ui-text-regular)]">
             {{ route.summary }}
           </text>
-          <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
-            {{ route.metaText }}
-          </text>
+          <view class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            <text>{{ route.firstLastLabel }}</text>
+            <text>推荐 6 号口</text>
+          </view>
         </view>
       </VCard>
     </view>
 
     <view v-if="activeRoute" class="grid gap-2">
       <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
-        <text>新规票价测算</text>
+        <text>2026 新规票价测算</text>
         <text class="font-mono tabular-nums">
           {{ tripsTitle }}
         </text>
@@ -171,9 +186,18 @@ function logTrip() {
       </VCard>
     </view>
 
-    <VButton block :disabled="logDisabled" @click="logTrip">
-      记录本次出行足迹
-    </VButton>
+    <view class="flex gap-2">
+      <view class="flex-1">
+        <VButton variant="outline" block :disabled="disabled" @click="send({ action: 'swap' })">
+          站内设施
+        </VButton>
+      </view>
+      <view class="flex-[1.5]">
+        <VButton block :disabled="logDisabled" @click="logTrip">
+          记录本次出行足迹
+        </VButton>
+      </view>
+    </view>
   </view>
 </template>
 

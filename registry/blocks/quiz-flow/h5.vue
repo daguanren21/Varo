@@ -56,14 +56,17 @@ function navigate(action: 'prev' | 'next') {
       <h2 class="m-0 text-base font-semibold leading-6">
         {{ stem }}
       </h2>
+      <p class="m-0 text-xs text-[var(--varo-ui-text-muted)]">
+        按第一直觉选择，AI 将结合前 {{ currentIndex }} 题生成动态报告。
+      </p>
     </VCard>
 
     <div class="grid gap-2" role="radiogroup">
       <VCard
         v-for="opt in options"
         :key="opt.id"
+        :variant="opt.id === selectedOptionId ? 'selected' : 'default'"
         interactive
-        :class="opt.id === selectedOptionId ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : ''"
         @click="selectOption(opt.id)"
       >
         <div class="flex items-center gap-3">

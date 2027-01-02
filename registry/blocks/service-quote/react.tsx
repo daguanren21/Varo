@@ -3,6 +3,7 @@ import { Text, View } from '@weapp-vite/react'
 import { VButton } from '../ui/button'
 import { VCard } from '../ui/card'
 import { VDivider } from '../ui/divider'
+import { VIcon } from '../ui/icon'
 import { VSwitch } from '../ui/switch'
 import { VTag } from '../ui/tag'
 import { calculateQuoteTotal } from './service-quote-actions'
@@ -45,10 +46,13 @@ export function ServiceQuote({
   return (
     <View className="varo-service-quote grid gap-3 text-sm text-[var(--varo-ui-text)]">
       <VCard>
-        <View className="flex items-center justify-between gap-2">
-          <View>
-            <Text className="block text-base font-semibold">{deviceTitle}</Text>
-            <Text className="mt-0.5 block text-xs text-[var(--varo-ui-text-muted)]">工程师 45 分钟内上门</Text>
+        <View className="flex items-center gap-3">
+          <View className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
+            <VIcon name="info" size={20} tone="primary" />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="block truncate text-base font-semibold">{deviceTitle}</Text>
+            <Text className="mt-0.5 block truncate text-xs text-[var(--varo-ui-text-muted)]">沙漠钛金属 · 45 分钟上门</Text>
           </View>
           <VTag tone="success" size="sm" round>{warrantyLabel}</VTag>
         </View>

@@ -46,6 +46,10 @@ export function TransitPlanner({
           <View className="min-w-0">
             <Text className="block text-xs text-[var(--varo-ui-text-muted)]">出发站</Text>
             <Text className="block truncate text-lg font-semibold">{fromStation}</Text>
+            <View className="mt-1 flex gap-1">
+              <Text className="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</Text>
+              <Text className="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</Text>
+            </View>
           </View>
           <VButton variant="outline" size="sm" disabled={disabled} onClick={() => send({ action: 'swap' })}>
             互换
@@ -53,6 +57,10 @@ export function TransitPlanner({
           <View className="min-w-0 text-right">
             <Text className="block text-xs text-[var(--varo-ui-text-muted)]">到达站</Text>
             <Text className="block truncate text-lg font-semibold">{toStation}</Text>
+            <View className="mt-1 flex justify-end gap-1">
+              <Text className="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</Text>
+              <Text className="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</Text>
+            </View>
           </View>
         </View>
       </VCard>
@@ -61,29 +69,30 @@ export function TransitPlanner({
         <View className="grid gap-2">
           <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
             <Text>推荐换乘方案</Text>
-            <Text className="font-mono tabular-nums">{`${routes.length} 条线路`}</Text>
+            <Text className="font-mono tabular-nums">6.4 km</Text>
           </View>
           {routes.map((route) => {
             const selected = route.id === activeRoute?.id
             return (
               <VCard
                 key={route.id}
+                variant={selected ? 'accent' : 'default'}
                 interactive
-                className={selected ? 'border-[var(--varo-ui-primary)]' : undefined}
                 onClick={() => send({ action: 'select-route', routeId: route.id })}
               >
-                <View className="grid gap-1.5">
+                <View className="grid gap-2">
                   <View className="flex items-center justify-between gap-2">
-                    <View className="flex items-center gap-2">
-                      <VTag tone={selected ? 'primary' : 'default'} size="sm">{route.lineLabel}</VTag>
-                      <Text className="text-xs text-[var(--varo-ui-text-muted)]">{`${route.stops} 站`}</Text>
+                    <View className="flex items-center gap-1.5">
+                      <Text className="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">{route.lineLabel}</Text>
+                      <VTag tone={selected ? 'primary' : 'default'} size="sm">{`最快 · ${route.stops} 站`}</VTag>
                     </View>
                     <Text className="font-mono text-base font-semibold tabular-nums">{`${route.durationMinutes} 分钟`}</Text>
                   </View>
                   <Text className="text-xs text-[var(--varo-ui-text-regular)]">{route.summary}</Text>
-                  <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
-                    {`${route.firstLastLabel} · 单程 ¥${route.singleFare.toFixed(2)}`}
-                  </Text>
+                  <View className="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+                    <Text>{route.firstLastLabel}</Text>
+                    <Text>推荐 6 号口</Text>
+                  </View>
                 </View>
               </VCard>
             )
@@ -94,7 +103,7 @@ export function TransitPlanner({
       {activeRoute && (
         <View className="grid gap-2">
           <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
-            <Text>新规票价测算</Text>
+            <Text>2026 新规票价测算</Text>
             <Text className="font-mono tabular-nums">{`月通勤 ${monthlyTrips} 次`}</Text>
           </View>
           <VCard>
@@ -120,9 +129,18 @@ export function TransitPlanner({
         </View>
       )}
 
-      <VButton block disabled={disabled || !activeRoute} onClick={() => send({ action: 'log-trip', routeId: activeRoute?.id })}>
-        记录本次出行足迹
-      </VButton>
+      <View className="flex gap-2">
+        <View className="flex-1">
+          <VButton variant="outline" block disabled={disabled} onClick={() => send({ action: 'swap' })}>
+            站内设施
+          </VButton>
+        </View>
+        <View className="flex-[1.5]">
+          <VButton block disabled={disabled || !activeRoute} onClick={() => send({ action: 'log-trip', routeId: activeRoute?.id })}>
+            记录本次出行足迹
+          </VButton>
+        </View>
+      </View>
     </View>
   )
 }

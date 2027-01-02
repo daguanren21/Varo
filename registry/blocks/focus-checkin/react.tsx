@@ -1,33 +1,41 @@
 import type { FocusBuddy, FocusCheckinIntent } from './focus-checkin-actions'
 import { Text, View } from '@weapp-vite/react'
+import { useState } from 'react'
 import { VAvatar } from '../ui/avatar'
 import { VButton } from '../ui/button'
 import { VCard } from '../ui/card'
 import { VProgress } from '../ui/progress'
+import { VSwitch } from '../ui/switch'
 import { VTag } from '../ui/tag'
 import { calculateFocusProgress, canTriggerFocusAction, countCheckedInBuddies, formatCountdown } from './focus-checkin-actions'
 
 export interface FocusCheckinProps {
   title?: string
   taskLabel?: string
+  subtitle?: string
   remainingSeconds?: number
   totalSeconds?: number
   running?: boolean
   buddies?: readonly FocusBuddy[]
+  silentReminder?: boolean
+  scheme?: 'light' | 'dark'
   disabled?: boolean
   onIntent?: (intent: FocusCheckinIntent) => void
 }
 
 export function FocusCheckin({
-  title = '专注与打卡',
-  taskLabel = '番茄专注',
+  taskLabel = '第 3 轮专注 · 25 分钟',
+  subtitle = 'Varo Blocks 适配',
   remainingSeconds = 1500,
   totalSeconds = 1500,
   running = false,
   buddies = [],
+  silentReminder = true,
   disabled = false,
   onIntent,
 }: FocusCheckinProps) {
+  const [activeTab, setActiveTab] = useState<'focus' | 'sleep' | 'stats'>('focus')
+  const [reminderOn, setReminderOn] = useState(silentReminder)
   const countdown = formatCountdown(remainingSeconds)
   const progress = calculateFocusProgress(remainingSeconds, totalSeconds)
   const checkedIn = countCheckedInBuddies(buddies)
@@ -39,19 +47,28 @@ export function FocusCheckin({
   }
 
   return (
-    <View className="varo-focus-checkin grid gap-3 text-sm text-[var(--varo-ui-text)]">
-      <VCard>
-        <View className="grid justify-items-center gap-4">
-          <View className="flex w-full items-center justify-between gap-2">
-            <Text className="text-base font-semibold">{title}</Text>
-            <VTag tone="primary" size="sm" round>{taskLabel}</VTag>
-          </View>
+    <View className="varo-focus-checkin grid gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)]">
+      <View className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--varo-ui-surface-muted)] p-1 text-center text-xs font-medium">
+        <View className={activeTab === 'focus' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('focus')}>
+          <Text>番茄专注</Text>
+        </View>
+        <View className={activeTab === 'sleep' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('sleep')}>
+          <Text>早睡搭子</Text>
+        </View>
+        <View className={activeTab === 'stats' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('stats')}>
+          <Text>统计</Text>
+        </View>
+      </View>
 
-          <View className="relative grid h-[176px] w-[176px] place-items-center">
-            <VProgress type="circle" percentage={progress} size={176} strokeWidth={8} status={running ? 'active' : 'default'} showText={false} />
+      <VCard variant="outline">
+        <View className="grid justify-items-center gap-3">
+          <VTag tone="primary" size="sm" round>{taskLabel}</VTag>
+
+          <View className="relative grid h-[184px] w-[184px] place-items-center">
+            <VProgress type="circle" percentage={progress} size={184} strokeWidth={8} status={running ? 'active' : 'default'} showText={false} />
             <View className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
               <Text className="font-mono text-4xl font-semibold tabular-nums">{countdown}</Text>
-              <Text className="text-xs text-[var(--varo-ui-text-muted)]">{`${progress}% 已完成`}</Text>
+              <Text className="text-xs text-[var(--varo-ui-text-muted)]">{subtitle}</Text>
             </View>
           </View>
 
@@ -80,32 +97,34 @@ export function FocusCheckin({
       </VCard>
 
       {buddies.length > 0 && (
-        <View className="grid gap-2.5">
+        <View className="grid gap-2">
           <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
-            <Text>今日搭子组</Text>
+            <Text>今日搭子班 · 23:00 早睡组</Text>
             <Text className="font-mono tabular-nums">{`${checkedIn} / ${buddies.length} 已打卡`}</Text>
           </View>
           <View className="grid grid-cols-3 gap-2">
             {buddies.map(buddy => (
-              <VCard key={buddy.id}>
+              <VCard key={buddy.id} variant="outline">
                 <View className="flex flex-col items-center gap-1.5 text-center">
                   <VAvatar fallback={buddy.name.slice(0, 1)} size={32} />
                   <Text className="w-full truncate text-xs font-medium">{buddy.name}</Text>
-                  <VTag tone={buddy.checkedIn ? 'success' : 'default'} size="sm">{buddy.statusLabel}</VTag>
+                  <VTag tone={buddy.checkedIn ? 'success' : 'primary'} size="sm">{buddy.statusLabel}</VTag>
                 </View>
               </VCard>
             ))}
           </View>
-          <VButton
-            variant="outline"
-            block
-            disabled={!canTriggerFocusAction('checkin', remainingSeconds, totalSeconds, disabled)}
-            onClick={() => trigger('checkin')}
-          >
-            立即打卡
-          </VButton>
         </View>
       )}
+
+      <VCard variant="outline">
+        <View className="flex items-center justify-between gap-3">
+          <View>
+            <Text className="block font-medium">专注结束自动静默提醒</Text>
+            <Text className="mt-0.5 block text-xs text-[var(--varo-ui-text-muted)]">轻震动提示，不打断同组搭子</Text>
+          </View>
+          <VSwitch checked={reminderOn} size="sm" disabled={disabled} onChange={setReminderOn} />
+        </View>
+      </VCard>
     </View>
   )
 }

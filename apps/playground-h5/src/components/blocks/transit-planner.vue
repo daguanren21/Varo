@@ -55,6 +55,10 @@ function send(intent: TransitPlannerIntent) {
           <div class="truncate text-lg font-semibold">
             {{ fromStation }}
           </div>
+          <div class="mt-1 flex gap-1">
+            <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</span>
+            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</span>
+          </div>
         </div>
         <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
           互换
@@ -66,6 +70,10 @@ function send(intent: TransitPlannerIntent) {
           <div class="truncate text-lg font-semibold">
             {{ toStation }}
           </div>
+          <div class="mt-1 flex justify-end gap-1">
+            <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</span>
+            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</span>
+          </div>
         </div>
       </div>
     </VCard>
@@ -73,36 +81,39 @@ function send(intent: TransitPlannerIntent) {
     <div v-if="routes.length" class="grid gap-2">
       <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <span>推荐换乘方案</span>
-        <span class="font-mono tabular-nums">{{ routes.length }} 条线路</span>
+        <span class="font-mono tabular-nums">6.4 km</span>
       </div>
       <VCard
         v-for="route in routes"
         :key="route.id"
+        :variant="route.id === activeRoute?.id ? 'accent' : 'default'"
         interactive
-        :class="route.id === activeRoute?.id ? 'grid gap-1.5 border-[var(--varo-ui-primary)]' : 'grid gap-1.5'"
         @click="send({ action: 'select-route', routeId: route.id })"
       >
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <VTag :tone="route.id === activeRoute?.id ? 'primary' : 'default'" size="sm">
-              {{ route.lineLabel }}
-            </VTag>
-            <span class="text-xs text-[var(--varo-ui-text-muted)]">{{ route.stops }} 站</span>
+        <div class="grid gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">{{ route.lineLabel }}</span>
+              <VTag :tone="route.id === activeRoute?.id ? 'primary' : 'default'" size="sm">
+                最快 · {{ route.stops }} 站
+              </VTag>
+            </div>
+            <span class="font-mono text-base font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
           </div>
-          <span class="font-mono text-base font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
-        </div>
-        <div class="text-xs text-[var(--varo-ui-text-regular)]">
-          {{ route.summary }}
-        </div>
-        <div class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
-          {{ route.firstLastLabel }} · 单程 ¥{{ route.singleFare.toFixed(2) }}
+          <div class="text-xs text-[var(--varo-ui-text-regular)]">
+            {{ route.summary }}
+          </div>
+          <div class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            <span>{{ route.firstLastLabel }}</span>
+            <span>推荐 6 号口</span>
+          </div>
         </div>
       </VCard>
     </div>
 
     <div v-if="activeRoute" class="grid gap-2">
       <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
-        <span>新规票价测算</span>
+        <span>2026 新规票价测算</span>
         <span class="font-mono tabular-nums">月通勤 {{ monthlyTrips }} 次</span>
       </div>
       <VCard class="grid gap-3">
@@ -139,9 +150,14 @@ function send(intent: TransitPlannerIntent) {
       </VCard>
     </div>
 
-    <VButton block :disabled="disabled || !activeRoute" @click="send({ action: 'log-trip', routeId: activeRoute?.id })">
-      记录本次出行足迹
-    </VButton>
+    <div class="flex gap-2">
+      <VButton variant="outline" class="flex-1" :disabled="disabled" @click="send({ action: 'swap' })">
+        站内设施
+      </VButton>
+      <VButton class="flex-[1.5]" :disabled="disabled || !activeRoute" @click="send({ action: 'log-trip', routeId: activeRoute?.id })">
+        记录本次出行足迹
+      </VButton>
+    </div>
   </section>
 </template>
 

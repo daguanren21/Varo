@@ -14,6 +14,7 @@
         "components/button",
         "components/card",
         "components/divider",
+        "components/icon",
         "components/switch",
         "components/tag"
       ],
@@ -29,6 +30,7 @@
     "components/button",
     "components/card",
     "components/divider",
+    "components/icon",
     "components/switch",
     "components/tag"
   ],

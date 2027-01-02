@@ -5,6 +5,7 @@ import VTag from '../ui/tag.vue'
 import VButton from '../ui/v-button.vue'
 import VCard from '../ui/v-card.vue'
 import VDivider from '../ui/v-divider.vue'
+import VIcon from '../ui/v-icon.vue'
 import VSwitch from '../ui/v-switch.vue'
 import { calculateQuoteTotal } from './service-quote-actions'
 
@@ -66,13 +67,16 @@ function book() {
 <template>
   <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <VCard>
-      <view class="flex items-center justify-between gap-2">
-        <view>
-          <text class="block text-base font-semibold">
+      <view class="flex items-center gap-3">
+        <view class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
+          <VIcon name="info" size="20" tone="primary" />
+        </view>
+        <view class="min-w-0 flex-1">
+          <text class="block truncate text-base font-semibold">
             {{ deviceTitle }}
           </text>
-          <text class="mt-0.5 block text-xs text-[var(--varo-ui-text-muted)]">
-            工程师 45 分钟内上门
+          <text class="mt-0.5 block truncate text-xs text-[var(--varo-ui-text-muted)]">
+            沙漠钛金属 · 45 分钟上门
           </text>
         </view>
         <VTag tone="success" size="sm" round :label="warrantyLabel" />

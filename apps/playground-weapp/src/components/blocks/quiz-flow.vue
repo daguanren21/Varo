@@ -33,11 +33,12 @@ const stepText = computed(() => `${props.currentIndex + 1} / ${props.total}`)
 const prevDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'prev', props.disabled))
 const nextDisabled = computed(() => !canNavigateQuiz(props.currentIndex, props.total, Boolean(props.selectedOptionId), 'next', props.disabled))
 const nextLabel = computed(() => (props.currentIndex + 1 >= props.total ? '生成报告' : `下一题 (${props.currentIndex + 2} / ${props.total})`))
+const hintText = computed(() => `按第一直觉选择，AI 将结合前 ${props.currentIndex} 题生成动态报告。`)
 const optionRows = computed(() => props.options.map((opt) => {
   const active = opt.id === props.selectedOptionId
   return {
     ...opt,
-    cardClass: active ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : '',
+    cardVariant: active ? 'selected' as const : 'default' as const,
     tagTone: active ? 'primary' as const : 'default' as const,
     tagVariant: active ? 'solid' as const : 'soft' as const,
   }
@@ -67,6 +68,9 @@ function navigate(action: 'prev' | 'next') {
         <text class="block text-base font-semibold leading-6">
           {{ stem }}
         </text>
+        <text class="block text-xs text-[var(--varo-ui-text-muted)]">
+          {{ hintText }}
+        </text>
       </view>
     </VCard>
 
@@ -74,8 +78,8 @@ function navigate(action: 'prev' | 'next') {
       <VCard
         v-for="opt in optionRows"
         :key="opt.id"
+        :variant="opt.cardVariant"
         interactive
-        :class-name="opt.cardClass"
         @click="selectOption(opt.id)"
       >
         <view class="flex items-center gap-3">

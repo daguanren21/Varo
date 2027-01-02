@@ -51,6 +51,7 @@ export function QuizFlow({
           </View>
           <VProgress percentage={progress} showText={false} />
           <Text className="block text-base font-semibold leading-6">{stem}</Text>
+          <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{`按第一直觉选择，AI 将结合前 ${currentIndex} 题生成动态报告。`}</Text>
         </View>
       </VCard>
 
@@ -60,8 +61,8 @@ export function QuizFlow({
           return (
             <VCard
               key={opt.id}
+              variant={selected ? 'selected' : 'default'}
               interactive
-              className={selected ? 'border-[var(--varo-ui-primary)] bg-[var(--varo-ui-primary-soft)]' : undefined}
               onClick={() => selectOption(opt.id)}
             >
               <View className="flex items-center gap-3">
