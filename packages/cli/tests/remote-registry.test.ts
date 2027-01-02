@@ -118,7 +118,63 @@ describe('third-party registries', () => {
     expect(stdout).toContain('Dev dependencies: typescript')
     expect(stdout).not.toContain('wevu')
     expect(requests.filter(path => path.endsWith('/helper/registry.json'))).toHaveLength(1)
-    expect(readdirSync(projectRoot)).toEqual(['src'])
+    expect(readdirSync(projectRoot).sort()).toEqual(['src', 'varo.lock.json'])
+    expect(readFileSync(join(projectRoot, 'varo.lock.json'), 'utf8')).not.toContain(url)
+  })
+
+  it('tracks remote response bytes, does not cache credentials or URLs, and never advances the lock on a fetch failure', async () => {
+    const routes: Record<string, string | { status: number }> = {
+      '/components/one/registry.json': JSON.stringify(item('one')),
+      '/components/two/registry.json': JSON.stringify(item('two')),
+      '/components/one/h5.ts': 'first\n',
+      '/components/two/h5.ts': 'second\n',
+    }
+    const { url } = await serve(routes)
+    const cwd = temporaryProject()
+    const registry = ['--registry', url]
+    await execute(process.execPath, [cli, 'add', ...registry, '--target', 'h5', 'one', 'two'], { cwd })
+    const lockPath = join(cwd, 'varo.lock.json')
+    const lock = readFileSync(lockPath)
+    expect(lock.toString()).not.toContain(url)
+    routes['/components/one/h5.ts'] = 'new first\n'
+    routes['/components/two/h5.ts'] = { status: 503 }
+    const args = [cli, 'update', '--all', ...registry]
+    await expect(execute(process.execPath, args, { cwd })).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('503') })
+    expect(readFileSync(join(cwd, 'src/components/one.ts'), 'utf8')).toBe('first\n')
+    expect(readFileSync(lockPath)).toEqual(lock)
+    routes['/components/two/h5.ts'] = 'new second\n'
+    const { stdout } = await execute(process.execPath, [...args, '--dry-run'], { cwd })
+    expect(stdout).toContain('-first\n+new first')
+    expect(readFileSync(lockPath)).toEqual(lock)
+    await execute(process.execPath, args, { cwd })
+    expect(readFileSync(join(cwd, 'src/components/one.ts'), 'utf8')).toBe('new first\n')
+    expect(readFileSync(join(cwd, 'src/components/two.ts'), 'utf8')).toBe('new second\n')
+    expect(readFileSync(lockPath)).not.toEqual(lock)
+  })
+
+  it('does not transfer ownership between same-name dependencies in different documents', async () => {
+    const routes: Record<string, string> = {}
+    const { url } = await serve(routes)
+    const cwd = temporaryProject()
+    const options = ['--registry', `${url}/root.json`, 'root']
+    const select = (id: string) => {
+      routes['/root.json'] = JSON.stringify({ name: 'root', type: 'registry:block', registryDependencies: [`${url}/${id}.json`] })
+      routes[`/${id}.json`] = JSON.stringify({
+        name: 'shared',
+        type: 'registry:file',
+        files: [{ type: 'registry:file', path: 'shared.ts', target: '~/src/value.ts', content: id }],
+      })
+    }
+    select('original')
+    await execute(process.execPath, [cli, 'add', ...options], { cwd })
+    const lock = readFileSync(join(cwd, 'varo.lock.json'))
+    select('replacement')
+    await expect(execute(process.execPath, [cli, 'update', ...options], { cwd })).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringContaining('foreign src/value.ts'),
+    })
+    expect(readFileSync(join(cwd, 'src/value.ts'), 'utf8')).toBe('original')
+    expect(readFileSync(join(cwd, 'varo.lock.json'))).toEqual(lock)
   })
 
   it('loads only the selected React files and dependencies from a remote canonical manifest', async () => {

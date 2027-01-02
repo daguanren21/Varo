@@ -20,7 +20,7 @@ Run `pnpm dev` during development. Select `weapp-react` (WeChat function compone
 | `stylex`           | StyleX for both layout and palette                                                                      | `brand.styles.ts`                       |
 | `panda`            | Panda CSS atomic classes with [weapp-pandacss](https://panda.weapp.dev/) matching class names to styles | `brand.styles.ts` and `panda.config.ts` |
 
-Omit the directory to initialize the current one. If a `package.json` exists, only editable components, helpers, the style entry and two registry configuration files are added. The app entry, build configuration and package manifest stay untouched. Install the reported dependencies, load `src/ui-kit.css` and merge the selected plugins. `init` refuses overwrites and does not accept `--force`. Editing `varo.json` does not migrate installed files or change compiler settings.
+Omit the directory to initialize the current one. If a `package.json` exists, only editable components, helpers, the style entry, registry configuration and installation record are added. The app entry, build configuration and package manifest stay untouched. Install the reported dependencies, load `src/ui-kit.css` and merge the selected plugins. `init` refuses overwrites and does not accept `--force`. Editing `varo.json` does not migrate installed files or change compiler settings.
 
 **Panda in existing apps:** add `"#styled-system/css": "./src/styled-system/css/index.mjs"` under `imports` in `package.json` to share the generated module across components. Register `weappPanda()` from `weapp-pandacss/panda` in `panda.config.ts`, set `polyfill: false`, `importMap: '#styled-system'`, `outdir: 'src/styled-system'`, `outExtension: 'mjs'`, `forceImportExtension: true`, and scan TS, TSX and Vue files under `src`. Register only `weapp-pandacss/postcss` in PostCSS, use `{ target: 'web' }` on H5 and disable Tailwind compilation on WeChat. Run `pnpm exec panda codegen` before building. New projects include generation in `dev` and `build`. Do not hand-edit `src/styled-system`.
 
@@ -87,6 +87,33 @@ pnpm dlx @varo-ui/cli add --registry https://ui.example.com/r/registry.json --to
 ```
 
 Repeat `--registry @team=source` during `init` to register sources. Relative paths start at the new project root. Use local or HTTP(S) Varo directories, standard catalogs or individual JSON items. Unqualified names use the bundled source. Each source resolves its own dependencies without fallback. Target mismatches, cycles or file collisions stop the entire batch. Only use trusted sources. Private access requires an explicit HTTPS URL, never reads credentials from project configuration, rejects redirects and limits credentials to the selected origin and directory. See [independent registries](/en/blocks/build-your-own#publish-an-independent-registry).
+
+### Compare and update components {#updates}
+
+Commit `varo.lock.json` alongside the installed sources. CLI `init` and `add` record the requested items, target, source fingerprints and file digests after import relocation. The lock contains no file contents, registry URLs or tokens. Bundled updates use the sources shipped with the CLI version you run.
+
+```bash
+pnpm dlx @varo-ui/cli diff button input
+pnpm dlx @varo-ui/cli update button input --dry-run --json
+pnpm dlx @varo-ui/cli update button input
+
+# Compare all tracked items. Applying them requires --all.
+pnpm dlx @varo-ui/cli diff
+pnpm dlx @varo-ui/cli update --all
+```
+
+`diff` and `update --dry-run` are read-only and include transitive dependencies. Patches compare local (`-`) with incoming (`+`) text. Binary, invalid UTF-8 or excessive differences produce summaries. Patches may include private source; review before sharing.
+
+| Status                             | Update behavior                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `unchanged`, `adopt`               | Keep identical bytes; record a baseline for untracked or manually reconciled files.                           |
+| `add`, `update`                    | Add new files to a tracked selection or update files that have not been edited locally.                       |
+| `local`, `deleted`, `retired`      | Preserve local edits or deletions when upstream is unchanged. Never automatically delete a discontinued file. |
+| `conflict`, `untracked`, `foreign` | Stop the entire batch without writing if both sides changed, the baseline is missing or ownership differs.    |
+
+For older projects, preview explicit items with `--target`. Only identical files can be adopted. To reconcile, save your edits, restore the installed or current upstream bytes, run `update`, then reapply the edits. `update` never auto-merges and does not accept `--force`. Write failures trigger rollback of sources and the lock. If recovery is unsafe, preserve the backup paths shown in the error. Use a single writer.
+
+Keep using `@team/notice` for named sources. Repeat `--registry` for direct sources and `--token-env` for private access. Select `--target` in multi-profile projects. `--json` returns `target`, `files`, `blocked`, `applied` and dependency lists. Successful previews exit 0 even if `blocked` is true. Actual conflicts and operational errors exit 1. Application entries, compiler configuration and `package.json` are not updated. Manage npm dependencies separately.
 
 ### Manual hybrid setup
 
@@ -262,7 +289,7 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/agent-chat
 
 `--target alipay|tt|xhs|donut-android|donut-ios|donut-ohos` selects one of six experimental profiles, not interchangeable values for `weapp.platform`. Alipay, Douyin, and Xiaohongshu use their own compiler platforms; Donut uses the `weapp` compiler and host metadata. Every item and transitive dependency must explicitly support the selected profile, or installation fails without falling back to WeChat source. A successful build still needs device validation.
 
-Existing files are preserved by default. Use `--force` only after reviewing local changes:
+For upgrades, [compare and update components](#updates). Use `add --force` only when intentionally discarding edits to the selected items and their dependencies:
 
 ```bash
 pnpm dlx @varo-ui/cli add --target weapp --force button

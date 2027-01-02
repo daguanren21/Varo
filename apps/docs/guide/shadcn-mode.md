@@ -20,7 +20,7 @@ pnpm build
 | `stylex`         | StyleX 编译布局和品牌样式                                                          | `brand.styles.ts`                      |
 | `panda`          | Panda CSS 提取原子类，[weapp-pandacss](https://panda.weapp.dev/zh/) 对齐类名与样式 | `brand.styles.ts` 与 `panda.config.ts` |
 
-省略目录时在当前目录初始化。目录中已有 `package.json` 时，只添加可编辑的组件、工具、样式入口和两份 Registry 配置；保留原来的应用入口、构建配置和依赖清单。按输出补齐依赖，接入 `src/ui-kit.css`，按所选模式合并构建插件。`init` 拒绝覆盖，不接受 `--force`。修改 `varo.json` 不会改写已安装源码，也不会自动迁移构建工具。
+省略目录时在当前目录初始化。目录中已有 `package.json` 时，只添加可编辑的组件、工具、样式入口、Registry 配置和安装记录；保留原来的应用入口、构建配置和依赖清单。按输出补齐依赖，接入 `src/ui-kit.css`，按所选模式合并构建插件。`init` 拒绝覆盖，不接受 `--force`。修改 `varo.json` 不会改写已安装源码，也不会自动迁移构建工具。
 
 **已有工程使用 Panda**：在 `package.json` 的 `imports` 中加入 `"#styled-system/css": "./src/styled-system/css/index.mjs"`，让所有组件共用生成模块。`panda.config.ts` 注册 `weappPanda()`（`weapp-pandacss/panda`），设置 `polyfill: false`、`importMap: '#styled-system'`、`outdir: 'src/styled-system'`、`outExtension: 'mjs'`、`forceImportExtension: true`，扫描 `src` 下的 TS、TSX、Vue 文件。PostCSS 只注册 `weapp-pandacss/postcss`，H5 传 `{ target: 'web' }`，小程序禁用 Tailwind 编译。运行 `pnpm exec panda codegen` 后再构建。新工程的 `dev` 和 `build` 已包含生成步骤。不要手改 `src/styled-system`。
 
@@ -87,6 +87,33 @@ pnpm dlx @varo-ui/cli add --registry https://ui.example.com/r/registry.json --to
 ```
 
 也可在 `init` 时多次传 `--registry @team=地址`，相对路径以目标工程为准。支持本地或 HTTP(S) 的 Varo 目录、标准目录清单和单条目 JSON。未加前缀的条目仍来自内置源。每个源独立解析依赖，不回退到其他源；目标不一致、循环或写入冲突会阻止整批安装。只使用可信源。私有访问要求显式 HTTPS 地址，不从配置读取令牌，不跟随重定向，凭据限制在同源同目录内。更多格式见[独立发布 Registry](/blocks/build-your-own#独立发布第三方-registry)。
+
+### 对比和更新组件 {#updates}
+
+把 `varo.lock.json` 和组件源码一起提交。CLI 的 `init`、`add` 会记录条目、目标、来源指纹和导入路径重写后的文件摘要，不保存源码、Registry 地址或令牌。内置源使用当前 CLI 随包提供的版本。
+
+```bash
+pnpm dlx @varo-ui/cli diff button input
+pnpm dlx @varo-ui/cli update button input --dry-run --json
+pnpm dlx @varo-ui/cli update button input
+
+# 对比全部已记录条目；批量写入必须显式指定 --all
+pnpm dlx @varo-ui/cli diff
+pnpm dlx @varo-ui/cli update --all
+```
+
+`diff` 和 `update --dry-run` 只读，包含传递依赖。`-` 表示本地，`+` 表示当前 Registry。二进制、非 UTF-8 或过大的差异只显示摘要。补丁可能包含私有源码，分享前请检查。
+
+| 文件状态                           | 更新行为                                                         |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `unchanged`、`adopt`               | 字节相同，不重写文件；缺少基线或已手工同步时登记当前版本。       |
+| `add`、`update`                    | 补充已登记条目的新增文件，更新未被本地改动的文件。               |
+| `local`、`deleted`、`retired`      | 上游没变时保留本地编辑或删除；上游不再提供的文件也不会自动清理。 |
+| `conflict`、`untracked`、`foreign` | 双方都改了、缺少可信基线或文件归属不同，整批停止，不写文件。     |
+
+旧项目先指定条目和 `--target` 预览。仅当内容完全相同时，`update` 才能接管旧文件。遇到冲突，先保存本地修改，恢复到安装版本或当前上游版本，运行 `update`，再重新应用修改。`update` 不自动合并，不接受 `--force`。如果写入失败，CLI 会尝试回滚源码和安装记录；若无法安全恢复，请保留报错中的备份。不要并发写同一项目。
+
+命名源继续用 `@team/notice`。直接指定的源要再次传 `--registry`，私有源还要传 `--token-env`。多目标项目用 `--target` 选择目标。`--json` 输出 `target`、`files`、`blocked`、`applied` 和依赖清单；预览成功时退出码为 0，即使 `blocked` 为真。实际更新遇到冲突或执行错误退出码为 1。不会修改应用入口、编译配置或 `package.json`，请自行处理 npm 依赖。
 
 ### 手动接入混合模式
 
@@ -262,7 +289,7 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/agent-chat
 
 `--target alipay|tt|xhs|donut-android|donut-ios|donut-ohos` 是六个独立的实验性安装 profile，不是 `weapp.platform` 的可互换值。支付宝、抖音、小红书使用各自编译器平台；Donut 使用 `weapp` 编译器和对应宿主元数据。条目及全部传递依赖须显式声明支持，否则拒绝安装，不回退到微信源码。编译通过仍需真机验证。
 
-CLI 默认不覆盖已有文件。确认要替换本地版本时使用 `--force`：
+日常升级用[对比和更新组件](#updates)。只有确认要丢弃所选条目及其依赖的本地改动时，才使用 `add --force`：
 
 ```bash
 pnpm dlx @varo-ui/cli add --target weapp --force button

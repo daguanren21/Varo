@@ -34,6 +34,33 @@ pnpm dlx @varo-ui/cli add --target weapp button input card
 
 The CLI copies source into your project for that platform's renderer. It keeps existing files unless you pass `--force`, which replaces them without merging local changes. Install the npm dependencies listed in the output yourself.
 
+## Preview and update editable components
+
+```bash
+varo diff button input
+varo update button input --dry-run --json
+varo update button input
+varo diff
+varo update --all
+```
+
+Commit `varo.lock.json` with the installed sources. CLI `init` and `add` record the requested items, their exact profiles, source fingerprints and digests of the installed files **after** import relocation. The lock contains neither file bodies nor registry URLs or bearer tokens. Application entries, compiler configuration and `package.json` are not updated. The programmatic installer and `previewRegistryInstall` retain their existing behavior and do not maintain this CLI lock.
+
+`diff` and `update --dry-run` fetch the current dependency closure without writing files. Text patches run from local to incoming; binary, invalid UTF-8 or excessive changes show a size summary. Patches may contain private source; review before sharing. `--json` returns `target`, `applied`, `blocked`, `files` (path, status and optional patch or summary), `dependencies` and `devDependencies`. A successful preview exits 0 even if `blocked` is true. Real updates exit 1 on a conflict; operational errors also exit 1.
+
+| Status                             | Action                                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `unchanged`, `adopt`               | Keep identical bytes. Record a baseline if missing or already reconciled.                                         |
+| `add`, `update`                    | Add a new file to a tracked selection or replace an unedited file with its upstream version.                      |
+| `local`, `deleted`, `retired`      | Leave local changes and local deletions intact when upstream is unchanged. Files no longer supplied stay on disk. |
+| `conflict`, `untracked`, `foreign` | Stop the entire batch without writing. Both sides changed, a baseline is missing, or ownership differs.           |
+
+For older projects, run `diff` with explicit items and target first. An update can adopt matching files without rewriting them; it will not infer ownership of different or missing files. To reconcile a conflict, save the local edits, restore the recorded or current upstream bytes, rerun `update`, then reapply the edits. No automatic merge or `update --force`. `add --force` is a separate, destructive reinstall of the selected closure.
+
+No-argument `diff` and `update --all` use recorded requests. Use the same `@scope/item` or repeat an explicit `--registry` and any `--token-env` option. If several profiles are present, use `--target` to select one. A changed registry or incompatible target is not an upgrade. Use the CLI version containing the desired bundled sources. Review reported npm dependencies separately.
+
+Run a single writer. A failed write attempts to restore the prior files and lock; if recovery is unsafe, preserve the reported backup paths. This does not guarantee crash recovery.
+
 ## Deployment profiles
 
 `--target` accepts `h5`, `weapp`, `weapp-react`, `alipay`, `tt`, `xhs`, `donut-android`, `donut-ios`, or `donut-ohos`. Use `varo --help` for the current choices.
@@ -119,7 +146,7 @@ Register sources with repeated `init --registry @scope=source` options or put th
 
 `varo add @shared/notice @design/blocks/order` resolves each source's dependencies separately and preflights the whole batch for conflicting destinations. Relative roots start at the project directory. An unknown scope never falls back to the bundled source. For each source choose a Varo directory, standard catalog or individual item JSON. Unqualified names still select the bundled Registry unless a single source is given explicitly with `--registry`.
 
-For private `add` or `export`, set a bearer token outside the project and pass **only the environment variable name**, e.g. `varo add --registry https://ui.example.org/design/ --token-env TEAM_REGISTRY_TOKEN notice`. The command requires an explicit HTTPS URL and restricts authenticated requests to its origin and directory (the containing directory for a JSON URL). Redirects and out-of-root requests are refused. Do not put secrets in a manifest or URL. Review the code from any registry before using it.
+For private `add`, `export`, `diff` or `update`, set a bearer token outside the project and pass **only the environment variable name**, e.g. `varo add --registry https://ui.example.org/design/ --token-env TEAM_REGISTRY_TOKEN notice`. The command requires an explicit HTTPS URL and restricts authenticated requests to its origin and directory (the containing directory for a JSON URL). Redirects and out-of-root requests are refused. Do not put secrets in a manifest or URL. Review the code from any registry before using it.
 
 Install from an independently maintained Varo Registry without contributing it upstream:
 

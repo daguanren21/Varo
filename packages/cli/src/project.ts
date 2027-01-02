@@ -96,9 +96,9 @@ export function groupRequests(names: string[], options: ResolveRegistryOptions) 
     throw new Error('Private access requires an explicit HTTPS registry root')
   }
   if (!registries || !names.length || registryRoot !== undefined || registryFormat === 'canonical') {
-    return [{ names, registryRoot }]
+    return [{ names, selectors: names, registryRoot }]
   }
-  const groups = new Map<string | undefined, string[]>()
+  const groups = new Map<string | undefined, { names: string[], selectors: string[] }>()
   for (const request of names) {
     let name = request
     let root: string | undefined
@@ -113,8 +113,11 @@ export function groupRequests(names: string[], options: ResolveRegistryOptions) 
       name = name.slice(separator + 1)
     }
     const group = groups.get(root)
-    if (group) { group.push(name) }
-    else { groups.set(root, [name]) }
+    if (group) {
+      group.names.push(name)
+      group.selectors.push(request)
+    }
+    else { groups.set(root, { names: [name], selectors: [request] }) }
   }
-  return Array.from(groups, ([registryRoot, names]) => ({ names, registryRoot }))
+  return Array.from(groups, ([registryRoot, group]) => ({ ...group, registryRoot }))
 }
