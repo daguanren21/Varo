@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { AgentApprovalDisplay, AgentInterruptIdentity, AgentSnapshotProjection } from './presentation'
-import { computed } from 'wevu'
+import type { AgentApprovalDisplay, AgentInterruptIdentity, AgentInterruptProjection } from './presentation'
 import VButton from '../ui/v-button.vue'
 import AgentApproval from './AgentApproval.vue'
 
-const props = defineProps<{ projection: AgentSnapshotProjection }>()
+const props = defineProps<{ projection: AgentInterruptProjection }>()
 const emit = defineEmits<{
   approve: [identity: AgentInterruptIdentity]
   reject: [identity: AgentInterruptIdentity]
@@ -13,16 +12,10 @@ const emit = defineEmits<{
 }>()
 // The parent keys this child by transaction. Queued native events retain that transaction's identity.
 const transactionKey = props.projection.transactionKey
-const identities = new Map(props.projection.approvals.map(({ id, threadId, interruptedRunId, generation }) => [id, { id, threadId, interruptedRunId, generation }]))
-const approvals = computed(() => props.projection.approvals.map(approval => ({
-  ...approval,
-  key: JSON.stringify([approval.id, approval.threadId, approval.interruptedRunId, approval.generation]),
-  disabled: !approval.canResolve,
-})))
 function resolve(approval: AgentApprovalDisplay, action: 'approve' | 'reject') {
-  const identity = identities.get(approval.id)
-  if (!approval.canResolve || !identity || identity.threadId !== approval.threadId
-    || identity.interruptedRunId !== approval.interruptedRunId || identity.generation !== approval.generation) { return }
+  if (!approval.canResolve || props.projection.transactionKey !== transactionKey) { return }
+  const { id, threadId, interruptedRunId, generation, kind, toolCallId, toolName } = approval
+  const identity = { id, threadId, interruptedRunId, generation, kind, toolCallId, toolName }
   if (action === 'approve') { emit('approve', identity) }
   else { emit('reject', identity) }
 }
@@ -37,12 +30,13 @@ function cancel() {
 <template>
   <view class="flex min-w-0 flex-col gap-3">
     <AgentApproval
-      v-for="approval in approvals"
+      v-for="approval in projection.approvals"
       :key="approval.key"
       :description="approval.description"
       :title="approval.title"
       :preview="approval.preview"
-      :disabled="approval.disabled"
+      :status-text="approval.statusText"
+      :disabled="!approval.canResolve"
       @approve="resolve(approval, 'approve')"
       @reject="resolve(approval, 'reject')"
     />

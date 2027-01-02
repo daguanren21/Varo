@@ -147,6 +147,8 @@ Omitting `modelValue` differs from passing `''`. Native uses `type: null, value:
 
 ## Local demo and acceptance scope
 
+Select sources and submit a question first. Expand 场景设置 (Scenario settings) to advance the local read and choose a success, failure or empty result.
+
 - H5: playground `/?demo=source-chat`, implemented by `SourceChatDemo.vue`.
 - Native: `pages/source-chat/index`.
 - Manual flow: change source availability → request and manually finish a **demo** connection → explicitly enable its scope → ask a question → queued/reading → success, failure, empty, or out-of-scope → open the local cited original or request escalation.

@@ -63,6 +63,35 @@ describe('Varo Agent UI contracts', () => {
     expect(composer.emitted('submit')?.[0]).toEqual(['买一盒牛奶'])
   })
 
+  it('restores a rejected edit before confirming the accepted draft', async () => {
+    const composer = mount(AgentComposer, { props: { modelValue: '应用草稿' } })
+    try {
+      const field = composer.get<HTMLTextAreaElement>('textarea')
+      await field.setValue('未接受的文字')
+      await composer.vm.$nextTick()
+      expect(composer.emitted('update:modelValue')).toEqual([['未接受的文字']])
+      expect(field.element.value).toBe('应用草稿')
+      await field.trigger('confirm')
+      expect(composer.emitted('submit')).toEqual([['应用草稿']])
+    }
+    finally { composer.unmount() }
+  })
+
+  it('preserves zero length and still permits drafting during native busy state', async () => {
+    const composer = mount(AgentComposer, { props: { maxLength: 0, busy: true } })
+    try {
+      const field = composer.get('textarea')
+      expect(field.attributes('maxlength')).toBe('0')
+      await composer.setProps({ maxLength: 900 })
+      expect(field.attributes('maxlength')).toBe('900')
+      await field.trigger('input', { detail: { value: '下一条' } })
+      expect(composer.emitted('update:modelValue')).toEqual([['下一条']])
+      await field.trigger('confirm')
+      expect(composer.emitted('submit')).toBeUndefined()
+    }
+    finally { composer.unmount() }
+  })
+
   it('guards disabled composer confirmation and suggestions until enabled', async () => {
     const composer = mount(AgentComposer, {
       props: {
@@ -107,6 +136,19 @@ describe('Varo Agent UI contracts', () => {
       expect(composer.emitted('submit')).toEqual([['草稿']])
     }
     finally { composer.unmount() }
+  })
+
+  it('keeps plain replies, headings and list entries readable across the final Markdown update', async () => {
+    const wrapper = mount(AgentMarkdown, { props: { content: '正在核对' } })
+    try {
+      expect(wrapper.text()).toContain('正在核对')
+      await wrapper.setProps({ content: '# 核对结果\n\n已完成审阅。\n\n1. 保留原始记录\n2. 等待确认', final: true })
+      expect(wrapper.text()).toContain('核对结果')
+      expect(wrapper.text()).toContain('已完成审阅。')
+      expect(wrapper.text()).toContain('等待确认')
+      expect(wrapper.text()).not.toContain('正在核对')
+    }
+    finally { wrapper.unmount() }
   })
 
   it('uses rich-text only for safe inline Markdown and preserves link events', async () => {

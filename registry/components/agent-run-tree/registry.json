@@ -1,0 +1,17 @@
+{
+  "name": "agent-run-tree",
+  "type": "component",
+  "title": "Agent Run Tree",
+  "description": "Inspect agents, subagents and tool calls in a collapsible list with application-controlled detail selection.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-run-tree/h5.vue", "to": "src/components/agent-ui/AgentRunTree.vue" },
+    { "target": "h5", "from": "registry/components/agent-run-tree/agent-run-tree.types.ts", "to": "src/components/agent-ui/agent-run-tree.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-run-tree/weapp-vite.vue", "to": "src/components/agent-ui/AgentRunTree.vue" },
+    { "target": "weapp", "from": "registry/components/agent-run-tree/agent-run-row.weapp-vite.vue", "to": "src/components/agent-ui/agent-run-row.vue" },
+    { "target": "weapp", "from": "registry/components/agent-run-tree/agent-run-tree.types.ts", "to": "src/components/agent-ui/agent-run-tree.types.ts" }
+  ],
+  "docs": "/ai/agent-run-tree"
+}

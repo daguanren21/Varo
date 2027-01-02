@@ -1,6 +1,6 @@
 import type { ChatClientSnapshot, UIMessage } from '@tanstack/ai-client'
 import type { ChatUIInterrupt, ChatUISelectedMessage, ChatUISelectedPart } from '@tanstack/ai-client/ui'
-import type { AgentConversationEntry, AgentPartStatus, AgentStreamStatus, AgentToolPart, AgentTraceStep } from '../agent-ui/types'
+import type { AgentChoice, AgentConversationEntry, AgentPartStatus, AgentStreamStatus, AgentToolPart, AgentTraceStep } from '../agent-ui/types'
 import { selectChatUI } from '@tanstack/ai-client/ui'
 
 export const agentPartStatusLabels: Readonly<Record<AgentPartStatus, string>> = {
@@ -40,22 +40,25 @@ type AgentToolResultPart = Extract<AgentMessagePart, { type: 'tool-result' }>
 type AgentActivityPart = Extract<AgentMessagePart, { type: 'activity' }>
 type AgentStructuredOutputPart = Extract<AgentMessagePart, { type: 'structured-output' }>
 
-export interface AgentInterruptIdentity {
-  id: string
-  threadId: string
-  interruptedRunId: string
-  generation: number
-}
+type ApprovalInterrupt = Extract<ChatUIInterrupt, { kind: 'tool-approval' | 'server-tool-approval' }>
+export type AgentInterruptIdentity = Pick<ApprovalInterrupt, 'id' | 'threadId' | 'interruptedRunId' | 'generation' | 'kind' | 'toolCallId' | 'toolName'>
+
+const approvalPreviewFields = [
+  ['requestedBy', '发起方'],
+  ['action', '操作'],
+  ['parameters', '参数摘要'],
+  ['impact', '影响范围'],
+  ['riskLevel', '风险等级'],
+  ['reversibility', '可逆性'],
+] as const
 
 /** Application-authored display copy, never used to resolve an interrupt. */
-export interface AgentApprovalPreview {
-  requestedBy?: string
-  action?: string
-  impact?: string
-}
+export type AgentApprovalPreview = Partial<Record<typeof approvalPreviewFields[number][0], string>>
 
 export interface AgentApprovalDisplay extends AgentInterruptIdentity {
+  key: string
   description: string
+  statusText: string
   title: string
   preview?: AgentApprovalPreview
   errors: string[]
@@ -80,12 +83,17 @@ export interface AgentRenderedMessage {
   status: AgentStreamStatus
 }
 
-export interface AgentSnapshotProjection {
+export interface AgentInterruptProjection {
   approvals: AgentApprovalDisplay[]
   interruptErrors: string[]
   canRetryInterrupts: boolean
   canCancelInterrupts: boolean
   transactionKey: string
+}
+
+export interface AgentSnapshotProjection extends AgentInterruptProjection {
+  nextApprovalExpiry?: number
+  interruptNotice: string
   error?: string
   message?: UIMessage
   renderedMessage?: AgentRenderedMessage
@@ -237,14 +245,16 @@ function selectedTool(selected: ChatUISelectedPart, detail: AgentTranscriptDetai
   return undefined
 }
 
-function renderMessage(selected: ChatUISelectedMessage, status: AgentStreamStatus, detail: AgentTranscriptDetail): AgentRenderedMessage {
+function renderMessage(selected: ChatUISelectedMessage, status: AgentStreamStatus, detail: AgentTranscriptDetail, serverApprovals?: ReadonlySet<string>): AgentRenderedMessage {
   const message = selected.message
   const segments: AgentMessageSegment[] = []
   for (const [index, selectedPart] of selected.parts.entries()) {
     const part = selectedPart.part
     const id = `${message.id}:${index}`
     if (selectedPart.key === 'toolResult' && selectedPart.matched) { continue }
-    const tool = selectedTool(selectedPart, detail)
+    const pendingServerTool = serverApprovals && ((part.type === 'tool-call' && serverApprovals.has(part.id))
+      || (part.type === 'tool-result' && serverApprovals.has(part.toolCallId)))
+    const tool = selectedTool(selectedPart, pendingServerTool ? 'summary' : detail)
     if (tool) {
       const content = tool.output === undefined ? '' : toolSummary(tool.output) ?? ''
       segments.push({ id, kind: 'tool', content, tool, steps: [] })
@@ -261,13 +271,13 @@ function renderMessage(selected: ChatUISelectedMessage, status: AgentStreamStatu
     else if (part.type === 'activity' && detail === 'summary') {
       segments.push({ id, kind: 'data', content: activitySummary(part), steps: [] })
     }
-    else if (detail === 'full') {
-      segments.push({ id, kind: 'data', content: toolSummary(part) ?? part.type, steps: [] })
+    else if (part.type === 'subagent') {
+      // A nested transcript can contain private tool arguments even after its interrupt is gone.
+      const content = `子 Agent：${part.subagent.name} · ${subagentLabels[part.subagent.status]}`
+      segments.push({ id, kind: 'data', content, steps: [] })
     }
     else {
-      // Do not serialize SDK envelopes in the summary renderer: they can embed tool transcripts.
-      let content: string = part.type
-      if (part.type === 'subagent') { content = `子 Agent：${part.subagent.name} · ${subagentLabels[part.subagent.status]}` }
+      const content = detail === 'full' ? toolSummary(part) ?? part.type : part.type
       segments.push({ id, kind: 'data', content, steps: [] })
     }
   }
@@ -302,46 +312,111 @@ export function agentConversationProjection(entries: readonly AgentConversationE
   })
 }
 
+function isApproval(item: ChatUIInterrupt): item is ApprovalInterrupt {
+  return item.kind === 'tool-approval' || item.kind === 'server-tool-approval'
+}
+
+function interruptKey(item: ChatUIInterrupt) {
+  const key: (string | number)[] = [item.id, item.threadId, item.interruptedRunId, item.generation, item.kind]
+  if (isApproval(item)) { key.push(item.toolCallId, item.toolName) }
+  return key
+}
+
 export function agentInterruptTransactionKey(snapshot: ChatClientSnapshot): string {
   return JSON.stringify([
-    snapshot.interruptState.interrupts.map(({ id, threadId, interruptedRunId, generation }) => [id, threadId, interruptedRunId, generation]),
+    snapshot.interruptState.interrupts.map(interruptKey),
     snapshot.interruptState.interruptErrors.map(({ threadId, interruptedRunId, generation }) => [threadId, interruptedRunId, generation]),
   ])
 }
 
-export function agentCanResolveApproval(snapshot: ChatClientSnapshot, displayed: AgentInterruptIdentity): boolean {
-  if (snapshot.interruptState.resuming) { return false }
+function approvalDeadline(item: ApprovalInterrupt): number | undefined {
+  const descriptor = item.expiresAt
+  const binding = item.binding.expiresAt
+  if (descriptor === undefined && binding === undefined) { return undefined }
+  return Math.min(descriptor === undefined ? Infinity : Date.parse(descriptor), binding === undefined ? Infinity : Date.parse(binding))
+}
+
+function terminalError({ code }: { code: string }) {
+  return code === 'stale' || code === 'expired' || code === 'conflict'
+}
+
+// The SDK retries a batch, not an individual error. One terminal item invalidates that batch.
+export function agentCanRetryInterrupts({ interruptState }: ChatClientSnapshot, now = Date.now()): boolean {
+  const { resuming, interruptErrors } = interruptState
+  if (resuming || interruptErrors.some(terminalError)) { return false }
+  let retryable = interruptErrors.some(error => error.retryable)
+  const interrupts: readonly ChatUIInterrupt[] = interruptState.interrupts
+  for (const item of interrupts) {
+    if (item.errors.some(terminalError)) { return false }
+    if (isApproval(item)) {
+      const deadline = approvalDeadline(item)
+      if (deadline !== undefined && !(deadline > now)) { return false }
+    }
+    retryable ||= item.errors.some(error => error.retryable)
+  }
+  return retryable
+}
+
+export function agentApprovalChoiceAllowed(choices: readonly AgentChoice[], value: string): boolean {
+  if (!choices.length) { return value === '' }
+  return value !== '' && choices.some(choice => choice.value === value && !choice.disabled)
+}
+
+function approvalBlockedReason(snapshot: ChatClientSnapshot, item: ApprovalInterrupt, deadline: number | undefined, now: number): string | undefined {
+  const { interruptErrors, resuming } = snapshot.interruptState
+  if (deadline !== undefined && !Number.isFinite(deadline)) { return '审批期限无效' }
+  if ((deadline !== undefined && deadline <= now) || item.errors.some(error => error.code === 'expired')
+    || interruptErrors.some(error => error.code === 'expired')) { return '审批已过期' }
+  if (item.errors.some(terminalError) || interruptErrors.some(terminalError)) { return '审批已失效' }
+  if (item.status === 'submitting') { return '正在提交审批' }
+  if (resuming) { return '正在恢复执行' }
+  if (item.status === 'validating') { return '正在校验审批' }
+  if (item.status === 'staged') { return '已选择，等待提交' }
+  if (!item.canResolve || snapshot.error || snapshot.status === 'error') { return '审批不可用' }
+  if (item.status === 'pending' && !item.errors.length) { return undefined }
+  if (item.status === 'error' && item.errors.length > 0
+    && item.errors.every(error => error.code === 'invalid-payload' || error.code === 'invalid-edited-args')) { return undefined }
+  return '审批不可用'
+}
+
+export function agentCanResolveApproval(snapshot: ChatClientSnapshot, displayed: AgentInterruptIdentity, now = Date.now()): boolean {
   const interrupts: readonly ChatUIInterrupt[] = snapshot.interruptState.interrupts
   const current = interrupts.find(item => item.id === displayed.id && item.threadId === displayed.threadId
     && item.interruptedRunId === displayed.interruptedRunId && item.generation === displayed.generation)
-  if (!current || current.kind !== 'tool-approval' || !current.canResolve) { return false }
-  if (snapshot.error || snapshot.status === 'error') { return false }
-  if (current.status === 'pending') { return true }
-  return current.status === 'error' && current.errors.length > 0
-    && current.errors.every(error => error.code === 'invalid-payload' || error.code === 'invalid-edited-args')
-}
-
-function approvalPreviewText(value: unknown): string | undefined {
-  return typeof value === 'string' ? value.trim() || undefined : undefined
+  return !!current && isApproval(current) && current.kind === displayed.kind && current.toolCallId === displayed.toolCallId
+    && current.toolName === displayed.toolName && !approvalBlockedReason(snapshot, current, approvalDeadline(current), now)
 }
 
 function approvalPreview(metadata: Readonly<Record<string, unknown>> | undefined): AgentApprovalPreview | undefined {
   const input = metadata?.varoApprovalPreview
   if (!input || typeof input !== 'object' || Array.isArray(input)) { return undefined }
   const fields = input as Readonly<Record<string, unknown>>
-  const requestedBy = approvalPreviewText(fields.requestedBy)
-  const action = approvalPreviewText(fields.action)
-  const impact = approvalPreviewText(fields.impact)
-  if (!requestedBy && !action && !impact) { return undefined }
-  const preview: AgentApprovalPreview = {}
-  if (requestedBy) { preview.requestedBy = requestedBy }
-  if (action) { preview.action = action }
-  if (impact) { preview.impact = impact }
+  let preview: AgentApprovalPreview | undefined
+  for (const [key] of approvalPreviewFields) {
+    const value = fields[key]
+    if (typeof value !== 'string') { continue }
+    const text = value.trim()
+    if (!text) { continue }
+    preview ??= {}
+    preview[key] = text
+  }
   return preview
 }
 
+export function agentApprovalPreviewRows(preview: AgentApprovalPreview | undefined): string[] {
+  const rows: string[] = []
+  if (preview) {
+    for (const [key, label] of approvalPreviewFields) {
+      const value = preview[key]
+      const text = typeof value === 'string' ? value.trim() : ''
+      if (text) { rows.push(`${label}：${text}`) }
+    }
+  }
+  return rows
+}
+
 /** Read-only view of SDK state, including errors owned by the interrupt transaction. */
-export function agentSnapshotProjection(snapshot: ChatClientSnapshot, detail: AgentTranscriptDetail = 'full'): AgentSnapshotProjection {
+export function agentSnapshotProjection(snapshot: ChatClientSnapshot, detail: AgentTranscriptDetail = 'full', now = Date.now()): AgentSnapshotProjection {
   const message = agentCurrentMessage(snapshot)
   const status = agentSnapshotStatus(snapshot)
   const interrupts: readonly ChatUIInterrupt[] = snapshot.interruptState.interrupts
@@ -349,31 +424,52 @@ export function agentSnapshotProjection(snapshot: ChatClientSnapshot, detail: Ag
   const messages: readonly UIMessage[] = snapshot.messages
   const selection = selectChatUI({ messages, interrupts })
   const selected = message ? selection.messages.find(item => item.message.id === message.id) : undefined
-  const renderedMessage = selected ? renderMessage(selected, hasInterrupt ? 'waiting' : status, detail) : undefined
+  const { resuming } = snapshot.interruptState
   const interruptErrors = [
     ...snapshot.interruptState.interruptErrors.map(error => error.message),
     ...interrupts.flatMap(item => item.errors.map(error => error.message)),
   ]
   if (hasInterrupt && snapshot.error) { interruptErrors.unshift(snapshot.error.message) }
-  const approvals = interrupts.filter(item => item.kind === 'tool-approval').map((item): AgentApprovalDisplay => {
+  const approvals: AgentApprovalDisplay[] = []
+  let nextApprovalExpiry: number | undefined
+  let serverApprovals: Set<string> | undefined
+  for (const item of interrupts) {
+    if (!isApproval(item)) { continue }
+    if (detail === 'full' && item.kind === 'server-tool-approval') {
+      serverApprovals ??= new Set()
+      serverApprovals.add(item.toolCallId)
+    }
     const preview = approvalPreview(item.metadata)
-    return {
+    const deadline = approvalDeadline(item)
+    const blocked = approvalBlockedReason(snapshot, item, deadline, now)
+    if (deadline !== undefined && deadline > now && (nextApprovalExpiry === undefined || deadline < nextApprovalExpiry)) {
+      nextApprovalExpiry = deadline
+    }
+    approvals.push({
+      key: JSON.stringify(interruptKey(item)),
       id: item.id,
+      kind: item.kind,
+      toolName: item.toolName,
+      toolCallId: item.toolCallId,
       threadId: item.threadId,
       interruptedRunId: item.interruptedRunId,
       generation: item.generation,
       title: `确认工具：${item.toolName}`,
       description: item.message ?? item.reason,
       ...(preview ? { preview } : {}),
+      statusText: blocked ?? '需要你的确认',
       errors: item.errors.map(error => error.message),
-      canResolve: agentCanResolveApproval(snapshot, item),
-    }
-  })
+      canResolve: !blocked,
+    })
+  }
+  const messageStatus = resuming ? 'idle' : hasInterrupt ? 'waiting' : status
+  const renderedMessage = selected ? renderMessage(selected, messageStatus, detail, serverApprovals) : undefined
   return {
     approvals,
+    nextApprovalExpiry,
+    interruptNotice: resuming && !approvals.length ? '正在恢复执行' : !message && !approvals.length ? agentStreamNotice(status) : '',
     interruptErrors: [...new Set(interruptErrors)],
-    canRetryInterrupts: !snapshot.interruptState.resuming && (snapshot.interruptState.interruptErrors.some(error => error.retryable)
-      || interrupts.some(item => item.errors.some(error => error.retryable))),
+    canRetryInterrupts: interruptErrors.length > 0 && agentCanRetryInterrupts(snapshot, now),
     canCancelInterrupts: !snapshot.interruptState.resuming && (interrupts.some(item => item.kind !== 'unbound') || snapshot.interruptState.interruptErrors.length > 0),
     transactionKey: agentInterruptTransactionKey(snapshot),
     error: hasInterrupt ? undefined : snapshot.error?.message,

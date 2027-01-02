@@ -6,7 +6,7 @@
   "targets": ["h5", "weapp"],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/agent-presentation", "themes/agent", "utils/cn"],
-  "targetRegistryDependencies": { "weapp": ["components/button", "components/card", "components/tag"] },
+  "targetRegistryDependencies": { "weapp": ["components/button", "components/card"] },
   "files": [
     { "target": "h5", "from": "registry/components/agent-conversation/h5.ts", "to": "src/components/agent-ui/conversation.ts" },
     { "target": "h5", "from": "registry/components/agent-conversation/agent-conversation.css", "to": "src/components/agent-ui/agent-conversation.css" },

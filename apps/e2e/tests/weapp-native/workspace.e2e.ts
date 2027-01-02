@@ -1,18 +1,23 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { expect } from 'e2e'
-import { classXPath, expectRoute, nativePlatforms, test } from './fixtures'
+import { classXPath, expectFitsWindow, expectRoute, nativePlatforms, test } from './fixtures'
 
 const stateXPath = '//*[@data-workspace-demo="state"]'
 
 test.describe('native B2 Workspace', { platforms: nativePlatforms }, () => {
-  test.beforeEach(async ({ miniProgram }) => {
+  test.beforeEach(async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/pages/agent-workspace-demo/index')
     await expectRoute(miniProgram, '/pages/agent-workspace-demo/index')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.tap()
     await expect(miniProgram.locator(stateXPath)).toContainText('action=ready')
   })
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   test('branch select pin and disabled controls preserve application-owned versions', async ({ miniProgram, screen }) => {
+    await expectFitsWindow(miniProgram, stateXPath)
+    await expectFitsWindow(miniProgram, classXPath('agent-tool'))
     const state = miniProgram.locator(stateXPath)
     await expect(screen.getByRole('button', { name: '选择初始方案' })).toHaveCount(0)
     await screen.getByRole('button', { name: '禁用工作区操作' }).tap()
@@ -30,7 +35,7 @@ test.describe('native B2 Workspace', { platforms: nativePlatforms }, () => {
     await screen.getByRole('button', { name: '选择备选方案' }).tap()
     await expect(state).toContainText('version=alternative;')
     await expect(screen.getByRole('button', { name: '选择备选方案' })).toHaveCount(0)
-    await expect(miniProgram.locator('//*[@role="log"]')).toContainText('本地草稿：保留人工审批，再运行工具。')
+    await expect(miniProgram.locator('//*[@aria-role="log"]')).toContainText('本地草稿：保留人工审批，再运行工具。')
     await expect(state).toContainText('intents=3;action=select:alternative')
     if (miniProgram.mode === 'devtools') { await miniProgram.screenshot('workspace-versions') }
   })

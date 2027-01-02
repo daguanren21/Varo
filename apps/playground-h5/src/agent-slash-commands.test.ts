@@ -1,0 +1,150 @@
+import type { AgentSlashCommand } from './components/agent-ui/agent-slash-commands.types'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import AgentSlashCommands from './components/agent-ui/AgentSlashCommands.vue'
+
+enableAutoUnmount(afterEach)
+
+const commands: readonly AgentSlashCommand[] = [
+  { id: 'summary', label: '总结', description: '提炼要点', template: '把 {内容} 总结成 {字数} 字，原文：{内容}' },
+  { id: 'pause', label: '暂停', disabled: true },
+  { id: 'clear', label: '清空' },
+  { id: 'plan', label: '计划', template: '列出计划' },
+]
+
+function mountCommands(modelValue = '/') {
+  return mount(AgentSlashCommands, { props: { modelValue, commands } })
+}
+
+describe('AgentSlashCommands on H5', () => {
+  it('keeps an accepted slash template closed until the next edit', async () => {
+    const wrapper = mountCommands('/alias')
+    await wrapper.setProps({ commands: [{ id: 'alias', label: '别名', template: '/plan' }, ...commands] })
+    await wrapper.get('[data-command-id="alias"] button').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['/plan']])
+    await wrapper.setProps({ modelValue: '/plan' })
+    expect(wrapper.find('[data-command-menu]').exists()).toBe(false)
+    await wrapper.get('textarea').trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('command')).toEqual([['alias']])
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await wrapper.setProps({ modelValue: '/pla' })
+    expect(wrapper.get('[data-command-id="plan"]').text()).toContain('计划')
+  })
+
+  it('does not submit a command hidden behind leading spaces', async () => {
+    const wrapper = mountCommands('  /plan')
+    expect(wrapper.get('[data-command-id="plan"]').text()).toContain('计划')
+    await wrapper.get('textarea').trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.emitted('update:modelValue')).toEqual([['列出计划']])
+  })
+
+  it('filters the accepted draft and skips disabled choices in both directions without sending', async () => {
+    const wrapper = mountCommands('开头不是 /')
+    const input = wrapper.get('textarea')
+    expect(wrapper.find('[data-command-menu]').exists()).toBe(false)
+    await input.setValue('/SUM')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['/SUM']])
+    expect(input.element.value).toBe('开头不是 /')
+    await wrapper.setProps({ modelValue: '/SUM' })
+    expect(wrapper.findAll('[data-command-id]')).toHaveLength(1)
+    expect(wrapper.get('[data-command-id="summary"]').text()).toContain('提炼要点')
+    await wrapper.setProps({ modelValue: '/' })
+    const current = () => wrapper.get('[data-command-active="true"]').attributes('data-command-id')
+    expect(current()).toBe('summary')
+    await input.trigger('keydown', { key: 'ArrowUp' })
+    expect(current()).toBe('plan')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(current()).toBe('clear')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toEqual([['/SUM'], ['']])
+    expect(wrapper.emitted('command')).toEqual([['clear']])
+    expect(wrapper.emitted('submit')).toBeUndefined()
+  })
+
+  it('leaves composition keys alone and does not send on dismissal, empty results or a held Enter', async () => {
+    const wrapper = mountCommands('/计划')
+    const input = wrapper.get('textarea')
+    await input.trigger('keydown', { key: 'Enter', isComposing: true })
+    await input.trigger('compositionstart')
+    await input.trigger('keydown', { key: 'Escape' })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.find('[data-command-menu]').exists()).toBe(true)
+    await input.trigger('compositionend')
+    await input.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('[data-command-menu]').exists()).toBe(false)
+    await input.trigger('keydown', { key: 'Enter' })
+    await wrapper.setProps({ modelValue: '/missing' })
+    expect(wrapper.get('[role="status"]').text()).toContain('没有匹配')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    expect(wrapper.emitted('command')).toBeUndefined()
+    await wrapper.setProps({ modelValue: '/plan' })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toEqual([['列出计划']])
+    expect(wrapper.emitted('command')).toEqual([['plan']])
+    await wrapper.setProps({ modelValue: '列出计划' })
+    await input.trigger('keydown', { key: 'Enter', repeat: true })
+    await input.trigger('compositionstart')
+    await input.trigger('keydown', { key: 'Enter' })
+    await input.trigger('compositionend')
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('submit')).toEqual([['列出计划']])
+  })
+
+  it('requires every distinct field and inserts literal values only on confirmation, even with submission blocked', async () => {
+    const wrapper = mountCommands('/要点')
+    await wrapper.setProps({ submitDisabled: true })
+    const input = wrapper.get('textarea')
+    await input.trigger('keydown', { key: 'Enter' })
+    const insert = wrapper.get<HTMLButtonElement>('[data-command-insert]')
+    expect(wrapper.findAll('[data-command-param]')).toHaveLength(2)
+    await wrapper.get('input[aria-label="内容"]').setValue('  $& {字数}  ')
+    const count = wrapper.get('input[aria-label="字数"]')
+    await count.setValue('   ')
+    await count.trigger('keydown', { key: 'Enter' })
+    expect(insert.element.disabled).toBe(true)
+    expect(wrapper.emitted('command')).toBeUndefined()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await count.setValue('20')
+    expect(insert.element.disabled).toBe(false)
+    await insert.trigger('click')
+    const prompt = '把 $& {字数} 总结成 20 字，原文：$& {字数}'
+    expect(wrapper.emitted('command')).toEqual([['summary']])
+    expect(wrapper.emitted('update:modelValue')).toEqual([[prompt]])
+    expect(input.element.value).toBe('/要点')
+    await wrapper.setProps({ modelValue: prompt })
+    await input.setValue('替换草稿')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['替换草稿'])
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.get<HTMLButtonElement>('button[aria-label="发送"]').element.disabled).toBe(true)
+    expect(wrapper.emitted('submit')).toBeUndefined()
+  })
+
+  it('invalidates a stale highlight and discards fields when the selected template or draft changes', async () => {
+    const wrapper = mountCommands()
+    const input = wrapper.get('textarea')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await wrapper.setProps({ commands: commands.filter(row => row.id !== 'clear') })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.find('[data-command-fields]').exists()).toBe(false)
+    await wrapper.get('[data-command-id="summary"] button').trigger('click')
+    await wrapper.get('input[aria-label="内容"]').setValue('旧原文')
+    await wrapper.setProps({ commands: [{ ...commands[0], template: '改写 {内容}' }] })
+    expect(wrapper.find('[data-command-fields]').exists()).toBe(false)
+    await wrapper.get('[data-command-id="summary"] button').trigger('click')
+    expect(wrapper.get<HTMLInputElement>('input').element.value).toBe('')
+    await wrapper.setProps({ modelValue: '/summary' })
+    expect(wrapper.find('[data-command-fields]').exists()).toBe(false)
+    await wrapper.setProps({ disabled: true })
+    expect(input.element.disabled).toBe(true)
+    expect(wrapper.find('[data-command-menu]').exists()).toBe(false)
+    await wrapper.setProps({ disabled: false, busy: true })
+    expect(input.element.disabled).toBe(true)
+    expect(wrapper.emitted('command')).toBeUndefined()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    expect(wrapper.emitted('submit')).toBeUndefined()
+  })
+})

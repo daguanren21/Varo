@@ -40,7 +40,7 @@ The native renderer reconciles stateless Markdown children by position when cont
 | `link` | `string` | Link selected |
 
 ::: warning Mini-program rendering
-Mini programs use the platform-neutral `stream-markdown-parser` to produce a safe AST. Inline nodes become WeChat `rich-text nodes`; headings, lists, code blocks, tables, images, and quotes use native nodes. Links bypass `rich-text` and emit `link` for the application to handle. Raw HTML is never injected.
+Mini programs use the platform-neutral `stream-markdown-parser` to produce a safe AST. Plain text uses native `text` elements. Safe formatted inline nodes become WeChat `rich-text nodes`; headings, lists, code blocks, tables, images, and quotes use native nodes. Links bypass `rich-text` and emit `link` for the application to handle. Raw HTML is never injected.
 :::
 
 ::: info Target notes

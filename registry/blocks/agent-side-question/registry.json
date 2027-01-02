@@ -1,0 +1,18 @@
+{
+  "name": "agent-side-question",
+  "type": "block",
+  "title": "Agent Side Question",
+  "description": "Ask a question in an independent bottom sheet while the main task continues. Only an explicit quote can accompany the side prompt.",
+  "targets": ["h5", "weapp"],
+  "dependencies": [],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["blocks/agent-assistant-sheet", "components/agent-conversation", "components/button"],
+  "files": [
+    { "target": "h5", "from": "registry/blocks/agent-side-question/h5.vue", "to": "src/components/blocks/agent-side-question.vue" },
+    { "target": "h5", "from": "registry/blocks/agent-side-question/agent-side-question.types.ts", "to": "src/components/blocks/agent-side-question.types.ts" },
+    { "target": "weapp", "from": "registry/blocks/agent-side-question/weapp-vite.vue", "to": "src/components/blocks/agent-side-question.vue" },
+    { "target": "weapp", "from": "registry/blocks/agent-side-question/agent-side-question-editor.weapp-vite.vue", "to": "src/components/blocks/agent-side-question-editor.vue" },
+    { "target": "weapp", "from": "registry/blocks/agent-side-question/agent-side-question.types.ts", "to": "src/components/blocks/agent-side-question.types.ts" }
+  ],
+  "docs": "/ai/agent-side-question"
+}

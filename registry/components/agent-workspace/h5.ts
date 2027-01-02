@@ -238,7 +238,7 @@ export const AgentComposerScope = defineComponent({
                   : h('small', { class: 'agent-workspace-card__chip' }, '连接中'),
             ])
           }))
-        : h('p', { class: 'agent-workspace-card__empty' }, '暂无来源'),
+        : null,
       h('footer', { class: 'agent-composer-scope__meter' }, [
         h('span', { class: 'agent-workspace-card__row-main' }, [
           h('span', '上下文使用'),

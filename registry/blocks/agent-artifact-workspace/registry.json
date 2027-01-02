@@ -1,0 +1,18 @@
+{
+  "name": "agent-artifact-workspace",
+  "type": "block",
+  "title": "Agent Artifact Workspace",
+  "description": "Select a file and version, read literal text or a wrapped unified diff and send version-specific review intents.",
+  "targets": ["h5", "weapp"],
+  "dependencies": [],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/agent-advanced", "components/agent-artifact-review", "components/button"],
+  "files": [
+    { "target": "h5", "from": "registry/blocks/agent-artifact-workspace/h5.vue", "to": "src/components/blocks/agent-artifact-workspace.vue" },
+    { "target": "h5", "from": "registry/blocks/agent-artifact-workspace/agent-artifact-workspace.types.ts", "to": "src/components/blocks/agent-artifact-workspace.types.ts" },
+    { "target": "weapp", "from": "registry/blocks/agent-artifact-workspace/weapp-vite.vue", "to": "src/components/blocks/agent-artifact-workspace.vue" },
+    { "target": "weapp", "from": "registry/blocks/agent-artifact-workspace/agent-artifact-choice.weapp-vite.vue", "to": "src/components/blocks/agent-artifact-choice.vue" },
+    { "target": "weapp", "from": "registry/blocks/agent-artifact-workspace/agent-artifact-workspace.types.ts", "to": "src/components/blocks/agent-artifact-workspace.types.ts" }
+  ],
+  "docs": "/ai/agent-artifact-workspace"
+}

@@ -13,9 +13,12 @@ const leftLifecycle = '//*[@data-compare-demo="left-lifecycle"]'
 const rightLifecycle = '//*[@data-compare-demo="right-lifecycle"]'
 
 test.describe('native B3 Model Compare', { platforms: nativePlatforms }, () => {
-  test.beforeEach(async ({ miniProgram }) => {
+  test.beforeEach(async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/blocks-lab/model-compare/index')
     await expectRoute(miniProgram, '/blocks-lab/model-compare/index')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.tap()
     await expect(miniProgram.locator('//*[@data-compare-demo="selection"]')).toHaveText('left=uppercase;right=reverse')
   })
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })

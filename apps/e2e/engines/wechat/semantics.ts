@@ -2,7 +2,7 @@ import type { EngineSnapshot, LocatorExpression, OperationContext, SemanticNode 
 import type { LogicalNode, NativeNode, NativePage, NativeProgram } from './driver'
 import { OBSERVED_NAME_LIMIT, OBSERVED_TEXT_LIMIT, resolveExpression } from '@e2e-dev/core/engine'
 import { Element, Page } from '@weapp-vite/miniprogram-automator'
-import { currentPage, failure, findNodes, unsupported, xpathLiteral } from './driver'
+import { currentPage, failure, findNodes, MAX_QUERY_NODES, nativeWindowInfo, unsupported, xpathLiteral } from './driver'
 
 export interface NodeBinding {
   pageId: number
@@ -12,7 +12,6 @@ export interface NodeBinding {
 }
 const ROOT = 'wechat-root'
 const MAX_OBSERVED_NODES = 512
-const MAX_QUERY_NODES = 8192
 const NATIVE_ROLES: Record<string, string> = { button: 'button', input: 'textbox', textarea: 'textbox', image: 'image', switch: 'switch', checkbox: 'checkbox', radio: 'radio', navigator: 'link' }
 const ENTITIES: Record<string, string> = { '&quot;': '"', '&apos;': '\'', '&lt;': '<', '&gt;': '>', '&amp;': '&' }
 
@@ -64,7 +63,7 @@ export class NativeSemantics {
 
   private semantic(id: string, tag: string, attrs: Record<string, string>, text: string, hidden: boolean, bounded: boolean): SemanticNode {
     const secure = truth(attrs.password) || attrs.type === 'password' || this.sensitive.has(id)
-    const role = attrs.role || NATIVE_ROLES[tag]
+    const role = attrs['aria-role'] || attrs.role || NATIVE_ROLES[tag]
     const name = attrs['aria-label'] || attrs.alt || (role && tag !== 'input' && tag !== 'textarea' ? text.trim() : '')
     const safeAttrs = { ...attrs }
     if (secure) { delete safeAttrs.value }
@@ -116,7 +115,7 @@ export class NativeSemantics {
 
   async snapshot(program: NativeProgram, context: OperationContext, bounded = true): Promise<EngineSnapshot> {
     const page = await currentPage(program, context.timeoutMs)
-    const windowInfo: unknown = await program.callWxMethodWithOptions('getWindowInfo', { timeout: context.timeoutMs })
+    const windowInfo = await nativeWindowInfo(program, context.timeoutMs)
     if (!windowInfo || typeof windowInfo !== 'object') { throw failure('ENGINE_FAILURE', 'wx.getWindowInfo did not return a viewport') }
     const width = Number(Reflect.get(windowInfo, 'windowWidth'))
     const height = Number(Reflect.get(windowInfo, 'windowHeight'))
@@ -229,8 +228,9 @@ export class NativeSemantics {
       const query = base.query
       if (query.kind === 'role' && query.value.kind === 'string') {
         const wantedRole = query.value.value
-        const tags = Object.entries(NATIVE_ROLES).filter(([, role]) => role === wantedRole).map(([tag]) => `//${tag}[not(@role)]`)
-        const candidates = [`//*[@role=${xpathLiteral(wantedRole)}]`, ...tags].join(' | ')
+        const tags = Object.entries(NATIVE_ROLES).filter(([, role]) => role === wantedRole).map(([tag]) => `//${tag}[not(@role) and not(@aria-role)]`)
+        const role = xpathLiteral(wantedRole)
+        const candidates = [`//*[@role=${role} or @aria-role=${role}]`, ...tags].join(' | ')
         direct = `(${candidates})[not(ancestor-or-self::*[@aria-hidden="true"])]`
       }
       else if (query.kind === 'placeholder') {

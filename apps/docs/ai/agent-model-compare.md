@@ -21,6 +21,8 @@ pnpm dlx @varo-ui/cli add --target weapp components/agent-model-selector
 
 ## 完整本地演示
 
+展开「场景设置」可切换普通会话、模拟目录状态、查看耗时或核对清理记录。
+
 - H5：`/?demo=model-compare`
 - 原生：`/blocks-lab/model-compare/index`
 - 应用逻辑：`apps/playground-h5/src/features/useModelCompareDemo.ts` 与 `apps/playground-weapp/src/blocks-lab/model-compare/useModelCompareDemo.ts`。

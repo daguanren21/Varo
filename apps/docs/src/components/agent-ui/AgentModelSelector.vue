@@ -19,7 +19,7 @@ const locked = computed(() => props.disabled || props.loading || Boolean(props.e
 const unavailable = computed(() => Boolean(props.modelValue) && !availableModel(props.models, props.modelValue))
 const selectedDescription = computed(() => {
   const model = props.models.find(item => item.id === props.modelValue)
-  return model ? `${model.label}${model.reason ? ` — ${model.reason}` : ''}` : ''
+  return model?.reason ?? ''
 })
 function select(value: unknown) {
   if (locked.value || typeof value !== 'string' || value === props.modelValue || value === props.excludedId || !availableModel(props.models, value)) { return }
@@ -28,7 +28,7 @@ function select(value: unknown) {
 </script>
 
 <template>
-  <div class="grid min-w-0 gap-2" :aria-label="label">
+  <div class="grid min-w-0 grid-cols-1 gap-2" :aria-label="label">
     <span class="text-sm font-semibold">{{ label }}</span>
     <VSelect :value="modelValue" :options="options" :disabled="locked" :aria-label="label" :placeholder="label" @update:value="select" />
     <p v-if="selectedDescription" class="m-0 whitespace-pre-wrap break-words text-xs text-[var(--varo-ui-text-regular)]">

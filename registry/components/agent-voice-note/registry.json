@@ -1,0 +1,19 @@
+{
+  "name": "agent-voice-note",
+  "type": "component",
+  "title": "Agent Voice Note",
+  "description": "Record a short local voice note, review the duration and optional text, then hand the recording to the application on confirmation.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "components/textarea", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-voice-note/h5.vue", "to": "src/components/agent-ui/AgentVoiceNote.vue" },
+    { "target": "h5", "from": "registry/components/agent-voice-note/agent-voice-recorder.h5.ts", "to": "src/components/agent-ui/agent-voice-recorder.ts" },
+    { "target": "h5", "from": "registry/components/agent-voice-note/agent-voice-note.types.ts", "to": "src/components/agent-ui/agent-voice-note.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-voice-note/weapp-vite.vue", "to": "src/components/agent-ui/AgentVoiceNote.vue" },
+    { "target": "weapp", "from": "registry/components/agent-voice-note/agent-voice-controls.weapp-vite.vue", "to": "src/components/agent-ui/agent-voice-controls.vue" },
+    { "target": "weapp", "from": "registry/components/agent-voice-note/agent-voice-recorder.weapp.ts", "to": "src/components/agent-ui/agent-voice-recorder.ts" },
+    { "target": "weapp", "from": "registry/components/agent-voice-note/agent-voice-note.types.ts", "to": "src/components/agent-ui/agent-voice-note.types.ts" }
+  ],
+  "docs": "/ai/agent-voice-note"
+}

@@ -20,15 +20,17 @@ import { AgentComposer } from '@/components/agent-ui'
 
 ## Props
 
-| Prop          | Type       | Default      | 说明             |
-| ------------- | ---------- | ------------ | ---------------- |
-| `ariaLabel`   | `string`   | `Agent 输入` | 输入区无障碍名称 |
-| `busy`        | `boolean`  | `false`      | 处理中           |
-| `disabled`    | `boolean`  | `false`      | 禁用；小程序     |
-| `maxLength`   | `number`   | `4000`       | 最大长度；H5     |
-| `modelValue`  | `string`   | `''`         | 输入内容         |
-| `placeholder` | `string`   | `—`          | 占位文案         |
-| `suggestions` | `string[]` | `[]`         | 提示建议         |
+| Prop             | Type       | Default        | 说明                                                                                    |
+| ---------------- | ---------- | -------------- | --------------------------------------------------------------------------------------- |
+| `ariaLabel`      | `string`   | `Agent 输入`   | 输入区无障碍名称                                                                        |
+| `busy`           | `boolean`  | `false`        | 禁止提交；H5 同时禁用编辑，小程序保留草稿编辑能力                                       |
+| `confirmHold`    | `boolean`  | `true`         | 小程序确认后保持键盘打开；[快捷命令](./agent-slash-commands) 设为 `false`，方便点选命令 |
+| `disabled`       | `boolean`  | `false`        | 禁用输入和提交                                                                          |
+| `submitDisabled` | `boolean`  | `false`        | 允许编辑，但阻止提交                                                                    |
+| `maxLength`      | `number`   | `4000` / `500` | 输入框最大长度（H5 / 小程序）                                                           |
+| `modelValue`     | `string`   | `''`           | 输入内容                                                                                |
+| `placeholder`    | `string`   | `—`            | 占位文案                                                                                |
+| `suggestions`    | `string[]` | `[]`           | 提示建议                                                                                |
 
 ## Events
 

@@ -117,21 +117,16 @@ const displayTasks = computed(() =>
 
 <style>
 .agent-task-list {
-  overflow: hidden;
-  color: var(--varo-agent-foreground, #172033);
-  background: var(--varo-agent-surface, #fff);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 16px;
+  min-width: 0;
+  color: var(--varo-agent-foreground);
+  overflow-wrap: anywhere;
 }
 
 .agent-task-list__header {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: flex-start;
   justify-content: space-between;
-  min-height: 52px;
-  padding: 12px 14px 11px;
-  border-bottom: 1px solid var(--varo-agent-border, #dbe3ea);
 }
 
 .agent-task-list__heading {
@@ -141,41 +136,40 @@ const displayTasks = computed(() =>
 }
 
 .agent-task-list__title {
-  font-size: 13px;
-  font-weight: 760;
-  line-height: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .agent-task-list__hint,
-.agent-task-list__count,
-.agent-task-list__duration,
-.agent-task-list__description {
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--varo-agent-muted, #667085);
-}
-
-.agent-task-list__hint,
-.agent-task-list__description {
-  overflow-wrap: anywhere;
-}
-
 .agent-task-list__count,
 .agent-task-list__duration {
-  flex: none;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  color: var(--varo-agent-text);
+}
+
+.agent-task-list__description {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--varo-agent-text);
+}
+
+.agent-task-list__count {
+  flex: none;
 }
 
 .agent-task-list__body {
   display: grid;
-  padding: 6px 14px 12px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 0 0 12px;
 }
 
 .agent-task-list__item {
   position: relative;
-  min-height: 52px;
-  padding: 10px 0 10px 16px;
-  border-left: 1px solid var(--varo-agent-border, #dbe3ea);
+  padding: 8px 0 8px 18px;
+  border-left: 1px solid var(--varo-agent-border);
 }
 
 .agent-task-list__marker {
@@ -196,19 +190,19 @@ const displayTasks = computed(() =>
 }
 
 .agent-task-list__item.is-completed .agent-task-list__marker {
-  color: var(--varo-agent-success, #16a34a);
+  color: var(--varo-ui-success-text);
   background: var(--varo-agent-success-soft, #dcfce7);
   border-color: var(--varo-agent-success, #16a34a);
 }
 
 .agent-task-list__item.is-running .agent-task-list__marker {
-  color: var(--varo-agent-primary, #0f766e);
+  color: var(--varo-ui-primary-text);
   background: var(--varo-agent-primary-soft, #ccfbf1);
   border-color: var(--varo-agent-primary, #0f766e);
 }
 
 .agent-task-list__item.is-failed .agent-task-list__marker {
-  color: var(--varo-agent-danger, #dc2626);
+  color: var(--varo-ui-danger-text);
   background: var(--varo-agent-danger-soft, #fee2e2);
   border-color: var(--varo-agent-danger, #dc2626);
 }
@@ -228,61 +222,49 @@ const displayTasks = computed(() =>
 
 .agent-task-list__copy {
   display: grid;
-  flex: 1;
-  gap: 5px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
 }
 
-.agent-task-list__row {
+.agent-task-list__row,
+.agent-task-list__meta {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
   justify-content: space-between;
+  min-width: 0;
 }
 
 .agent-task-list__name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-.agent-task-list__item.is-waiting .agent-task-list__name {
-  color: var(--varo-agent-muted, #667085);
-}
-
-.agent-task-list__meta {
-  display: flex;
-  flex: none;
-  gap: 6px;
-  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .agent-task-list__chip {
   padding: 2px 7px;
-  font-size: 10px;
-  font-weight: 750;
-  line-height: 14px;
-  color: var(--varo-agent-muted, #667085);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--varo-agent-text);
+  border: 1px solid var(--varo-agent-border);
   border-radius: 999px;
 }
 
 .agent-task-list__item.is-completed .agent-task-list__chip {
-  color: var(--varo-agent-success, #16a34a);
+  color: var(--varo-ui-success-text);
   background: var(--varo-agent-success-soft, #dcfce7);
 }
 
 .agent-task-list__item.is-running .agent-task-list__chip {
-  color: var(--varo-agent-primary, #0f766e);
+  color: var(--varo-ui-primary-text);
   background: var(--varo-agent-primary-soft, #ccfbf1);
 }
 
 .agent-task-list__item.is-failed .agent-task-list__chip {
-  color: var(--varo-agent-danger, #dc2626);
+  color: var(--varo-ui-danger-text);
   background: var(--varo-agent-danger-soft, #fee2e2);
 }
 

@@ -17,7 +17,11 @@ pnpm dlx @varo-ui/cli add --target h5 blocks/agent-chat
 
 ## 案例
 
+H5 打开 `/?demo=chat-blocks`，微信小程序打开 `/pages/chat-blocks/index`。在「场景设置」中切换布局、禁用输入或演示失败重试。在对话下方引用文字并打开助手，只有点击「插入到草稿」才会改写草稿。
+
 <AgentComponentDemo component="agent-chat" locale="zh" />
+
+`AgentAssistantSheet` 的 `insert` 只是请求。应用确认写入当前回答后传入 `:inserted="true"`，按钮显示「已插入草稿」并禁止重复提交。更换回答或移除已插入的文字时，应用应清除此标记。
 
 ## 基础用法
 
@@ -103,7 +107,7 @@ Block 在当前消息和历史消息中使用同一个映射。请以 `toolCallI
 | `submit`            | `string` | 提交                                                    |
 | `update:modelValue` | `string` | 更新提示词                                              |
 
-批准/拒绝时，应用从 `client.getInterrupts()` 查找同 ID 的 `tool-approval`，检查可解析状态后调用 `resolveInterrupt(true)` / `resolveInterrupt(false)`。UI 不以选择值或工具名替代 interrupt ID，不执行网络或工具；业务授权仍由应用与服务端负责。
+批准或拒绝时，应用从 `client.getInterrupts()` 查找同 ID 的 `tool-approval` 或 `server-tool-approval`，按 [AgentEventRenderer](./event-renderer) 的契约检查当前状态和所需载荷。UI 不以选择值或工具名替代 interrupt ID，不执行网络或工具；业务授权仍由应用与服务端负责。
 
 ::: info 平台差异
 

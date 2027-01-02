@@ -29,6 +29,8 @@ async function verifyDecisions(program) {
 
 async function verifyCompare(program) {
   const page = await program.reLaunch('/blocks-lab/model-compare/index')
+  const [settings] = await page.getElementsByXpath('//button[@aria-label="场景设置"]')
+  await settings.tap()
   const buttons = await page.getElementsByXpath('//button')
   const byText = async (text) => {
     for (const button of buttons) { if ((await button.text()).trim() === text) { return button } }

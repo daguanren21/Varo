@@ -22,14 +22,25 @@ pnpm dlx @varo-ui/cli add --target weapp blocks/agent-workspace
 
 CLI 复制源码并列出 npm 依赖，需另用 `pnpm add` / `pnpm add -D` 安装全部依赖。`blocks/agent-chat` 仅包含对话所需组件和依赖，不包含 advanced、RAG、fine-tune 或 workspace UI。
 
-| Registry 单元                   | 内容                                             | H5 安装后的入口                                  |
-| ------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
-| `components/agent-presentation` | 共享展示类型、状态含义与纯函数，无执行策略       | `@/components/agent-ui/presentation`、`types`    |
-| `components/agent-conversation` | 消息、Markdown、流式回答、思考、工具、审批、输入 | `@/components/agent-ui/conversation`             |
-| `components/agent-workspace`    | 来源范围、检索进度、任务、会话版本与工作区布局   | `@/components/agent-ui/workspace`                |
-| `components/agent-advanced`     | 文件差异、表格、媒体、流程、fine-tune 等可选 UI  | `@/components/agent-ui/advanced`、`supplemental` |
-| `components/agent-rag`          | RAG 流程展示与来源关联回答                       | `@/components/agent-ui/AgentRagPipeline.vue`     |
-| `components/agent-ui`           | 包含以上单元的完整套件                           | `@/components/agent-ui`                          |
+| Registry 单元                      | 内容                                                | H5 安装后的入口                                                       |
+| ---------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
+| `components/agent-presentation`    | 共享展示类型、状态含义与纯函数，无执行策略          | `@/components/agent-ui/presentation`、`types`                         |
+| `components/agent-conversation`    | 消息、Markdown、流式回答、思考、工具、审批、输入    | `@/components/agent-ui/conversation`                                  |
+| `components/agent-workspace`       | 来源范围、检索进度、任务、会话版本与工作区布局      | `@/components/agent-ui/workspace`                                     |
+| `components/agent-advanced`        | 文件差异、表格、媒体、流程、fine-tune 等可选 UI     | `@/components/agent-ui/advanced`、`supplemental`                      |
+| `components/agent-rag`             | RAG 流程展示与来源关联回答                          | `@/components/agent-ui/AgentRagPipeline.vue`                          |
+| `components/agent-context-meter`   | [上下文用量和压缩请求](./agent-context-meter)       | `@/components/agent-ui/AgentContextMeter.vue`                         |
+| `components/agent-run-controls`    | [消息队列和运行控制](./agent-run-controls)          | `@/components/agent-ui/AgentMessageQueue.vue`、`AgentRunControls.vue` |
+| `components/agent-slash-commands`  | [快捷命令和参数输入](./agent-slash-commands)        | `@/components/agent-ui/AgentSlashCommands.vue`                        |
+| `components/agent-decision`        | [单选、多选与分步决策](./agent-decision)            | `@/components/agent-ui/AgentDecisionCard.vue`                         |
+| `components/agent-voice-note`      | [语音录制与发送确认](./agent-voice-note)            | `@/components/agent-ui/AgentVoiceNote.vue`                            |
+| `components/agent-run-tree`        | [主 Agent、子 Agent 与工具执行树](./agent-run-tree) | `@/components/agent-ui/AgentRunTree.vue`                              |
+| `components/agent-checkpoint`      | [历史快照与恢复请求](./agent-checkpoint)            | `@/components/agent-ui/AgentCheckpoint.vue`                           |
+| `components/agent-away-summary`    | [离开期间的任务更新](./agent-away-summary)          | `@/components/agent-ui/AgentAwaySummary.vue`                          |
+| `components/agent-artifact-review` | [版本批注与审阅](./agent-artifact-review)           | `@/components/agent-ui/AgentArtifactReview.vue`                       |
+| `components/agent-memory-panel`    | [查看、编辑、暂停和删除记忆](./agent-memory-panel)  | `@/components/agent-ui/AgentMemoryPanel.vue`                          |
+| `components/agent-generative-ui`   | [受限组件目录的生成式界面](./agent-generative-ui)   | `@/components/agent-ui/AgentGenerativeUI.vue`                         |
+| `components/agent-ui`              | 包含以上单元的完整套件                              | `@/components/agent-ui`                                               |
 
 仅当确实需要全套组件时执行：
 
@@ -138,7 +149,7 @@ export default defineConfig({
 
 ## 审批与本地演示
 
-`AgentEventRenderer` 及转发它的 AgentChat 的 `approve` / `reject` 均发送 **interrupt ID 字符串**，不是选择值或工具名。应用从 `client.getInterrupts()` 找到同 ID 的 `kind === 'tool-approval'`，检查 `canResolve` 后调用 `resolveInterrupt(true)` / `resolveInterrupt(false)`。H5 `useChat` 直接暴露 `interrupts` ref，可同样按 ID 查找。UI 事件不授予业务权限，不执行网络或工具；服务端仍需独立授权，审批续传应按官方指南转交 `parentRunId` / `resume`。
+`AgentEventRenderer` 和 AgentChat 的 `approve` / `reject` 只发送 **interrupt ID 字符串**。处理事件时，从 `client.getInterrupts()` 重新查找同 ID 的 `tool-approval` 或 `server-tool-approval`，校验业务权限，并用 `agentCanResolveApproval(client.getSnapshot(), interrupt)` 检查当前可操作性。仅在满足[审批契约](./approval)时调用 `resolveInterrupt`。H5 `useChat` 可从 `interrupts` ref 读取最新中断。服务端仍需独立授权，并按 SDK 契约校验 `parentRunId` / `resume`。
 
 本地演示可用 SDK `stream(async function* ...)` 产生标准 AG-UI chunk，但必须标注为本地逻辑，不冒充 provider 请求、模型推理或真实费用。业务任务、来源范围及上传确认仍是应用领域状态，不由聊天协议自动授权。
 
@@ -156,7 +167,12 @@ export default defineConfig({
 
 - [AgentChat](./agent-chat)：对话、流式回答、工具、审批和输入。
 - [AgentWorkspace](./agent-workspace)：来源、检索、任务、版本和多种布局。
-- [Agent Decision Card](./agent-decision) 和 [Agent Inbox](./agent-inbox)：微信原生选项回答与受控任务列表，不依赖聊天 SDK。
+- [Agent Decision Card](./agent-decision) 和 [Agent Inbox](./agent-inbox)：H5 与微信小程序均支持决策和受控任务列表，不依赖聊天 SDK。收件箱单独安装 `blocks/agent-inbox`。
+- 在 H5 Playground 的 `?demo=agent-console` 或微信小程序的「Agent Console」中体验用量、命令、队列与审批。使用本地数据，不连接模型或远程工具。
+- [任务中心](./agent-task-center) 单独安装 `blocks/agent-task-center`，组合离开摘要和收件箱。在 `?demo=agent-runs` 或小程序「Agent Runs」中查看执行树、重试对账或从检查点重新开始。任务、已读位置和快照均由应用管理。
+- 在 `?demo=agent-voice` 或小程序「Agent Voice」中体验语音便签。录音需要浏览器或微信宿主的麦克风权限，确认发送不会自动上传。
+- [产物工作台](./agent-artifact-workspace) 和[独立提问](./agent-side-question) 分别安装 `blocks/agent-artifact-workspace` 和 `blocks/agent-side-question`。工作台按文件和版本记录批注，独立提问不写入主会话。
+- 在两个 Playground 中使用「Agent Artifacts」「Agent Memory」「Side Question」和「Generative UI」。H5 入口分别为 `?demo=agent-artifacts`、`?demo=agent-memory`、`?demo=agent-side-question` 和 `?demo=agent-generative`。双端生成式界面只渲染预先声明的组件；微信专用的 [A2UI](./agent-a2ui) 仍需单独安装和预编译。
 
 ::: info 平台
 H5 使用 RAF 文本展示节奏，微信小程序使用定时帧，两者共用安全 Markdown AST；聊天传输与状态由 TanStack AI 管理。Agent 条目仅支持 `h5` / `weapp`，其他基础组件的实验性 profile 准入不适用于 Agent UI。

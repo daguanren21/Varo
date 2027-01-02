@@ -20,15 +20,17 @@ import { AgentComposer } from '@/components/agent-ui'
 
 ## Props
 
-| Prop          | Type       | Default      | Description            |
-| ------------- | ---------- | ------------ | ---------------------- |
-| `ariaLabel`   | `string`   | `Agent 输入` | Accessible input name  |
-| `busy`        | `boolean`  | `false`      | Busy                   |
-| `disabled`    | `boolean`  | `false`      | Disabled; mini program |
-| `maxLength`   | `number`   | `4000`       | Max length; H5         |
-| `modelValue`  | `string`   | `''`         | Prompt value           |
-| `placeholder` | `string`   | `—`          | Placeholder            |
-| `suggestions` | `string[]` | `[]`         | Suggestions            |
+| Prop             | Type       | Default        | Description                                                                                                                         |
+| ---------------- | ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ariaLabel`      | `string`   | `Agent 输入`   | Accessible input name                                                                                                               |
+| `busy`           | `boolean`  | `false`        | Blocks submission. H5 also disables editing; WeChat preserves draft editing.                                                        |
+| `confirmHold`    | `boolean`  | `true`         | Keep the WeChat keyboard open after confirmation. [Slash commands](./agent-slash-commands) set this to `false` for touch selection. |
+| `disabled`       | `boolean`  | `false`        | Disable editing and submitting                                                                                                      |
+| `submitDisabled` | `boolean`  | `false`        | Allow editing but block submission                                                                                                  |
+| `maxLength`      | `number`   | `4000` / `500` | Maximum input length (H5 / WeChat)                                                                                                  |
+| `modelValue`     | `string`   | `''`           | Prompt value                                                                                                                        |
+| `placeholder`    | `string`   | `—`            | Placeholder                                                                                                                         |
+| `suggestions`    | `string[]` | `[]`           | Suggestions                                                                                                                         |
 
 ## Events
 

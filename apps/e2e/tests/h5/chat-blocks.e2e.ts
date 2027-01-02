@@ -2,9 +2,12 @@ import { expect } from 'e2e'
 import { test } from '../../engines/web'
 
 test.describe('H5 B1 Chat Blocks', { platforms: ['h5'] }, () => {
-  test.beforeEach(async ({ app, browser }) => {
+  test.beforeEach(async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 375, height: 812 })
     await app.open('/')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.click()
   })
   test.afterEach(async ({ webRuntime }) => {
     const diagnostics = await webRuntime.diagnostics()
@@ -103,6 +106,7 @@ test.describe('H5 B1 Chat Blocks', { platforms: ['h5'] }, () => {
     await expect(draft).toHaveText(initialDraft!)
     await screen.getByRole('button', { name: '插入到草稿', exact: true }).click()
     await expect(state).toContainText('inserts=1;action=inserted:saved-answer')
+    await expect(screen.getByRole('button', { name: '已插入草稿', exact: true })).toBeDisabled()
     await expect(draft).toContainText('先写清楚目标，再说明下一步。')
     await screen.getByRole('button', { name: '关闭助手', exact: true }).click()
     await expect(state).toContainText('open=false;')

@@ -1,15 +1,18 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { expect } from 'e2e'
-import { classXPath, expectRoute, nativePlatforms, test } from './fixtures'
+import { classXPath, expectFitsWindow, expectRoute, nativePlatforms, test } from './fixtures'
 
 const stateXPath = '//*[@data-chat-demo="state"]'
 const draftXPath = '//*[@data-chat-demo="draft"]'
 const composerXPath = '//textarea[@placeholder="给 Agent 发送消息…"]'
 
 test.describe('native B1 Chat Blocks', { platforms: nativePlatforms }, () => {
-  test.beforeEach(async ({ miniProgram }) => {
+  test.beforeEach(async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/pages/chat-blocks/index')
     await expectRoute(miniProgram, '/pages/chat-blocks/index')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.tap()
     await expect(miniProgram.locator(stateXPath)).toContainText('status=ready;')
   })
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
@@ -39,6 +42,8 @@ test.describe('native B1 Chat Blocks', { platforms: nativePlatforms }, () => {
   test('pre-message error stays visible and real retry completes a response', async ({ miniProgram, screen }) => {
     await screen.getByRole('button', { name: '演示错误' }).tap()
     await expect(miniProgram.locator(stateXPath)).toContainText('status=error;')
+    await expectFitsWindow(miniProgram, '//textarea[@aria-label="草稿"]')
+    await expectFitsWindow(miniProgram, composerXPath)
     await expect(screen.getByRole('alert')).toContainText('演示错误：请重试本地生成。')
     if (miniProgram.mode === 'devtools') { await miniProgram.screenshot('chat-pre-message-error') }
     await screen.getByRole('button', { name: '重试' }).tap()
@@ -114,6 +119,7 @@ test.describe('native B1 Chat Blocks', { platforms: nativePlatforms }, () => {
     expect(await draft.textContent()).toBe(initialDraft)
     await insert.tap()
     await expect(state).toContainText('inserts=1;action=inserted:saved-answer')
+    await expect(screen.getByRole('button', { name: '已插入草稿', exact: true })).toBeDisabled()
     await expect(draft).toContainText('先写清楚目标，再说明下一步。')
     await screen.getByRole('button', { name: '关闭助手' }).tap()
     await expect(state).toContainText('open=false;')

@@ -12,8 +12,8 @@ const { modes, mode, setMode, loading, disabled, sourceError, available, hero, a
 </script>
 
 <template>
-  <view class="box-border grid min-h-screen min-w-0 gap-8 bg-[var(--varo-ui-bg)] p-4 pb-[calc(env(safe-area-inset-bottom)+80px)] text-[var(--varo-ui-text)]" aria-label="Marketing Blocks lab">
-    <view class="grid gap-3">
+  <view class="box-border grid min-h-screen w-full min-w-0 grid-cols-1 content-start gap-8 bg-[var(--varo-ui-bg)] p-4 pb-[calc(env(safe-area-inset-bottom)+80px)] text-[var(--varo-ui-text)]" aria-label="Marketing Blocks lab">
+    <view class="grid min-w-0 grid-cols-1 gap-3">
       <text class="text-2xl font-semibold">
         Marketing Blocks lab
       </text>
@@ -25,7 +25,7 @@ const { modes, mode, setMode, loading, disabled, sourceError, available, hero, a
           {{ item }}
         </VButton>
       </view>
-      <text data-marketing-demo="state" role="status" class="break-words text-xs">
+      <text data-marketing-demo="state" role="status" class="min-w-0 break-all text-xs">
         {{ diagnostic }}
       </text>
     </view>

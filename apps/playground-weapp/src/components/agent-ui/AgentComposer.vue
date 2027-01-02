@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'wevu'
+import { computed, nextTick, shallowRef } from 'wevu'
 import { agentSendIconStyle } from './agent-icons'
 import AgentPromptSuggestions from './AgentPromptSuggestions.vue'
 
@@ -7,6 +7,8 @@ import AgentPromptSuggestions from './AgentPromptSuggestions.vue'
 defineOptions({
   properties: {
     modelValue: { type: null, value: '' },
+    confirmHold: { type: null, value: null },
+    maxLength: { type: null, value: null },
   },
 })
 
@@ -14,8 +16,10 @@ const props = withDefaults(
   defineProps<{
     ariaLabel?: string
     busy?: boolean
+    confirmHold?: boolean
     disabled?: boolean
     fixed?: boolean
+    maxLength?: number
     modelValue?: string
     placeholder?: string
     suggestions?: string[]
@@ -39,6 +43,11 @@ const emit = defineEmits<{
 }>()
 
 const promptValue = computed(() => props.modelValue || '')
+const pendingInput = shallowRef<string | null>(null)
+const displayedValue = computed(() => pendingInput.value ?? promptValue.value)
+let inputRevision = 0
+const keepKeyboard = computed(() => props.confirmHold ?? true)
+const inputLimit = computed(() => props.maxLength ?? 500)
 const promptSuggestions = computed(() => Array.isArray(props.suggestions) ? props.suggestions : [])
 const canSubmit = computed(() => promptValue.value.trim().length > 0 && !props.busy && !props.disabled && !props.submitDisabled)
 const submitClass = computed(() => canSubmit.value
@@ -51,10 +60,17 @@ function submit(prompt = promptValue.value) {
   emit('submit', value)
 }
 
-function update(event: unknown) {
+async function update(event: unknown) {
   if (props.disabled) { return }
   const nativeEvent = event as { detail?: { value?: string }, target?: { value?: string } }
-  emit('update:modelValue', nativeEvent.detail?.value ?? nativeEvent.target?.value ?? '')
+  const value = nativeEvent.detail?.value ?? nativeEvent.target?.value ?? ''
+  const revision = ++inputRevision
+  // WeChat edits the native field first. Publish that value for one flush so
+  // rejecting the edit also writes the unchanged, accepted prompt back.
+  pendingInput.value = value
+  emit('update:modelValue', value)
+  await nextTick()
+  if (revision === inputRevision) { pendingInput.value = null }
 }
 </script>
 
@@ -67,19 +83,20 @@ function update(event: unknown) {
       @select="submit"
     />
 
-    <view class="agent-composer__shell box-border flex h-[62px] w-full min-w-0 items-center gap-2 overflow-hidden rounded-[18px] border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-2 shadow-[0_8px_28px_rgba(15,23,42,.1)]">
+    <view class="agent-composer__shell box-border flex h-[62px] w-full min-w-0 items-center gap-2 overflow-hidden rounded-[18px] border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] p-2 shadow-sm">
       <textarea
         class="box-border h-[42px] min-h-[42px] min-w-0 flex-1 overflow-hidden bg-transparent px-2 py-2 text-[13px] leading-[26px] text-[var(--varo-agent-foreground)]"
         :style="{ width: 'auto', height: '42px', minHeight: '42px' }"
         :aria-label="ariaLabel"
-        :value="promptValue"
+        :value="displayedValue"
+        :controlled="true"
         :disabled="disabled"
         :fixed="fixed"
         :placeholder="placeholder"
-        :maxlength="500"
+        :maxlength="inputLimit"
         :auto-height="false"
         confirm-type="send"
-        :confirm-hold="true"
+        :confirm-hold="keepKeyboard"
         @input="update"
         @confirm="submit()"
       />

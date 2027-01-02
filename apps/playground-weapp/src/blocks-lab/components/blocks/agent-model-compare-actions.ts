@@ -22,6 +22,7 @@ export function comparisonPanel(id: AgentCompareSide, state: AgentCompareState, 
   const cost = state.metrics?.cost
   return {
     id,
+    mark: id === 'left' ? 'A' : 'B',
     state,
     running,
     error,
@@ -32,6 +33,13 @@ export function comparisonPanel(id: AgentCompareSide, state: AgentCompareState, 
     stopLabel: `停止${state.label}`,
     retryLabel: `重试${state.label}`,
     statusLabel: running ? '处理中' : error ? '失败' : state.outcome === 'completed' ? '已完成' : state.outcome === 'cancelled' ? '已停止' : '就绪',
+    statusClass: running
+      ? 'bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]'
+      : error
+        ? 'bg-[var(--varo-ui-danger-soft)] text-[var(--varo-ui-danger-text)]'
+        : state.outcome === 'cancelled'
+          ? 'bg-[var(--varo-ui-surface-muted)] text-[var(--varo-ui-text-regular)]'
+          : 'bg-[var(--varo-ui-success-soft)] text-[var(--varo-ui-success-text)]',
     hasMessage: Boolean(message),
     latencyLabel: latency != null && Number.isFinite(latency) && latency >= 0 ? `应用测量耗时：${latency} ms` : '耗时：未提供',
     costLabel: cost && Number.isFinite(cost.amount) && cost.amount >= 0 && cost.currency.trim() ? `应用提供费用：${cost.amount} ${cost.currency}` : '费用：未提供',

@@ -1,0 +1,17 @@
+{
+  "name": "agent-task-center",
+  "type": "block",
+  "title": "Agent Task Center",
+  "description": "Review changes since a host timestamp, mark the summary as read and filter tasks in the Agent Inbox.",
+  "targets": ["h5", "weapp"],
+  "dependencies": [],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["blocks/agent-inbox", "components/agent-away-summary"],
+  "files": [
+    { "target": "h5", "from": "registry/blocks/agent-task-center/h5.vue", "to": "src/components/blocks/agent-task-center.vue" },
+    { "target": "h5", "from": "registry/blocks/agent-task-center/agent-task-center.types.ts", "to": "src/components/blocks/agent-task-center.types.ts" },
+    { "target": "weapp", "from": "registry/blocks/agent-task-center/weapp-vite.vue", "to": "src/components/blocks/agent-task-center.vue" },
+    { "target": "weapp", "from": "registry/blocks/agent-task-center/agent-task-center.types.ts", "to": "src/components/blocks/agent-task-center.types.ts" }
+  ],
+  "docs": "/ai/agent-task-center"
+}

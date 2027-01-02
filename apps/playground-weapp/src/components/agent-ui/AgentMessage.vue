@@ -55,29 +55,29 @@ const columnClass = computed(() =>
 )
 const bubbleClass = computed(() => {
   if (normalizedRole.value === 'user') {
-    return 'rounded-[16px_4px_16px_16px] border-[var(--varo-agent-primary)] bg-[var(--varo-agent-primary)] text-[var(--varo-agent-primary-foreground)]'
+    return 'rounded-[14px_4px_14px_14px] border-transparent bg-[var(--varo-agent-primary-soft)] text-[var(--varo-agent-foreground)]'
   }
   if (normalizedRole.value === 'system') {
     return 'rounded-[4px_16px_16px_16px] border-dashed border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface-strong)] text-[var(--varo-agent-foreground)]'
   }
-  return 'rounded-[4px_16px_16px_16px] border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)] text-[var(--varo-agent-foreground)]'
+  return 'rounded-[4px_14px_14px_14px] border-transparent bg-[var(--varo-agent-fill)] text-[var(--varo-agent-foreground)]'
 })
 </script>
 
 <template>
   <view class="agent-message box-border flex w-full min-w-0 max-w-full items-start gap-2.5 overflow-hidden" :class="[normalizedRole === 'user' && 'justify-end']" :data-role="normalizedRole">
-    <view v-if="normalizedRole !== 'user'" class="grid h-8 w-8 flex-none place-items-center rounded-[10px] bg-[var(--varo-agent-primary)] text-xs font-black text-[var(--varo-agent-primary-foreground)]" aria-hidden="true">
+    <view v-if="normalizedRole !== 'user'" class="grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-[var(--varo-agent-primary-soft)] text-xs font-bold text-[var(--varo-ui-primary-text)]" aria-hidden="true">
       <text>V</text>
     </view>
-    <view class="agent-message__column box-border grid min-w-0 max-w-[82%] gap-1" :class="columnClass">
-      <view v-if="normalizedLabel || normalizedTimestamp" class="flex w-full items-center justify-between gap-3 px-1 text-[11px] text-[var(--varo-agent-muted)]">
+    <view class="agent-message__column box-border grid min-w-0 max-w-[85%] grid-cols-1 gap-1" :class="columnClass">
+      <view v-if="normalizedLabel || normalizedTimestamp" class="flex w-full min-w-0 flex-wrap items-center justify-between gap-1 px-1 text-xs text-[var(--varo-agent-text)] [overflow-wrap:anywhere]">
         <text>{{ authorLabel }}</text>
         <text v-if="normalizedTimestamp">
           {{ normalizedTimestamp }}
         </text>
       </view>
       <view
-        class="box-border min-w-11 max-w-full overflow-hidden break-words border px-3.5 py-2.5 shadow-sm"
+        class="box-border min-w-11 max-w-full border px-3.5 py-2.5 text-sm leading-[22px] [overflow-wrap:anywhere]"
         :class="bubbleClass"
       >
         <AgentStream
@@ -91,7 +91,7 @@ const bubbleClass = computed(() => {
           @retry="emit('retry')"
         />
         <AgentMarkdown v-else-if="markdown" class="block w-full min-w-0 max-w-full overflow-hidden" :content="normalizedContent" final />
-        <text v-else class="agent-message__plain-text text-[13px] leading-6">
+        <text v-else class="agent-message__plain-text text-sm leading-[22px]">
           {{ normalizedContent }}
         </text>
       </view>

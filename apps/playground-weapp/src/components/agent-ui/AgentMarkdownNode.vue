@@ -22,7 +22,13 @@ const children = computed(() => (props.node.children ?? []).map((node, index) =>
 })))
 
 const hasChildren = computed(() => Boolean(props.node.children?.length))
-const richTextNodes = computed(() => toAgentRichTextNodes(props.node.children ?? []))
+// Render plain runs as native text. A rich-text host hides even a single text node from native readers.
+const plainText = computed(() => {
+  const parts = props.node.children
+  if (!parts?.length || parts.some(part => part.kind !== 'text')) { return null }
+  return parts.length === 1 ? parts[0]!.text ?? '' : parts.map(part => part.text).join('')
+})
+const richTextNodes = computed(() => plainText.value == null ? toAgentRichTextNodes(props.node.children ?? []) : undefined)
 
 function headingClass(level?: number) {
   if (level === 1) {
@@ -44,14 +50,20 @@ function headingClass(level?: number) {
   </text>
 
   <view v-else-if="node.kind === 'heading'" :class="headingClass(node.level)">
-    <rich-text v-if="richTextNodes" :nodes="richTextNodes" />
+    <text v-if="plainText != null">
+      {{ plainText }}
+    </text>
+    <rich-text v-else-if="richTextNodes" :nodes="richTextNodes" />
     <template v-else>
       <AgentMarkdownNode v-for="child in children" :key="child.key" :node="child.node" :node-key="child.key" @link="emit('link', $event)" />
     </template>
   </view>
 
   <view v-else-if="node.kind === 'paragraph'" class="my-1.5 leading-7">
-    <rich-text v-if="richTextNodes" :nodes="richTextNodes" />
+    <text v-if="plainText != null">
+      {{ plainText }}
+    </text>
+    <rich-text v-else-if="richTextNodes" :nodes="richTextNodes" />
     <template v-else>
       <AgentMarkdownNode v-for="child in children" :key="child.key" :node="child.node" :node-key="child.key" @link="emit('link', $event)" />
     </template>
@@ -112,7 +124,10 @@ function headingClass(level?: number) {
   </view>
 
   <view v-else-if="node.kind === 'table-cell'" class="min-w-32 flex-1 border-r border-[var(--varo-agent-border)] px-2.5 py-2 text-xs last:border-0" :class="[node.header && 'bg-[var(--varo-agent-surface-strong)] font-bold text-inherit']">
-    <rich-text v-if="richTextNodes" :nodes="richTextNodes" />
+    <text v-if="plainText != null">
+      {{ plainText }}
+    </text>
+    <rich-text v-else-if="richTextNodes" :nodes="richTextNodes" />
     <template v-else>
       <AgentMarkdownNode v-for="child in children" :key="child.key" :node="child.node" :node-key="child.key" @link="emit('link', $event)" />
     </template>

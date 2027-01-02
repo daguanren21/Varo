@@ -1,29 +1,38 @@
 <script setup lang="ts">
+import { onBeforeUnmount, watch } from 'wevu'
 import VButton from '../ui/v-button.vue'
 
-const props = defineProps<{
-  taskId: string
+const props = withDefaults(defineProps<{
+  actionKey: string
+  openText: string
+  openVariant?: 'outline' | 'ghost'
   openLabel: string
   retryLabel: string
   retryable: boolean
   disabled: boolean
-}>()
-const emit = defineEmits<{ request: [intent: { id: string, action: 'open' | 'retry' }] }>()
-const id = props.taskId
-function open() {
-  if (!props.disabled) { emit('request', { id, action: 'open' }) }
-}
-function retry() {
-  if (!props.disabled && props.retryable) { emit('request', { id, action: 'retry' }) }
+}>(), { openVariant: 'outline' })
+const emit = defineEmits<{ request: [intent: { key: string, action: 'open' | 'retry' }] }>()
+// Native setup can precede binding. Never retarget a queued tap to a replacement row.
+let key = ''
+watch(() => props.actionKey, (value) => {
+  if (!key && value) { key = value }
+}, { immediate: true, flush: 'sync' })
+let disposed = false
+onBeforeUnmount(() => { disposed = true })
+
+function request(action: 'open' | 'retry') {
+  if (disposed || !key || key !== props.actionKey || props.disabled) { return }
+  if (action === 'retry' && !props.retryable) { return }
+  emit('request', { key, action })
 }
 </script>
 
 <template>
-  <view class="flex flex-wrap gap-2">
-    <VButton variant="outline" tone="default" :aria-label="openLabel" :disabled="disabled" @click="open">
-      打开
+  <view class="flex min-w-0 flex-wrap justify-end gap-2 text-sm">
+    <VButton :variant="openVariant" tone="default" class-name="!min-h-10 !px-3" :aria-label="openLabel" :disabled="disabled" @click="request('open')">
+      {{ openText }}
     </VButton>
-    <VButton v-if="retryable" variant="outline" :aria-label="retryLabel" :disabled="disabled" @click="retry">
+    <VButton v-if="retryable" variant="outline" class-name="!min-h-10 !px-3" :aria-label="retryLabel" :disabled="disabled" @click="request('retry')">
       重试
     </VButton>
   </view>

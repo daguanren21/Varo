@@ -58,7 +58,7 @@ function cancel() {
 </script>
 
 <template>
-  <view class="agent-task-runner">
+  <view class="agent-task-runner" :class="disabled && 'is-disabled'">
     <AgentTaskList class="block w-full min-w-0 max-w-full overflow-hidden" :tasks="tasks" :title="title" />
 
     <view v-if="showControls" class="agent-task-runner__controls">
@@ -131,129 +131,109 @@ function cancel() {
 </template>
 
 <style>
-.agent-task-runner {
+.agent-task-runner,
+.agent-task-runner__controls,
+.agent-workspace-card__body,
+.agent-workspace-card__copy {
   display: grid;
-  gap: 10px;
-  overflow: hidden;
-}
-
-.agent-task-runner__controls {
-  overflow: hidden;
-  background: var(--varo-agent-surface, #fff);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 16px;
-}
-
-.agent-workspace-card__body {
-  display: grid;
-  padding: 8px 10px 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .agent-workspace-card__row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  min-height: 58px;
-  padding: 9px 10px;
-  border-radius: 12px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--varo-agent-primary-soft);
+  border-left: 3px solid var(--varo-ui-primary-text);
+  border-radius: 0 12px 12px 0;
 }
 
 .agent-workspace-card__row.is-failed {
-  background: var(--varo-agent-danger-soft, #fee2e2);
+  background: var(--varo-agent-danger-soft);
+  border-color: var(--varo-ui-danger-text);
 }
 
 .agent-workspace-card__copy {
-  display: grid;
   flex: 1;
   gap: 4px;
-  min-width: 0;
 }
 
 .agent-workspace-card__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--varo-agent-foreground);
 }
 
-.agent-workspace-card__detail,
-.agent-workspace-card__hint {
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--varo-agent-muted, #667085);
+.agent-workspace-card__detail {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--varo-agent-text);
+}
+
+.agent-workspace-card__hint,
+.agent-workspace-card__chip {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--varo-agent-text);
 }
 
 .agent-workspace-card__chip {
-  width: fit-content;
-  padding: 2px 7px;
-  font-size: 10px;
-  font-weight: 750;
-  line-height: 14px;
-  color: var(--varo-agent-muted, #667085);
-  background: var(--varo-agent-fill, #f1f5f9);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 999px;
+  font-weight: 500;
+  color: var(--varo-ui-primary-text);
 }
 
 .agent-workspace-card__row.is-failed .agent-workspace-card__chip {
-  color: var(--varo-agent-danger, #dc2626);
-  background: var(--varo-agent-danger-soft, #fee2e2);
-}
-
-.agent-workspace-card__row.is-waiting .agent-workspace-card__chip {
-  color: var(--varo-agent-primary, #0f766e);
-  background: var(--varo-agent-primary-soft, #ccfbf1);
+  color: var(--varo-ui-danger-text);
 }
 
 .agent-task-runner__cancel {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
-  padding: 8px 14px 10px;
-  border-top: 1px solid var(--varo-agent-border, #dbe3ea);
 }
 
 .agent-workspace-card__action {
-  position: relative;
-  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 40px;
   padding: 0 10px;
   margin: 0;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  color: var(--varo-agent-foreground, #172033);
+  color: var(--varo-ui-danger-text);
   background: transparent;
-  border: 0;
-  border-radius: 9px;
-}
-
-.agent-workspace-card__action::before {
-  position: absolute;
-  inset: -4px;
-  content: '';
+  border: 1px solid transparent;
+  border-radius: 10px;
 }
 
 .agent-workspace-card__action--primary {
-  color: var(--varo-agent-primary, #0f766e);
+  color: var(--varo-agent-primary-foreground);
+  background: var(--varo-agent-primary);
 }
 
-.agent-workspace-card__action--danger {
-  color: var(--varo-agent-danger, #dc2626);
+.agent-workspace-card__row.is-failed .agent-workspace-card__action {
+  color: var(--varo-agent-foreground);
+  background: var(--varo-agent-surface);
+  border-color: var(--varo-agent-border-strong);
 }
 
 .agent-workspace-card__action--pressed {
   opacity: 0.82;
+}
+
+.is-disabled .agent-workspace-card__action {
+  opacity: 0.55;
 }
 </style>
 

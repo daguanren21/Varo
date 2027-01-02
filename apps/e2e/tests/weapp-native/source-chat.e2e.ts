@@ -1,5 +1,5 @@
 import { expect } from 'e2e'
-import { classXPath, expectRoute, nativePlatforms, test } from './fixtures'
+import { classXPath, expectFitsWindow, expectRoute, nativePlatforms, test } from './fixtures'
 
 const stateXPath = '//*[@data-source-demo="state"]'
 const composerXPath = '//textarea[@placeholder="给 Agent 发送消息…"]'
@@ -7,14 +7,19 @@ const retrievalXPath = classXPath('agent-retrieval')
 const receiptsXPath = classXPath('agent-source-receipt')
 
 test.describe('native B2 Source Chat', { platforms: nativePlatforms }, () => {
-  test.beforeEach(async ({ miniProgram }) => {
+  test.beforeEach(async ({ miniProgram, screen }) => {
     await miniProgram.reLaunch('/pages/source-chat/index')
     await expectRoute(miniProgram, '/pages/source-chat/index')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.tap()
     await expect(miniProgram.locator(stateXPath)).toContainText('response=idle;')
   })
   test.afterEach(async ({ miniProgram }) => { expect(await miniProgram.errors()).toEqual([]) })
 
   test('source availability and connection require explicit scope selection', async ({ miniProgram, screen }) => {
+    await expectFitsWindow(miniProgram, stateXPath)
+    await expectFitsWindow(miniProgram, composerXPath)
     const state = miniProgram.locator(stateXPath)
     const input = miniProgram.locator(composerXPath)
     await expect(screen.getByRole('button', { name: '创建工单' })).toBeDisabled()

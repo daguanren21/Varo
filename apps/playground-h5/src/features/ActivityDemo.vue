@@ -4,6 +4,7 @@ import { computed, shallowRef } from 'vue'
 import { canRequestAgentActivityAction } from '../components/blocks/agent-activity-actions'
 import AgentActivityBlock from '../components/blocks/agent-activity.vue'
 import { VButton } from '../components/ui/button'
+import AgentScenario from './AgentScenario.vue'
 
 const items = shallowRef<AgentActivityTask[]>([])
 const disabled = shallowRef(false)
@@ -74,45 +75,44 @@ reset()
 </script>
 
 <template>
-  <section id="activity-demo" class="grid min-w-0 gap-4" aria-label="Activity task demo">
-    <header>
-      <h2 class="m-0 text-xl font-semibold">
-        Activity and task decisions
-      </h2>
-      <p>Deterministic local data only. No service, model or executor is connected. This page owns every transition; the Block emits requests only.</p>
-    </header>
-    <div class="flex flex-wrap gap-2">
-      <VButton variant="outline" @click="reset">
-        Reset activity
-      </VButton>
-      <VButton variant="outline" @click="disabled = !disabled">
-        {{ disabled ? 'Enable actions' : 'Disable actions' }}
-      </VButton>
-      <VButton variant="outline" @click="toggleStart">
-        {{ startAllowed ? 'Restrict start' : 'Allow start' }}
-      </VButton>
-      <VButton variant="outline" @click="toggleLocked">
-        {{ locked ? 'Unlock task' : 'Lock task' }}
-      </VButton>
-      <VButton variant="outline" @click="rejectNext = !rejectNext">
-        {{ rejectNext ? 'Accept next request' : 'Reject next request' }}
-      </VButton>
-      <VButton variant="outline" @click="items = []">
-        Clear activity
-      </VButton>
-    </div>
-    <div class="flex flex-wrap gap-2" aria-label="Local scenario controls">
-      <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('waiting')">
-        Require local approval
-      </VButton>
-      <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('failed')">
-        Mark local failure
-      </VButton>
-      <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('completed')">
-        Mark local complete
-      </VButton>
-    </div>
-    <output class="break-words text-xs" data-activity-demo="state" aria-live="polite">{{ diagnostic }}</output>
+  <section id="activity-demo" class="mx-auto box-border grid w-full max-w-3xl min-w-0 grid-cols-1 gap-3 p-3" aria-label="Activity task demo">
+    <AgentScenario title="Activity and task decisions" hint="Local tasks only. Use scenario settings to simulate outcomes.">
+      <p class="m-0">
+        Deterministic local data only. No service, model or executor is connected. This page owns every transition; the Block emits requests only.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <VButton variant="outline" @click="reset">
+          Reset activity
+        </VButton>
+        <VButton variant="outline" @click="disabled = !disabled">
+          {{ disabled ? 'Enable actions' : 'Disable actions' }}
+        </VButton>
+        <VButton variant="outline" @click="toggleStart">
+          {{ startAllowed ? 'Restrict start' : 'Allow start' }}
+        </VButton>
+        <VButton variant="outline" @click="toggleLocked">
+          {{ locked ? 'Unlock task' : 'Lock task' }}
+        </VButton>
+        <VButton variant="outline" @click="rejectNext = !rejectNext">
+          {{ rejectNext ? 'Accept next request' : 'Reject next request' }}
+        </VButton>
+        <VButton variant="outline" @click="items = []">
+          Clear activity
+        </VButton>
+      </div>
+      <div class="flex flex-wrap gap-2" aria-label="Local scenario controls">
+        <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('waiting')">
+          Require local approval
+        </VButton>
+        <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('failed')">
+          Mark local failure
+        </VButton>
+        <VButton variant="outline" :disabled="disabled || !draftRunning" @click="localOutcome('completed')">
+          Mark local complete
+        </VButton>
+      </div>
+      <output class="min-w-0 break-all rounded-lg bg-[var(--varo-ui-surface-muted)] p-3 font-mono text-xs leading-5 text-[var(--varo-ui-text-regular)]" data-activity-demo="state" aria-live="polite">{{ diagnostic }}</output>
+    </AgentScenario>
     <AgentActivityBlock :items="items" :disabled="disabled" title="Local task activity" @start="request('start', $event)" @approve="request('approve', $event)" @retry="request('retry', $event)" @cancel="request('cancel', $event)" />
   </section>
 </template>

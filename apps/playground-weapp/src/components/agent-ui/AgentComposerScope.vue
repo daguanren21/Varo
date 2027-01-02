@@ -131,9 +131,6 @@ const displaySources = computed(() => props.sources.map((source) => {
         </text>
       </view>
     </view>
-    <view v-else class="agent-workspace-card__empty">
-      <text>暂无来源</text>
-    </view>
 
     <view class="agent-composer-scope__meter">
       <view class="agent-workspace-card__row-main">
@@ -160,42 +157,48 @@ const displaySources = computed(() => props.sources.map((source) => {
 
 <style>
 .agent-composer-scope {
-  overflow: hidden;
-  color: var(--varo-agent-foreground, #172033);
-  background: var(--varo-agent-surface, #fff);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
-  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px;
+  color: var(--varo-agent-foreground);
+  overflow-wrap: anywhere;
+  background: var(--varo-agent-primary-soft);
+  border-left: 3px solid var(--varo-ui-primary-text);
+  border-radius: 0 12px 12px 0;
 }
 
 .agent-workspace-card__header {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  flex-basis: 100%;
+  gap: 8px;
+  align-items: center;
   justify-content: space-between;
-  min-height: 52px;
-  padding: 12px 14px 11px;
-  border-bottom: 1px solid var(--varo-agent-border, #dbe3ea);
+  min-width: 0;
 }
 
 .agent-workspace-card__heading {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
   min-width: 0;
 }
 
 .agent-workspace-card__title {
-  font-size: 13px;
-  font-weight: 760;
-  line-height: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--varo-ui-primary-text);
 }
 
 .agent-workspace-card__hint,
-.agent-workspace-card__count,
-.agent-workspace-card__detail,
-.agent-workspace-card__empty {
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--varo-agent-muted, #667085);
+.agent-workspace-card__count {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--varo-agent-text);
 }
 
 .agent-workspace-card__count {
@@ -205,26 +208,20 @@ const displaySources = computed(() => props.sources.map((source) => {
 
 .agent-workspace-card__body {
   display: grid;
-  padding: 8px 10px 10px;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
 }
 
 .agent-workspace-card__row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  min-height: 58px;
-  padding: 9px 10px;
-  border-radius: 12px;
-}
-
-.agent-workspace-card__row.is-connecting,
-.agent-workspace-card__row.is-enabled {
-  background: color-mix(in srgb, var(--varo-agent-primary-soft, #ccfbf1) 42%, transparent);
-}
-
-.agent-workspace-card__row.is-failed,
-.agent-workspace-card__row.is-unavailable {
-  background: var(--varo-agent-danger-soft, #fee2e2);
+  min-width: 0;
+  padding: 8px;
+  background: var(--varo-agent-surface);
+  border-radius: 10px;
 }
 
 .agent-workspace-card__mark {
@@ -262,117 +259,109 @@ const displaySources = computed(() => props.sources.map((source) => {
 .agent-workspace-card__copy {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   min-width: 0;
 }
 
 .agent-workspace-card__row-main {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: center;
   min-width: 0;
 }
 
 .agent-workspace-card__name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.agent-workspace-card__detail {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--varo-agent-text);
 }
 
 .agent-workspace-card__chip {
   flex: none;
   padding: 2px 7px;
-  font-size: 10px;
-  font-weight: 750;
-  line-height: 14px;
-  color: var(--varo-agent-muted, #667085);
-  background: var(--varo-agent-fill, #f1f5f9);
-  border: 1px solid var(--varo-agent-border, #dbe3ea);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--varo-agent-text);
+  background: var(--varo-agent-fill);
   border-radius: 999px;
 }
 
 .agent-workspace-card__row.is-available .agent-workspace-card__chip {
-  color: var(--varo-agent-success, #16a34a);
+  color: var(--varo-ui-success-text);
   background: var(--varo-agent-success-soft, #dcfce7);
 }
 
 .agent-workspace-card__row.is-connecting .agent-workspace-card__chip {
-  color: var(--varo-agent-primary, #0f766e);
+  color: var(--varo-ui-primary-text);
   background: var(--varo-agent-primary-soft, #ccfbf1);
 }
 
 .agent-workspace-card__row.is-unavailable .agent-workspace-card__chip {
-  color: var(--varo-agent-danger, #dc2626);
+  color: var(--varo-ui-danger-text);
   background: var(--varo-agent-danger-soft, #fee2e2);
 }
 
-.agent-workspace-card__empty {
-  display: grid;
-  place-items: center;
-  min-height: 72px;
-  padding: 12px;
-}
-
 .agent-workspace-card__action {
-  position: relative;
-  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 40px;
   padding: 0 10px;
   margin: 0;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  color: var(--varo-agent-foreground, #172033);
+  color: var(--varo-agent-text);
   background: transparent;
-  border: 0;
-  border-radius: 9px;
-}
-
-.agent-workspace-card__action::before {
-  position: absolute;
-  inset: -4px;
-  content: '';
+  border: 1px solid transparent;
+  border-radius: 10px;
 }
 
 .agent-workspace-card__action--primary {
-  color: var(--varo-agent-primary, #0f766e);
+  color: var(--varo-ui-primary-text);
 }
 
 .agent-workspace-card__action--pressed {
-  background: var(--varo-agent-fill, #f1f5f9);
+  background: var(--varo-agent-fill);
 }
 
 .agent-workspace-card__action--disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .agent-composer-scope__meter {
-  display: grid;
+  display: flex;
+  flex: 1;
   gap: 8px;
-  padding: 10px 14px 12px;
-  border-top: 1px solid var(--varo-agent-border, #dbe3ea);
+  align-items: center;
+  min-width: 0;
 }
 
 .agent-composer-scope__usage {
-  font-size: 11px;
-  font-weight: 760;
+  font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--varo-agent-primary, #0f766e);
+  line-height: 18px;
+  color: var(--varo-ui-primary-text);
 }
 
 .agent-composer-scope__track {
-  height: 6px;
+  flex: 1;
+  height: 4px;
   overflow: hidden;
-  background: var(--varo-agent-fill, #f1f5f9);
+  background: var(--varo-agent-surface);
   border-radius: 999px;
 }
 

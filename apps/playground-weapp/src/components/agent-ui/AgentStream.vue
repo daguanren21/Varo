@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { AgentStreamStatus } from './types'
 import type { ClassValue } from '../../lib/cn'
+import type { AgentStreamStatus } from './types'
 import { computed } from 'wevu'
 import { cn } from '../../lib/cn'
 import AgentMarkdown from './AgentMarkdown.vue'
@@ -51,9 +51,11 @@ const statusNotice = computed(() => agentStreamNotice(props.status))
     <text v-if="statusNotice" class="mt-2 block text-xs text-[var(--varo-agent-muted)]" role="status">
       {{ statusNotice }}
     </text>
-    <view v-if="status === 'failed'" class="mt-2.5 flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-[var(--varo-agent-danger-soft)] px-3 py-2.5 text-xs text-[var(--varo-agent-danger)]" role="alert">
-      <text>{{ error || '生成失败，请重试' }}</text>
-      <button v-if="retryable" class="agent-native-button inline-flex min-h-9 min-w-[54px] items-center justify-center rounded-lg border border-[var(--varo-agent-danger)] bg-[var(--varo-agent-surface)] px-2.5 text-xs font-semibold text-[var(--varo-agent-danger)]" type="button" @click="retryable && emit('retry')">
+    <view v-if="status === 'failed'" class="mt-2.5 flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-[var(--varo-agent-danger-soft)] px-3 py-2.5 text-xs text-[var(--varo-agent-danger)]" role="alert" aria-role="alert">
+      <text class="min-w-0 flex-1 break-all">
+        {{ error || '生成失败，请重试' }}
+      </text>
+      <button v-if="retryable" class="agent-native-button inline-flex min-h-9 min-w-[54px] shrink-0 items-center justify-center rounded-lg border border-[var(--varo-agent-danger)] bg-[var(--varo-agent-surface)] px-2.5 text-xs font-semibold text-[var(--varo-agent-danger)]" type="button" @click="retryable && emit('retry')">
         重试
       </button>
     </view>

@@ -3,7 +3,7 @@ import type { AgentActivityAction, AgentActivityTask } from './agent-activity-ac
 import { computed } from 'vue'
 import { AgentActivity } from '../agent-ui/advanced'
 import { VButton } from '../ui/button'
-import { agentActivityActionLabels, agentActivityActions, canRequestAgentActivityAction } from './agent-activity-actions'
+import { agentActivityRows, canRequestAgentActivityAction } from './agent-activity-actions'
 
 const props = withDefaults(defineProps<{
   items: AgentActivityTask[]
@@ -23,16 +23,7 @@ const emit = defineEmits<{
   cancel: [item: AgentActivityTask]
 }>()
 
-const rows = computed(() => props.items.map(item => ({
-  id: item.id,
-  title: item.title,
-  actions: agentActivityActions[item.status].map(action => ({
-    action,
-    label: agentActivityActionLabels[action],
-    ariaLabel: `${agentActivityActionLabels[action]} ${item.title}`,
-    disabled: !canRequestAgentActivityAction(item, action, props.disabled),
-  })),
-})))
+const rows = computed(() => agentActivityRows(props.items, props.disabled))
 
 function request(id: string, action: AgentActivityAction) {
   const item = props.items.find(candidate => candidate.id === id)
@@ -47,22 +38,42 @@ function request(id: string, action: AgentActivityAction) {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3" :aria-label="title">
+  <section class="grid min-w-0 grid-cols-1 gap-3 text-[var(--varo-agent-foreground)] [overflow-wrap:anywhere]" :aria-label="title">
     <AgentActivity :items="items" :title="title" />
-    <p v-if="!items.length" class="m-0 text-sm text-[var(--varo-agent-muted)]" role="status">
+    <p v-if="!items.length" class="m-0 p-3 text-center text-sm leading-[22px] text-[var(--varo-agent-muted)]" role="status">
       {{ emptyText }}
     </p>
-    <ul v-else class="m-0 grid list-none gap-3 p-0" aria-label="Task actions">
-      <li v-for="row in rows" :key="row.id" class="flex min-w-0 flex-wrap items-center justify-between gap-2" :data-activity-task="row.id">
-        <span class="min-w-0 break-words text-sm font-medium">{{ row.title }}</span>
-        <div v-if="row.actions.length" class="flex flex-wrap gap-2">
-          <VButton v-for="action in row.actions" :key="action.action" variant="outline" :aria-label="action.ariaLabel" :disabled="action.disabled" @click="request(row.id, action.action)">
-            {{ action.label }}
-          </VButton>
-        </div>
-        <span v-else class="text-xs text-[var(--varo-agent-muted)]">No actions available</span>
-      </li>
-    </ul>
+    <div v-else class="min-w-0 overflow-hidden rounded-[var(--varo-agent-radius)] border border-[var(--varo-agent-border)] bg-[var(--varo-agent-surface)]">
+      <header class="flex items-center justify-between gap-2 p-3">
+        <strong class="text-base font-semibold">Task actions</strong>
+        <span class="rounded-full bg-[var(--varo-agent-primary-soft)] px-2.5 py-1 text-xs leading-[18px] text-[var(--varo-ui-primary-text)] tabular-nums">{{ rows.length }}</span>
+      </header>
+      <ul class="m-0 grid min-w-0 list-none grid-cols-1 p-0" aria-label="Task actions">
+        <li
+          v-for="row in rows"
+          :key="row.id"
+          class="flex min-w-0 flex-wrap items-center gap-2 border-t border-[var(--varo-agent-border)] p-3"
+          :class="row.rowClass"
+          :data-activity-task="row.id"
+        >
+          <span class="min-w-0 text-base leading-[22px] font-semibold">{{ row.title }}</span>
+          <div v-if="row.actions.length" class="ml-auto flex max-w-full flex-wrap justify-end gap-2 text-sm">
+            <VButton
+              v-for="action in row.actions"
+              :key="action.action"
+              :variant="action.variant"
+              :color="action.color"
+              :aria-label="action.ariaLabel"
+              :disabled="action.disabled"
+              @click="request(row.id, action.action)"
+            >
+              {{ action.label }}
+            </VButton>
+          </div>
+          <span v-else class="ml-auto text-xs leading-[18px] text-[var(--varo-agent-muted)]">No actions available</span>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 

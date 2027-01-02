@@ -274,7 +274,16 @@ async function checkChatPayload(consumerRoot, cli) {
     assert(installed.includes(`src/components/agent-ui/${target === 'h5' ? 'conversation.ts' : 'AgentEventRenderer.vue'}`))
     assert(!installed.includes('src/components/agent-ui/index.ts'), 'Minimal chat must not pull in the suite barrel')
     assert(!installed.some(path => path.startsWith('src/components/agent-a2ui/')), 'Ordinary AgentChat must not install A2UI')
-    assert.deepEqual(installed.filter(path => /advanced|workspace|(?:^|[/-])rag|AgentRag|file-?diff|fine-?tune|supplemental/i.test(path)), [], 'Minimal chat includes unrelated Agent units')
+    assert.deepEqual(installed.filter(path => /advanced|workspace|(?:^|[/-])rag|AgentRag|file-?diff|fine-?tune|supplemental|DecisionCard|ContextMeter|RunControls|MessageQueue|SlashCommands|VoiceNote|RunTree|Checkpoint|AwaySummary|ArtifactReview|MemoryPanel|GenerativeUI/i.test(path)), [], 'Minimal chat includes unrelated Agent units')
+
+    const suite = await project(consumerRoot, `agent-suite-${target}`)
+    run(process.execPath, [cli, 'add', '--target', target, 'components/agent-ui', 'blocks/agent-task-center', 'blocks/agent-side-question', 'blocks/agent-artifact-workspace'], suite)
+    for (const component of ['AgentContextMeter', 'AgentMessageQueue', 'AgentRunControls', 'AgentSlashCommands', 'AgentDecisionCard', 'AgentVoiceNote', 'AgentRunTree', 'AgentCheckpoint', 'AgentAwaySummary', 'AgentArtifactReview', 'AgentMemoryPanel', 'AgentGenerativeUI']) {
+      assert((await stat(resolve(suite, `src/components/agent-ui/${component}.vue`))).isFile())
+    }
+    for (const block of ['agent-inbox', 'agent-task-center', 'agent-artifact-workspace', 'agent-side-question']) {
+      assert((await stat(resolve(suite, `src/components/blocks/${block}.vue`))).isFile())
+    }
   }
 }
 

@@ -1,0 +1,20 @@
+{
+  "name": "agent-run-controls",
+  "type": "component",
+  "title": "Agent Run Controls",
+  "description": "Controlled message queue and stop, retry, queue, and interrupt actions for application-owned runs.",
+  "targets": ["h5", "weapp"],
+  "dependencies": ["@tanstack/ai-client@^1.6.0"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-run-controls/agent-message-queue.h5.vue", "to": "src/components/agent-ui/AgentMessageQueue.vue" },
+    { "target": "h5", "from": "registry/components/agent-run-controls/h5.vue", "to": "src/components/agent-ui/AgentRunControls.vue" },
+    { "target": "h5", "from": "registry/components/agent-run-controls/agent-run-controls.types.ts", "to": "src/components/agent-ui/agent-run-controls.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-run-controls/agent-message-queue.weapp-vite.vue", "to": "src/components/agent-ui/AgentMessageQueue.vue" },
+    { "target": "weapp", "from": "registry/components/agent-run-controls/agent-queue-row.weapp-vite.vue", "to": "src/components/agent-ui/agent-queue-row.vue" },
+    { "target": "weapp", "from": "registry/components/agent-run-controls/weapp-vite.vue", "to": "src/components/agent-ui/AgentRunControls.vue" },
+    { "target": "weapp", "from": "registry/components/agent-run-controls/agent-run-controls.types.ts", "to": "src/components/agent-ui/agent-run-controls.types.ts" }
+  ],
+  "docs": "/ai/agent-run-controls"
+}

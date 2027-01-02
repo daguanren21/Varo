@@ -216,7 +216,9 @@ The native suite uses `@weapp-vite/miniprogram-automator`. Headless is not a WeC
 
 The native-slot configuration above uses WeChat's default attached setup. It does not establish created-setup or other-profile runtime support. Browser previews and compiled artifacts do not establish IDE/device behavior or final native visuals. Same-origin previews execute trusted artifacts and are not security sandboxes.
 
-`pnpm test:e2e:devtools` requires authenticated WeChat DevTools, its automation port, and a valid local AppID. Other native hosts require their vendor IDEs, SDKs, toolchains, and signing. Supply real credentials; compilation and artifact checks do not replace simulator or device validation.
+`pnpm test:e2e:devtools` requires authenticated WeChat DevTools and a valid local AppID. Run `pnpm --filter @varo/playground-weapp build`, open `apps/playground-weapp/devtools/build` with the DevTools `cli auto` command, and set `WECHAT_AUTOMATION_ENDPOINT` to the corresponding local WebSocket URL (for example, `ws://127.0.0.1:9422`). Ensure the IDE has compiled the latest artifacts. Tests verify project identity and reset the page stack with `reLaunch` without forcing recompilation or clearing application storage.
+
+Other native hosts require their vendor IDEs, SDKs, toolchains, and signing. Supply real credentials; compilation and artifact checks do not replace simulator or device validation.
 
 `pnpm check:full` checks source projections and architecture, then runs repoctl's basic checks and build, structural contracts, runner negative controls, real E2E, isolated consumers, and native profile artifact checks. Missing host prerequisites do not count as passing.
 

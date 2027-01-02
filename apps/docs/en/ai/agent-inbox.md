@@ -1,66 +1,62 @@
 # Agent Inbox Block
 
-Filter application-owned tasks and request open or retry by task ID in native Wevu. The application owns task state, permissions, execution, and persistence. The Block neither runs tasks nor changes their state when it emits a request.
+Filter tasks, review approvals and request retries in Vue H5 or Wevu mini programs. Your application owns task snapshots, permissions and results. Opening an approval neither grants permission nor executes an action.
 
 ## Installation
 
+Choose one target, then install the npm dependencies reported by the CLI. No Agent SDK or other Agent unit is required.
+
 ```bash
+pnpm dlx @varo-ui/cli add --target h5 blocks/agent-inbox
 pnpm dlx @varo-ui/cli add --target weapp blocks/agent-inbox
 ```
 
-This installs `src/components/blocks/agent-inbox.vue` and `src/components/blocks/agent-inbox.types.ts`, plus `VCard`, `VButton`, and their base-theme dependency. Install npm dependencies reported by the CLI separately. No Agent SDK or other Agent source unit is required. The manifest supports only the native `weapp` target.
+Both targets install `src/components/blocks/agent-inbox.vue` and `agent-inbox.types.ts`, plus `VCard`, `VButton` and their theme. H5 source imports dependency styles. For mini programs, follow [Wevu Registry](/en/guide/shadcn-mode) to configure `weapp.styles` for `app.vue` with `varo.css` first. Do not import global styles into local WXSS. In WeChat, set `weapp.vue.template.nativeSlotContext: true` and `scopedSlotsRequireProps: true` and retain default attached setup.
 
-Follow [Wevu Registry](/en/guide/shadcn-mode) to load the base theme and component styles globally into `app.vue` through `weapp.styles`, with `varo.css` first. Do not import them into the Block's local WXSS. In the WeChat target, use `weapp.vue.template.nativeSlotContext: true` and `scopedSlotsRequireProps: true` with default attached setup for controls in the card slot.
+## API and filtering
 
-## Controlled tasks and filters
+- `tasks`: required `readonly AgentInboxTask[]`. Each row needs a stable, unique `id`, a distinguishable `title` and a `status`. Optional fields: `summary`, `detail`, `retryable` and `disabled`.
+- `title`: defaults to `任务收件箱` (Task inbox). `disabled` blocks task actions, not filtering. A task's own `disabled` flag locks just that row.
+- `filter?: InboxFilter`: one of `all`, `pending`, `running`, `failed` or `completed`. Omit it for local filtering starting at `all`. When supplied, the selection changes only when your application updates the prop.
+- `@update:filter(filter: InboxFilter)`: emitted in either mode when the user selects a different filter. Selecting the active filter does nothing.
+- `pendingIds?: readonly string[]`: pass in-flight task IDs via `:pending-ids`. This locks Open, Review approval and Retry only for those rows, without changing status, counts or filters. Add each ID when its request starts and remove it when the request settles.
+- `@open`: emits only the task ID. `needs-approval` rows show `查看审批` (Review approval); other rows show `打开` (Open). No grant event is emitted.
+- `@retry`: emits only the task ID. Retry appears only for `status === 'failed'` and `retryable === true`. Before emitting, the Block checks the latest visible task and disabled state. It never transitions tasks itself.
 
-| Prop       | Type                        | Use                                                                                 |
-| ---------- | --------------------------- | ----------------------------------------------------------------------------------- |
-| `tasks`    | `readonly AgentInboxTask[]` | Required. The current application snapshot. Every task needs a stable, unique `id`. |
-| `title`    | `string`                    | Optional, defaults to `任务收件箱` (Task inbox).                                    |
-| `disabled` | `boolean`                   | Optional, defaults to `false`. Disables task actions, not local filtering.          |
+Pending (`待处理`) includes `queued`, `needs-input` and `needs-approval`, independently of `pendingIds`. Running, Failed and Completed match `running`, `failed` and `completed`; `cancelled` appears only under All. The five counts describe the whole snapshot, including disabled tasks. Filtering preserves order. An empty snapshot displays `暂无任务` (No tasks); a filter with no matches displays `当前筛选下暂无任务` (No matching tasks).
 
-Tasks also have a `title` and `status`, plus optional `detail`, `retryable`, and `disabled`. Use distinguishable titles so the accessible names of the Open and Retry buttons identify the task.
+## Review-only example
 
-| Status        | Visible row label        | Filter other than All (`全部`) |
-| ------------- | ------------------------ | ------------------------------ |
-| `queued`      | 已排队 (Queued)          | 待处理 (Pending)               |
-| `needs-input` | 待补充信息 (Needs input) | 待处理 (Pending)               |
-| `running`     | 运行中 (Running)         | 运行中 (Running)               |
-| `failed`      | 失败 (Failed)            | 失败 (Failed)                  |
-| `completed`   | 已完成 (Completed)       | 已完成 (Completed)             |
-| `cancelled`   | 已取消 (Cancelled)       | None                           |
-
-All is selected initially. The five counts always describe the whole snapshot, including disabled tasks, and filtering preserves the original row order. With a nonempty snapshot and no filter matches, the Block displays `当前筛选下暂无任务` (No tasks match this filter). With `[]`, it displays `暂无任务` (No tasks) and all counts are zero.
-
-## Events and example
-
-- `open`: Any enabled task can request open, regardless of state.
-- `retry`: The button is shown only when `status === 'failed'` and `retryable === true`. Global or per-task disabling prevents activation.
-
-Each event carries a single string task ID. Before emitting, the Block checks the task by ID against the latest snapshot and confirms the action is still eligible. The example records requests without executing them. A production host must check permissions and supply a new snapshot when task state changes.
+This H5 page under `src/` records requests without executing tasks. In Wevu, import `ref` from `wevu` and replace `p` with `text`. In production, recheck permissions before acting and supply a new snapshot only after receiving a result.
 
 ```vue
 <script setup lang="ts">
-import type { AgentInboxTask } from '@/components/blocks/agent-inbox.types'
-import { ref } from 'wevu'
-import AgentInbox from '@/components/blocks/agent-inbox.vue'
+import type { AgentInboxTask, InboxFilter } from './components/blocks/agent-inbox.types'
+import { ref } from 'vue'
+import AgentInbox from './components/blocks/agent-inbox.vue'
 
 const tasks: readonly AgentInboxTask[] = [
-  { id: 'outline', title: 'Draft report outline', status: 'queued' },
-  { id: 'summary', title: 'Summarize local sources', status: 'failed', retryable: true },
+  { id: 'publish', title: 'Share report', status: 'needs-approval', summary: 'Recipients: reviewers', detail: 'Scope: report body' },
+  { id: 'sources', title: 'Collect sources', status: 'failed', retryable: true },
 ]
-const lastRequest = ref('')
+const filter = ref<InboxFilter>('all')
+const message = ref('')
 
-function recordRequest(action: 'open' | 'retry', id: string) {
-  lastRequest.value = `${action}: ${id}`
+function record(action: 'open' | 'retry', id: string) {
+  const task = tasks.find(item => item.id === id)
+  if (!task || task.disabled) { return }
+  if (action === 'open') { message.value = task.detail || task.title }
+  else if (task.status === 'failed' && task.retryable) { message.value = `Retry requested: ${task.title}` }
 }
 </script>
 
 <template>
-  <AgentInbox :tasks="tasks" @open="recordRequest('open', $event)" @retry="recordRequest('retry', $event)" />
-  <text v-if="lastRequest">
-    {{ lastRequest }}
-  </text>
+  <AgentInbox
+    :tasks="tasks" :filter="filter" @update:filter="filter = $event"
+    @open="record('open', $event)" @retry="record('retry', $event)"
+  />
+  <p v-if="message" role="status">
+    {{ message }}
+  </p>
 </template>
 ```

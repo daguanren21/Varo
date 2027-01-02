@@ -87,6 +87,10 @@
       "root": "blocks-lab",
       "pages": [
         "model-compare/index",
+        "agent-console/index",
+        "agent-runs/index",
+        "agent-voice/index",
+        "agent-side-question/index",
         "operations/index",
         "data-workspace/index",
         "retail/index",
@@ -94,6 +98,10 @@
         "marketing/index",
         "attachments/index"
       ]
+    },
+    {
+      "root": "agent-studio",
+      "pages": ["artifacts/index", "memory/index", "generative/index"]
     },
     {
       "root": "docs-preview",

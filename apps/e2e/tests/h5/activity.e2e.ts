@@ -2,9 +2,12 @@ import { expect } from 'e2e'
 import { test } from '../../engines/web'
 
 test.describe('H5 B2 Activity Block', { platforms: ['h5'] }, () => {
-  test.beforeEach(async ({ app, browser }) => {
+  test.beforeEach(async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 375, height: 812 })
     await app.open('/?demo=activity')
+    const settings = screen.getByRole('button', { name: '场景设置', exact: true })
+    await expect(settings).toBeEnabled()
+    await settings.click()
   })
   test.afterEach(async ({ webRuntime }) => {
     const diagnostics = await webRuntime.diagnostics()

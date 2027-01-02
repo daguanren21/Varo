@@ -1,0 +1,17 @@
+{
+  "name": "agent-checkpoint",
+  "type": "component",
+  "title": "Agent Checkpoint",
+  "description": "Preview ordered checkpoint summaries and request a revision-specific restore after confirmation. The application owns recovery.",
+  "targets": ["h5", "weapp"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "registryDependencies": ["components/button", "themes/agent"],
+  "files": [
+    { "target": "h5", "from": "registry/components/agent-checkpoint/h5.vue", "to": "src/components/agent-ui/AgentCheckpoint.vue" },
+    { "target": "h5", "from": "registry/components/agent-checkpoint/agent-checkpoint.types.ts", "to": "src/components/agent-ui/agent-checkpoint.types.ts" },
+    { "target": "weapp", "from": "registry/components/agent-checkpoint/weapp-vite.vue", "to": "src/components/agent-ui/AgentCheckpoint.vue" },
+    { "target": "weapp", "from": "registry/components/agent-checkpoint/agent-checkpoint-row.weapp-vite.vue", "to": "src/components/agent-ui/agent-checkpoint-row.vue" },
+    { "target": "weapp", "from": "registry/components/agent-checkpoint/agent-checkpoint.types.ts", "to": "src/components/agent-ui/agent-checkpoint.types.ts" }
+  ],
+  "docs": "/ai/agent-checkpoint"
+}

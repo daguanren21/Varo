@@ -212,7 +212,9 @@ Headless 使用官方 `@weapp-vite/miniprogram-automator`。[Launcher 回归](ht
 
 编译产物检查、glass-easel 浏览器预览和 headless E2E 不能替代微信 IDE 或真机验收，也不扩展 manifest 的 profile 准入。Headless 不提供真实像素、键盘或触摸几何，也不能完整观察 `rich-text`。文本断言须读取渲染树，不能用页面状态代替结果。
 
-`pnpm test:e2e:devtools` 需要已登录的微信开发者工具、automation 端口和有效的本地 AppID。微信专属能力、网络流式能力、性能、视觉与可访问性须在对应宿主和设备验证。其他 profile 需各自的 IDE、SDK 与设备；Donut 还需原生工具链和签名。使用真实凭据，不生成虚假 AppID 或证书。
+`pnpm test:e2e:devtools` 需要已登录的微信开发者工具和有效的本地 AppID。先运行 `pnpm --filter @varo/playground-weapp build`，用开发者工具的 `cli auto` 打开 `apps/playground-weapp/devtools/build`，将 `WECHAT_AUTOMATION_ENDPOINT` 设为对应的本地 WebSocket 地址（例如 `ws://127.0.0.1:9422`）。确保 IDE 已编译最新产物；测试会校验项目身份并通过 `reLaunch` 重置页面栈，不强制重编译或清空应用存储。
+
+微信专属能力、网络流式能力、性能、视觉与可访问性须在对应宿主和设备验证。其他 profile 需各自的 IDE、SDK 与设备；Donut 还需原生工具链和签名。使用真实凭据，不生成虚假 AppID 或证书。
 
 `pnpm check:full` 先检查源投影与架构，再运行 repoctl 基础检查和构建、结构契约、runner 反例、真实 E2E、独立消费者和原生 profile 产物验证。缺少宿主前置条件不能算通过。
 

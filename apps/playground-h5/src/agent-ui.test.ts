@@ -5,7 +5,7 @@ import { ChatClient, stream } from '@tanstack/ai-client'
 import { toolDefinition } from '@tanstack/ai/client'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { AgentApproval, AgentComposer, AgentConversation, AgentEventRenderer, AgentFileDiff, AgentMarkdown, AgentThinking } from './components/agent-ui'
+import { AgentApproval, AgentComposer, AgentConversation, AgentEventRenderer, AgentFileDiff, AgentMarkdown, AgentResponseActions, AgentThinking } from './components/agent-ui'
 import { agentConversationHistory } from './components/agent-ui/presentation'
 import AgentChat from './components/blocks/agent-chat.vue'
 
@@ -251,6 +251,83 @@ describe('H5 Agent UI', () => {
     finally { wrapper.unmount() }
   })
 
+  it('never displays nested tool payloads, including after the interrupt leaves live state', () => {
+    const snapshot = chatSnapshot({ messages: [{ id: 'parent', role: 'assistant', parts: [
+      { type: 'subagent', subagent: { id: 'child', name: '核验来源', status: 'finished', messages: [
+        { id: 'nested', role: 'assistant', parts: [
+          { type: 'tool-call', id: 'lookup', name: 'lookup', arguments: '{"account":"private-input"}', state: 'complete', output: 'private-result' },
+        ] },
+      ] } },
+    ] }] })
+    const active = mount(AgentEventRenderer, { props: { snapshot } })
+    const history = mount(AgentConversation, { props: { messages: snapshot.messages } })
+    try {
+      for (const view of [active, history]) {
+        expect(view.text()).toContain('子 Agent：核验来源 · 已完成')
+        expect(view.html()).not.toMatch(/private-input|private-result/)
+      }
+    }
+    finally { active.unmount(); history.unmount() }
+  })
+
+  it('shows the supplied warning and honors an uncontrolled choice until the host controls it', async () => {
+    const choices = [{ value: 'a', label: '草稿' }, { value: 'b', label: '归档' }]
+    const wrapper = mount(AgentApproval, { props: { title: '保存', warning: '归档不可撤销', defaultValue: 'a', choices } })
+    try {
+      expect(wrapper.get('[role="alert"]').text()).toBe('归档不可撤销')
+      const approve = wrapper.get('.agent-approval__approve')
+      await approve.trigger('click')
+      await wrapper.get('input[value="b"]').setValue()
+      await approve.trigger('click')
+      expect(wrapper.emitted('approve')).toEqual([['a'], ['b']])
+      await wrapper.setProps({ value: '' })
+      expect(approve.attributes('disabled')).toBeDefined()
+    }
+    finally { wrapper.unmount() }
+  })
+
+  it('reports clipboard denial without a false success and allows retry', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('denied')).mockResolvedValueOnce(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const wrapper = mount(AgentResponseActions, { props: { content: '已核对' } })
+    try {
+      const copy = wrapper.get('[aria-label="复制回答"]')
+      await copy.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('[role="status"]').text()).toContain('复制失败')
+      expect(wrapper.emitted('copy')).toBeUndefined()
+      await copy.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.emitted('copy')).toEqual([[]])
+      expect(wrapper.get('[role="status"]').text()).toBe('已复制')
+    }
+    finally { wrapper.unmount(); vi.unstubAllGlobals() }
+  })
+
+  it('prevents confirmation when a controlled choice is revoked', async () => {
+    const publish = { label: '发布', value: 'publish' }
+    const draft = { label: '草稿', value: 'draft' }
+    const wrapper = mount(AgentApproval, { props: { title: '文档', choices: [publish, draft], value: 'publish' } })
+    try {
+      const confirm = wrapper.get<HTMLButtonElement>('.agent-approval__approve')
+      expect(confirm.element.disabled).toBe(false)
+      await wrapper.get('input[value="draft"]').setValue()
+      expect(wrapper.emitted('update:value')).toEqual([['draft']])
+      expect(wrapper.get<HTMLInputElement>('input[value="publish"]').element.checked).toBe(true)
+      expect(wrapper.get<HTMLInputElement>('input[value="draft"]').element.checked).toBe(false)
+      for (const choices of [[{ ...publish, disabled: true }, draft], [draft], []]) {
+        await wrapper.setProps({ choices })
+        expect(confirm.element.disabled).toBe(true)
+        await confirm.trigger('click')
+      }
+      expect(wrapper.emitted('approve')).toBeUndefined()
+      await wrapper.setProps({ choices: [draft], value: 'draft' })
+      await confirm.trigger('click')
+      expect(wrapper.emitted('approve')).toEqual([['draft']])
+    }
+    finally { wrapper.unmount() }
+  })
+
   it('lists multiple approvals and forwards guarded interrupt recovery without generation retry', async () => {
     const first = approvalInterrupt('a')
     const second = approvalInterrupt('b')
@@ -287,6 +364,9 @@ describe('H5 Agent UI', () => {
       expect(wrapper.text()).toContain('审批状态冲突')
       expect(wrapper.text()).toContain('恢复请求未送达')
       expect(wrapper.text()).not.toContain('生成失败，请重试')
+      expect(wrapper.text()).not.toContain('重试中断')
+      expect(wrapper.text()).toContain('取消中断')
+      await wrapper.setProps({ snapshot: chatSnapshot({ ...snapshot, interruptState: { ...snapshot.interruptState, interrupts: [first, second] } }) })
       const retry = wrapper.findAll('button').find(button => button.text() === '重试中断')!
       const cancel = wrapper.findAll('button').find(button => button.text() === '取消中断')!
       const staleRetry = retry.element

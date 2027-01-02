@@ -3,6 +3,7 @@
 import type { AgentInboxTask } from './components/blocks/agent-inbox.types'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import AgentInboxActions from './components/blocks/agent-inbox-actions.vue'
 import AgentInbox from './components/blocks/agent-inbox.vue'
 import VButton from './components/ui/v-button.vue'
 
@@ -36,7 +37,7 @@ describe('native Agent Inbox', () => {
       expect(wrapper.get(`[data-status="${status}"] [aria-label="状态：${label}"]`).text()).toBe(label)
     }
     expect(wrapper.get(button('全部 (6)')).attributes('aria-pressed')).toBe('true')
-    expect(wrapper.get(button('全部 (6)')).text()).toBe('全部 (6)')
+    expect(wrapper.get(button('全部 (6)')).text()).toMatch(/全部\s*6$/)
     await wrapper.get(button('待处理 (2)')).trigger('click')
     expect(ids()).toEqual(['needs-input', 'queued'])
     expect(wrapper.get(button('待处理 (2)')).attributes('aria-pressed')).toBe('true')
@@ -54,6 +55,93 @@ describe('native Agent Inbox', () => {
     await wrapper.setProps({ tasks: [] })
     expect(wrapper.get('[role="status"]').text()).toBe('暂无任务')
     expect(wrapper.find(button('全部 (0)')).exists()).toBe(true)
+  })
+
+  it('waits for a controlled filter and locks only pending task actions, including delayed taps', async () => {
+    const tasks: AgentInboxTask[] = [failed, { id: 'queue', title: '分析任务', status: 'queued' }]
+    const wrapper = mount(AgentInbox, { props: { tasks, filter: 'all' } })
+    const retry = wrapper.findAllComponents(VButton).find(item => item.props('ariaLabel') === '重试 汇总来源')!.vm.$.vnode.props!.onClick as () => void
+    await wrapper.get(button('重试 汇总来源')).trigger('click')
+    await wrapper.setProps({ pendingIds: [failed.id] })
+    for (const label of ['打开 汇总来源', '重试 汇总来源']) {
+      expect(wrapper.get<HTMLButtonElement>(button(label)).element.disabled).toBe(true)
+    }
+    retry()
+    expect(wrapper.emitted('retry')).toEqual([['sources']])
+    await wrapper.get(button('打开 分析任务')).trigger('click')
+    expect(wrapper.emitted('open')).toEqual([['queue']])
+
+    await wrapper.get(button('全部 (2)')).trigger('click')
+    await wrapper.get(button('待处理 (1)')).trigger('click')
+    expect(wrapper.emitted('update:filter')).toEqual([['pending']])
+    expect(wrapper.get(button('全部 (2)')).attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('[data-inbox-task="sources"]').exists()).toBe(true)
+    await wrapper.setProps({ filter: 'pending', pendingIds: [] })
+    expect(wrapper.find('[data-inbox-task="sources"]').exists()).toBe(false)
+    retry()
+    expect(wrapper.emitted('retry')).toEqual([['sources']])
+    await wrapper.setProps({ filter: 'failed' })
+    await wrapper.get(button('重试 汇总来源')).trigger('click')
+    expect(wrapper.emitted('retry')).toEqual([['sources'], ['sources']])
+  })
+
+  it('binds actions after native initialization but never redirects them to another task', async () => {
+    const wrapper = mount(AgentInboxActions, { props: {
+      actionKey: '',
+      openText: '打开',
+      openLabel: '打开 汇总来源',
+      retryLabel: '重试 汇总来源',
+      retryable: true,
+      disabled: false,
+    } })
+    const open = () => wrapper.get(button('打开 汇总来源')).trigger('click')
+    const retry = () => wrapper.get(button('重试 汇总来源')).trigger('click')
+    await open()
+    await retry()
+    expect(wrapper.emitted('request')).toBeUndefined()
+    await wrapper.setProps({ actionKey: 'failed:sources' })
+    await open()
+    await retry()
+    for (const actionKey of ['', 'failed:replacement']) {
+      await wrapper.setProps({ actionKey })
+      await open()
+      await retry()
+    }
+    expect(wrapper.emitted('request')).toEqual([
+      [{ key: 'failed:sources', action: 'open' }],
+      [{ key: 'failed:sources', action: 'retry' }],
+    ])
+  })
+
+  it('opens pending approvals for review only and drops delayed review requests', async () => {
+    const approval: AgentInboxTask = {
+      id: 'share',
+      title: '分享报告',
+      summary: '仅评审组',
+      detail: '只读',
+      status: 'needs-approval',
+      retryable: true,
+    }
+    const wrapper = mountInbox([failed, approval])
+    await wrapper.get(button('待处理 (1)')).trigger('click')
+    const row = wrapper.get('[data-inbox-task="share"]')
+    expect(row.get('[aria-label="状态：待审批"]').text()).toBe('待审批')
+    expect(row.text()).toContain('仅评审组')
+    expect(row.text()).toContain('只读')
+    expect(row.findAll('button').map(item => item.text())).toEqual(['查看审批'])
+    const lateReview = wrapper.findAllComponents(VButton).find(item => item.props('ariaLabel') === '查看审批 分享报告')!.vm.$.vnode.props!.onClick as () => void
+    await row.get(button('查看审批 分享报告')).trigger('click')
+    expect(wrapper.emitted('open')).toEqual([['share']])
+    expect(row.attributes('data-status')).toBe('needs-approval')
+    await wrapper.setProps({ tasks: [{ ...approval, disabled: true }] })
+    expect(row.get(button('查看审批 分享报告')).attributes('disabled')).toBeDefined()
+    lateReview()
+    await wrapper.setProps({ tasks: [{ ...approval, status: 'needs-input' }] })
+    lateReview()
+    await wrapper.get(button('失败 (0)')).trigger('click')
+    lateReview()
+    expect(wrapper.emitted('open')).toEqual([['share']])
+    expect(wrapper.emitted('retry')).toBeUndefined()
   })
 
   it('emits only task IDs and keeps status and permissions controlled by the host', async () => {
