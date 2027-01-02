@@ -48,6 +48,7 @@ export async function verifyArtifact(outputRoot, { devtools = false } = {}) {
   }
   if (missing.size) { throw new Error(`Missing or empty React assets: ${[...missing].join(', ')}`) }
   const app = JSON.parse(files.find(file => file.path === 'app.json').text)
+  if (app.darkmode !== true) { throw new Error('React color scheme detection requires darkmode in app.json') }
   if (app.pages?.[0] !== indexPage) { throw new Error(`Expected ${indexPage} as the launch page`) }
 
   // A directory-only Doctor scan has no budget metadata. Check exactly the files the host will run.

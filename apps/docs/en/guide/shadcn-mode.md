@@ -17,9 +17,15 @@ pnpm dlx @varo-ui/cli add --target weapp templates/ui-kit
 pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
-- Edit `primary`, `quiet` and `disabled` in `src/components/ui/brand.styles.ts` with [weapp-stylex](https://stylex.weapp.dev/styles/). Keep `stylex.create` maps out of page data.
+- Edit the `day` and `night` palettes in `src/components/ui/brand.styles.ts`. Pair the `primary` and `quiet` fills with `onPrimary` and `onQuiet` text colors. Compile with [weapp-stylex](https://stylex.weapp.dev/styles/). Keep `stylex.create` maps out of page data.
 - Use Tailwind for layout, spacing and sizing in `brand-button.tsx` or `v-brand-button.vue`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
 - `src/ui-kit.css` is the global utilities entry. If you already use Tailwind, merge it into the existing entry, preserving source scanning, rather than generating utilities twice. There is no full Varo stylesheet to import. `--force` replaces local changes rather than merging them.
+
+### Brand colors and dark mode {#brand-scheme}
+
+Set `scheme` per button. Omit it to keep the original light appearance. `light` and `dark` pin a palette; `system` uses `prefers-color-scheme` in CSS or WXSS without a listener per button. `tone` independently selects the primary or quiet action. In the examples, tap 收藏路线 to save the route and then 外观 to cycle modes. The saved state survives, and the appearance button itself stays light.
+
+Enable `"darkmode": true` in the WeChat application configuration (`app.json` for React or the JSON block of Wevu's `app.vue`). This affects native controls throughout the app. Configure navigation and tab bar variables separately as described in the [WeChat guide](https://developers.weixin.qq.com/miniprogram/dev/framework/ability/darkmode.html). To switch a full Varo theme from JavaScript, see [useColorScheme](/en/guide/theme#weapp-react-scheme).
 
 ### WeChat: React and Wevu
 

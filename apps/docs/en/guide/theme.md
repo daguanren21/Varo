@@ -127,6 +127,28 @@ export function ReadingPanel() {
 
 `VThemeProvider` uses one native `view` and scopes tokens to its descendants. Replace `theme` or `variables` to update them. Removing an override restores the theme value. `variables` takes CSS custom property names and single CSS values, not declaration lists or URLs. Explicit `style` applies last. No host extension is required.
 
+### Follow the WeChat color scheme {#weapp-react-scheme}
+
+Set `"darkmode": true` in `app.json` and call `useColorScheme()` inside a `createReactPage` tree. Import from `@varo-ui/react/page` or the local `src/lib/varo-react-page` installed by `utils/react-page`. Reuse `day` and `night` from the example above:
+
+```tsx
+import type { ColorSchemePreference } from '@varo-ui/react/page'
+import { VConfigProvider } from '@varo-ui/react'
+import { useColorScheme } from '@varo-ui/react/page'
+import { Text } from '@weapp-vite/react'
+
+export function ThemeSample({ preference }: { preference: ColorSchemePreference }) {
+  const mode = useColorScheme(preference)
+  return (
+    <VConfigProvider theme={mode === 'dark' ? night : day}>
+      <Text>{mode ?? 'No system theme yet'}</Text>
+    </VConfigProvider>
+  )
+}
+```
+
+`system` is the default. A visible page reads `wx.getAppBaseInfo().theme` and shares one removable `wx.onThemeChange` listener. It unsubscribes on hide, unload or last subscriber removal, then reads again on show. The hook returns `null` while hidden or without a valid report; this example chooses light as its fallback. `light` and `dark` return the fixed preference without accessing the device. The app owns persistence. For custom components that only need colors, use [StyleX media queries](/en/guide/shadcn-mode#brand-scheme) directly.
+
 ## Dark mode
 
 `mode: 'dark'` generates the dark text, border, fill, and background scales while preserving WeChat Green and semantic colors:

@@ -17,9 +17,15 @@ pnpm dlx @varo-ui/cli add --target weapp templates/ui-kit
 pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
-- 修改 `src/components/ui/brand.styles.ts` 的 `primary`、`quiet`、`disabled`，用 [weapp-stylex](https://stylex.weapp.dev/zh/styles/) 维护品牌和状态。不要把 `stylex.create` 的映射对象放入页面数据。
+- 在 `src/components/ui/brand.styles.ts` 调整 `day`、`night` 两套配色。`primary` 和 `quiet` 各有对应的文字色 `onPrimary` 和 `onQuiet`。用 [weapp-stylex](https://stylex.weapp.dev/zh/styles/) 编译，不要把 `stylex.create` 的映射对象放入页面数据。
 - 在 `brand-button.tsx` 或 `v-brand-button.vue` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
 - `src/ui-kit.css` 是全局工具类入口。已有 Tailwind 配置时合并到现有入口，保留扫描范围，不要引入两份工具类。无需导入 Varo 的全量样式。`--force` 会覆盖本地修改，不会自动合并。
+
+### 品牌色与深色模式 {#brand-scheme}
+
+`scheme` 控制单个按钮，省略时保持浅色。`light`、`dark` 固定外观；`system` 通过 `prefers-color-scheme` 在 CSS 或 WXSS 中跟随系统，不需要为每个按钮注册监听。`tone` 独立控制主操作或次操作。下面的示例中，先点「收藏路线」，再点「外观」切换模式；收藏状态不变，外观按钮本身始终是浅色。
+
+微信项目需要在应用配置中启用 `"darkmode": true`（React 的 `app.json` 或 Wevu `app.vue` 的 JSON 块）。这会影响整个应用的原生控件；导航栏与标签栏变量按[微信指南](https://developers.weixin.qq.com/miniprogram/dev/framework/ability/darkmode.html)另行配置。页面需要在 JS 中切换整套 Varo 变量时，使用 [useColorScheme](/guide/theme#weapp-react-scheme)。
 
 ### 微信：React 和 Wevu 共用构建配置
 

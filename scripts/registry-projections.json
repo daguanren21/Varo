@@ -1034,7 +1034,7 @@
       "packages/ui-react/src/lib/varo-file-selection.ts": "e7f2097cc9d99c16dab0d310d2c78d2a0a3c404df0c04ce8755d8f27051c95ec",
       "packages/ui-react/src/lib/varo-primitives.ts": "c4c20523e51fff2cba1330c79212450334cbb89f5c3d059285ead6deeebb3761",
       "packages/ui-react/src/lib/varo-react-host.ts": "dbb8e16acb3b461e018499e38210dcb52c7628c525cc27ae2d8b80234b1dec7c",
-      "packages/ui-react/src/lib/varo-react-page.ts": "a4edc18eaa92db201d4ab72f0ef25b4a2958b33d36b5ee7d0f6265b830b3dbda",
+      "packages/ui-react/src/lib/varo-react-page.ts": "12efb9aafcef4938b8d4161169c7d480cf1c077dfd637a4b4ceaa5e2b9adc092",
       "packages/ui-react/src/lib/varo-react-weapp-vite.ts": "c7a1e41be5f41fbdf155be36c770594dde2043cb5bc1129b4d4b4f48891ff3af",
       "packages/ui-react/src/lib/varo-selection.ts": "d9d208420293b7290706556de9a88b4cdd44b2955728055deec3ebabc46801e8",
       "packages/ui-react/src/lib/varo-style.ts": "03e21f25c3bb76d2d07a24ece7417ace4779fed4c3fddce4762c5380c214cf4b",

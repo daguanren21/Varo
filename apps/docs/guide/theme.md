@@ -140,6 +140,28 @@ export function ReadingPanel() {
 
 `VThemeProvider` 占一层原生 `view`，只影响子树。替换 `theme` 或 `variables` 对象即可更新，移除覆盖项会恢复主题值。`variables` 的键为 CSS 自定义属性名，值为单个 CSS 值，不接受声明列表或 URL。显式 `style` 最后应用。此组件不需要宿主扩展插件。
 
+### 跟随微信系统主题 {#weapp-react-scheme}
+
+在 `app.json` 启用 `"darkmode": true`，然后在 `createReactPage` 子树中调用 `useColorScheme()`。npm 从 `@varo-ui/react/page` 导入；安装 `utils/react-page` 后从 `src/lib/varo-react-page` 导入。下面的 `day` 和 `night` 沿用上例：
+
+```tsx
+import type { ColorSchemePreference } from '@varo-ui/react/page'
+import { VConfigProvider } from '@varo-ui/react'
+import { useColorScheme } from '@varo-ui/react/page'
+import { Text } from '@weapp-vite/react'
+
+export function ThemeSample({ preference }: { preference: ColorSchemePreference }) {
+  const mode = useColorScheme(preference)
+  return (
+    <VConfigProvider theme={mode === 'dark' ? night : day}>
+      <Text>{mode ?? '尚未获取系统主题'}</Text>
+    </VConfigProvider>
+  )
+}
+```
+
+`system` 是默认选项。页面可见时读取 `wx.getAppBaseInfo().theme`，同页使用者共享一个可取消的 `wx.onThemeChange` 监听。隐藏、卸载或最后一个使用者离开时退订，再次显示会重新读取。隐藏或未收到有效主题时返回 `null`，示例选择浅色作为回退。`light`、`dark` 直接返回固定值，不访问设备。应用自行保存选择。仅需给自建组件配色时可直接用 [StyleX 媒体查询](/guide/shadcn-mode#brand-scheme)。
+
 ## 暗色模式
 
 `mode: 'dark'` 会生成暗色文字、边框、填充和背景层级，同时保留微信绿主色与语义色：

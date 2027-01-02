@@ -19,6 +19,9 @@ interface NativeWx {
   createCanvasContext: (id: string, owner?: unknown) => unknown
   canIUse: (name: string) => boolean
   getNetworkType: (options: Record<string, unknown>) => void
+  getAppBaseInfo: () => { theme?: string }
+  onThemeChange: (listener: (value: unknown) => void) => void
+  offThemeChange: (listener?: (value: unknown) => void) => void
   onNetworkStatusChange: (listener: (value: unknown) => void) => void
   offNetworkStatusChange: (listener?: (value: unknown) => void) => void
   pageScrollTo: (options: Record<string, unknown>) => void
@@ -43,6 +46,51 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0).reverse()) { cleanup() }
   vi.restoreAllMocks()
   document.body.replaceChildren()
+})
+
+it('reports an unknown theme without a media API instead of inventing a light preference', async () => {
+  vi.stubGlobal('matchMedia', undefined)
+  try {
+    const fixture = startPageFixture([], {})
+    const close = await fixture.pending
+    expect(fixture.wx.getAppBaseInfo().theme).toBeUndefined()
+    expect(fixture.wx.canIUse('onThemeChange')).toBe(false)
+    expect(fixture.wx.canIUse('offThemeChange')).toBe(false)
+    close()
+  }
+  finally { vi.unstubAllGlobals() }
+})
+
+it('maps live media changes to the same theme as getAppBaseInfo and releases subscribers on disposal', async () => {
+  const media = Object.assign(new EventTarget(), { matches: false })
+  const subscribe = vi.spyOn(media, 'addEventListener')
+  const unsubscribe = vi.spyOn(media, 'removeEventListener')
+  vi.stubGlobal('matchMedia', (query: string) => query === '(prefers-color-scheme: dark)' ? media : undefined)
+  try {
+    const fixture = startPageFixture([], {})
+    const close = await fixture.pending
+    const { wx } = fixture
+    expect(wx.getAppBaseInfo().theme).toBe('light')
+    const left = vi.fn()
+    const right = vi.fn()
+    wx.onThemeChange(left)
+    wx.onThemeChange(right)
+    expect(subscribe).toHaveBeenCalledOnce()
+    media.matches = true
+    media.dispatchEvent(new Event('change'))
+    expect(wx.getAppBaseInfo().theme).toBe('dark')
+    expect(left).toHaveBeenCalledExactlyOnceWith({ theme: 'dark' })
+    wx.offThemeChange(left)
+    media.matches = false
+    media.dispatchEvent(new Event('change'))
+    expect(left).toHaveBeenCalledOnce()
+    expect(right).toHaveBeenLastCalledWith({ theme: 'light' })
+    close()
+    expect(unsubscribe).toHaveBeenCalledExactlyOnceWith('change', subscribe.mock.calls[0][1])
+    media.dispatchEvent(new Event('change'))
+    expect(right).toHaveBeenCalledTimes(2)
+  }
+  finally { vi.unstubAllGlobals() }
 })
 
 function register(globals: NativeGlobals, kind: 'App' | 'Page' | 'Component', definition: Record<string, unknown>) {

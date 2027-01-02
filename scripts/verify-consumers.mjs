@@ -679,12 +679,21 @@ createApp(App).mount('#app')
     })
     run(process.execPath, [await binary(consumerRoot, 'vue-tsc', 'vue-tsc'), '--noEmit'], root)
     run(process.execPath, [await binary(consumerRoot, 'vite', 'vite'), 'build'], root)
-    const html = await readFile(resolve(root, 'dist/index.html'), 'utf8')
-    const links = [...html.matchAll(/href="\/([^"]+\.css)"/g)]
-    const css = (await Promise.all(links.map(([, path]) => readFile(inside(root, resolve(root, 'dist', path)), 'utf8')))).join('\n')
-    assert.match(css, /\.inline-flex\s*\{[^}]*display:\s*inline-flex/)
-    assert.match(css, /\.sx[\w-]+\s*\{[^}]*background-color:\s*#075985/i)
-    console.log('[consumers] Verified Vue H5 custom kit styles in linked production CSS.')
+    // Only active stylesheets participate in the cascade, not preload hints.
+    const { JSDOM } = await import('jsdom')
+    const output = resolve(root, 'dist')
+    const document = JSDOM.fragment(await readFile(resolve(output, 'index.html'), 'utf8'))
+    const links = document.querySelectorAll('link[rel~="stylesheet"][href]:not([disabled])')
+    const css = await Promise.all(Array.from(links, (link) => {
+      const path = link.getAttribute('href')
+      assert.match(path, /^\/[^/].*\.css$/)
+      const sheet = readFile(inside(output, resolve(output, path.slice(1))), 'utf8')
+      return link.media ? sheet.then(source => `@media ${link.media}{${source}}`) : sheet
+    }))
+    const entry = document.querySelector('script[type="module"][src]')?.getAttribute('src')
+    assert.match(entry, /^\/[^/].*\.js$/, 'Missing H5 kit entry')
+    await write(resolve(root, 'linked.css'), css.join('\n'))
+    run(process.execPath, [resolve(kit, 'verify.mjs'), inside(output, resolve(output, entry.slice(1)))], root)
     return
   }
   assert.match(result, /\bweapp-tailwindcss\b/)
@@ -697,7 +706,7 @@ createApp(App).mount('#app')
     await cp(resolve(reactFixture, 'tsconfig.json'), resolve(root, 'tsconfig.json'))
     await cp(resolve(kit, 'view.tsx'), resolve(page, 'view.tsx'))
     await write(resolve(root, 'src/app.ts'), 'App({})\n')
-    await writeJson(resolve(root, 'src/app.json'), { pages: ['pages/index/index'] })
+    await writeJson(resolve(root, 'src/app.json'), { pages: ['pages/index/index'], darkmode: true })
     await write(resolve(root, 'src/app.css'), '@import \'./ui-kit.css\';\n')
     await writeJson(resolve(page, 'index.json'), {})
     await write(resolve(page, 'index.ts'), `import { createReactPage } from '../../lib/varo-react-page'
@@ -707,13 +716,14 @@ Page(createReactPage(KitPage))
     run(process.execPath, [await binary(consumerRoot, 'typescript', 'tsc'), '--noEmit'], root)
   }
   else {
-    await cp(resolve(platformFixture, 'src/app.vue'), resolve(root, 'src/app.vue'))
+    await cp(resolve(kit, 'WevuApp.vue'), resolve(root, 'src/app.vue'))
     await cp(resolve(kit, 'index.vue'), resolve(page, 'index.vue'))
   }
   run(process.execPath, [await binary(consumerRoot, 'weapp-vite', 'weapp-vite'), 'build', '--config', 'weapp-vite.config.mjs'], root, {
     env: { VARO_KIT_TARGET: target },
   })
-  await verifyNativeGraph(resolve(root, 'dist'), ['pages/index/index'])
+  const { styles } = await verifyNativeGraph(resolve(root, 'dist'), ['pages/index/index'])
+  await write(resolve(root, 'linked.css'), styles)
   run(process.execPath, ['verify.mjs'], root)
 }
 
