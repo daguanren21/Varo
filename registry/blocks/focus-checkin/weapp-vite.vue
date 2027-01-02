@@ -40,12 +40,12 @@ const activeTab = ref<'focus' | 'sleep' | 'stats'>('focus')
 const reminderOn = ref(props.silentReminder)
 
 const rootStyle = computed(() => props.scheme === 'dark'
-  ? '--varo-ui-bg:#0b0c10;--varo-ui-surface:#14151b;--varo-ui-surface-muted:#1d1f29;--varo-ui-seg-track:#14151b;--varo-ui-seg-thumb:#2c2f3e;--varo-ui-fill:rgba(255,255,255,0.08);--varo-ui-border:rgba(255,255,255,0.1);--varo-ui-border-lighter:rgba(255,255,255,0.08);--varo-ui-text:#eef0f7;--varo-ui-text-regular:#9fa5ba;--varo-ui-text-muted:#7c8299;--varo-ui-primary:#818cf8;--varo-ui-primary-foreground:#0f0e24;--varo-ui-primary-soft:#1e1b4b;--varo-ui-primary-text:#e0e7ff;--varo-ui-success-soft:rgba(74,222,128,0.14);--varo-ui-success-text:#4ade80;'
+  ? '--varo-ui-bg:#0b0c10;--varo-ui-surface:#14151b;--varo-ui-surface-muted:#1d1f29;--varo-ui-seg-track:#1c1e26;--varo-ui-seg-thumb:#3a3d46;--varo-ui-fill:rgba(255,255,255,0.08);--varo-ui-border:rgba(255,255,255,0.1);--varo-ui-border-lighter:rgba(255,255,255,0.08);--varo-ui-text:#eef0f7;--varo-ui-text-regular:#9fa5ba;--varo-ui-text-muted:#7c8299;--varo-ui-primary:#818cf8;--varo-ui-primary-foreground:#0f0e24;--varo-ui-primary-soft:#1e1b4b;--varo-ui-primary-text:#e0e7ff;--varo-ui-success-soft:rgba(74,222,128,0.14);--varo-ui-success-text:#4ade80;'
   : '')
 
-const tabFocusClass = computed(() => activeTab.value === 'focus' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
-const tabSleepClass = computed(() => activeTab.value === 'sleep' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
-const tabStatsClass = computed(() => activeTab.value === 'stats' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabFocusClass = computed(() => activeTab.value === 'focus' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabSleepClass = computed(() => activeTab.value === 'sleep' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabStatsClass = computed(() => activeTab.value === 'stats' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]')
 
 const countdownText = computed(() => formatCountdown(props.remainingSeconds))
 const progressPercent = computed(() => calculateFocusProgress(props.remainingSeconds, props.totalSeconds))
@@ -69,7 +69,7 @@ function trigger(action: FocusCheckinIntent['action']) {
 
 <template>
   <view class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased" :style="rootStyle" :aria-label="title">
-    <view class="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
+    <view class="grid grid-cols-3 gap-1 rounded-full bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
       <view :class="tabFocusClass" @tap="activeTab = 'focus'">
         <text>番茄专注</text>
       </view>

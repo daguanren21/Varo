@@ -48,14 +48,14 @@ export function FocusCheckin({
 
   return (
     <View className="varo-focus-checkin grid gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased">
-      <View className="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
-        <View className={activeTab === 'focus' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('focus')}>
+      <View className="grid grid-cols-3 gap-1 rounded-full bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
+        <View className={activeTab === 'focus' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('focus')}>
           <Text>番茄专注</Text>
         </View>
-        <View className={activeTab === 'sleep' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('sleep')}>
+        <View className={activeTab === 'sleep' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('sleep')}>
           <Text>早睡搭子</Text>
         </View>
-        <View className={activeTab === 'stats' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('stats')}>
+        <View className={activeTab === 'stats' ? 'rounded-full bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-full py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('stats')}>
           <Text>统计</Text>
         </View>
       </View>

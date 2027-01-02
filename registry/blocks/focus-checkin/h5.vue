@@ -43,8 +43,8 @@ const darkVars = computed(() => props.scheme === 'dark'
       '--varo-ui-bg': '#0b0c10',
       '--varo-ui-surface': '#14151b',
       '--varo-ui-surface-muted': '#1d1f29',
-      '--varo-ui-seg-track': '#14151b',
-      '--varo-ui-seg-thumb': '#2c2f3e',
+      '--varo-ui-seg-track': '#1c1e26',
+      '--varo-ui-seg-thumb': '#3a3d46',
       '--varo-ui-fill': 'rgba(255, 255, 255, 0.08)',
       '--varo-ui-border': 'rgba(255, 255, 255, 0.1)',
       '--varo-ui-border-lighter': 'rgba(255, 255, 255, 0.08)',
@@ -76,14 +76,14 @@ function trigger(action: FocusCheckinIntent['action']) {
 
 <template>
   <section class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased" :style="darkVars" :aria-label="title">
-    <div class="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
-      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'focus' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'focus'">
+    <div class="grid grid-cols-3 gap-1 rounded-full bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
+      <button type="button" class="rounded-full py-1.5 transition-colors" :class="activeTab === 'focus' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'focus'">
         番茄专注
       </button>
-      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'sleep' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'sleep'">
+      <button type="button" class="rounded-full py-1.5 transition-colors" :class="activeTab === 'sleep' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'sleep'">
         早睡搭子
       </button>
-      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'stats' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'stats'">
+      <button type="button" class="rounded-full py-1.5 transition-colors" :class="activeTab === 'stats' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'stats'">
         统计
       </button>
     </div>
