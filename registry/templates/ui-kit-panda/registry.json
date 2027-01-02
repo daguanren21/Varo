@@ -1,0 +1,38 @@
+{
+  "name": "ui-kit-panda",
+  "type": "template",
+  "title": "Custom UI kit with Panda CSS",
+  "description": "An editable brand button with headless interactions and Panda CSS variants compiled with weapp-pandacss.",
+  "docs": "/guide/shadcn-mode#ui-kit",
+  "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "dependencies": ["@varo-ui/headless"],
+  "devDependencies": ["@pandacss/dev", "@pandacss/preset-base", "@pandacss/preset-panda", "postcss", "weapp-pandacss"],
+  "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
+  "targetDevDependencies": {
+    "h5": ["vite", "@vitejs/plugin-vue"],
+    "weapp": ["weapp-vite", "miniprogram-api-typings"]
+  },
+  "registryDependencies": ["utils/cn"],
+  "targetRegistryDependencies": { "weapp": ["utils/primitives"] },
+  "files": [
+    { "target": "weapp", "from": "registry/templates/ui-kit/weapp-vite.vue", "to": "src/components/ui/v-brand-button.vue" },
+    { "target": "weapp", "from": "registry/templates/ui-kit-panda/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+    { "target": "weapp", "from": "registry/templates/ui-kit-panda/ui-kit.css", "to": "src/ui-kit.css" },
+    { "target": "h5", "from": "registry/templates/ui-kit/h5.vue", "to": "src/components/ui/v-brand-button.vue" },
+    { "target": "h5", "from": "registry/templates/ui-kit-panda/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+    { "target": "h5", "from": "registry/templates/ui-kit-panda/ui-kit.css", "to": "src/ui-kit.css" }
+  ],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@pandacss/dev", "@pandacss/preset-base", "@pandacss/preset-panda", "@types/react", "miniprogram-api-typings", "postcss", "weapp-pandacss", "weapp-vite"],
+      "registryDependencies": ["utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/templates/ui-kit/react.tsx", "to": "src/components/ui/brand-button.tsx" },
+        { "target": "weapp", "from": "registry/templates/ui-kit-panda/brand.styles.ts", "to": "src/components/ui/brand.styles.ts" },
+        { "target": "weapp", "from": "registry/templates/ui-kit-panda/ui-kit.css", "to": "src/ui-kit.css" }
+      ]
+    }
+  }
+}

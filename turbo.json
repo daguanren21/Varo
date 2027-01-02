@@ -11,7 +11,7 @@
     },
     "@varo/docs#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/consumer-fixtures/ui-kit/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/consumer-fixtures/ui-kit/vite.config.mjs", "$TURBO_ROOT$/packages/cli/starter/**"],
       "env": ["DOCS_BASE"],
       "outputs": [".vitepress/dist/**"]
     },

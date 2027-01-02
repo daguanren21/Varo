@@ -711,7 +711,8 @@ function formatTargetPath(match: FileMatch, requestPath: string): string {
   if (match.form === 'index' && posix.basename(target, targetExtension) === 'index') {
     target = posix.dirname(target)
   }
-  else if (requestExtension === '') {
+  else if (!requestExtension || (match.form !== 'exact' && !codeExtensions[requestExtension.toLowerCase()])) {
+    // A dotted stem such as ./brand.styles still omits the module extension.
     target = target.slice(0, -targetExtension.length)
   }
   else if (codeExtensions[requestExtension.toLowerCase()] === true) {

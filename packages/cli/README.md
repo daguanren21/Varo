@@ -2,6 +2,25 @@
 
 Install editable Varo component and Block source for your target platform.
 
+## Start a component library
+
+```bash
+pnpm dlx @varo-ui/cli init my-kit --target weapp-react --style panda
+cd my-kit
+pnpm install
+pnpm build
+# After editing src/components/ui:
+pnpm dlx @varo-ui/cli export @local/brand-button > brand-button.json
+```
+
+`init [directory]` defaults to the current directory, `weapp` and `hybrid`. Use `weapp-react`, `weapp` or `h5` with `tailwind`, `stylex`, `hybrid` (both) or `panda` ([weapp-pandacss](https://panda.weapp.dev/)). New projects include `dev` and `build` scripts, compiler configuration and an interactive example. Panda scripts generate `src/styled-system` first. No packages are installed or scripts executed by `init`. Supply your own WeChat AppID.
+
+With an existing `package.json`, `init` adds only the editable kit sources and registry settings. Keep your existing application and [wire the selected styling tools](https://varo.weapp.dev/en/guide/shadcn-mode#ui-kit). `init` never takes `--force`. For just the component source use `add templates/ui-kit` (hybrid without project settings), `templates/ui-kit-tailwind`, `templates/ui-kit-stylex` or `templates/ui-kit-panda`.
+
+`varo.json` records `target`, `style` and a `registries` map. Explicit `--target` wins. `style` selects the bundled `templates/ui-kit` source; changing it does not rewrite installed components. `@local` points to `varo.registry.json`, a standard item referencing your editable files. Its export includes the component, helpers and styles, not the demo app or build configuration.
+
+With a project `style`, `add` reuses byte-identical files without rewriting shared helpers. A differing file still stops the entire install unless `--force` is set. The programmatic installer offers this as `reuseUnchanged: true` (off by default); preview lists all existing destinations without downloading their content.
+
 ## Usage
 
 ```bash
@@ -64,7 +83,7 @@ Add this metadata to a complete native manifest; the fragment alone is not a Reg
 - **Native npm:** use `@varo-ui/weapp` root or `@varo-ui/weapp/components/v-button.vue` for native SFC source. Load `@varo-ui/weapp/style.css` through a local app stylesheet globally; see the [native package setup](../ui-weapp/README.md). The former Vue-native renderer and `@varo-ui/weapp/primitives` are removed, with no compatibility path.
 - **H5 npm:** use `@varo-ui/h5` or `/primitives`, not the removed TypeScript `/source` export. `/style.css` and CSS-only `/source/style.css` remain available.
 
-The CLI does not configure your compiler, Tailwind pipeline, global style entries, AppID, or vendor host. The repository's `apps/platform-smoke/vite.config.mjs` demonstrates native source loading with the full installed style closure.
+`add` does not configure your compiler, Tailwind pipeline, global style entries, AppID, or vendor host. The repository's `apps/platform-smoke/vite.config.mjs` demonstrates native source loading with the full installed style closure.
 
 ## Agent source units
 
@@ -80,6 +99,23 @@ pnpm dlx @varo-ui/cli add --target h5 components/agent-ui
 `components/agent-presentation` provides shared pure types and helpers. Under `components/`, you can install `agent-conversation`, `agent-workspace`, `agent-advanced`, and `agent-rag` separately. `agent-ui` installs the full suite and is not an alias for an older package. `blocks/agent-chat` installs only conversation dependencies, leaving out advanced, RAG, and fine-tuning files. These units support H5 and Weapp; other profiles need their own manifest declarations. Your application handles approval, networking, retries, and cancellation.
 
 ## Third-party registries
+
+Register sources with repeated `init --registry @scope=source` options or put them in your project's `varo.json`:
+
+```json
+{
+  "target": "weapp-react",
+  "registries": {
+    "@local": "./varo.registry.json",
+    "@shared": "../team/registry.json",
+    "@design": "https://ui.example.org/design/"
+  }
+}
+```
+
+`varo add @shared/notice @design/blocks/order` resolves each source's dependencies separately and preflights the whole batch for conflicting destinations. Relative roots start at the project directory. An unknown scope never falls back to the bundled source. For each source choose a Varo directory, standard catalog or individual item JSON. Unqualified names still select the bundled Registry unless a single source is given explicitly with `--registry`.
+
+For private `add` or `export`, set a bearer token outside the project and pass **only the environment variable name**, e.g. `varo add --registry https://ui.example.org/design/ --token-env TEAM_REGISTRY_TOKEN notice`. The command requires an explicit HTTPS URL and restricts authenticated requests to its origin and directory (the containing directory for a JSON URL). Redirects and out-of-root requests are refused. Do not put secrets in a manifest or URL. Review the code from any registry before using it.
 
 Install from an independently maintained Varo Registry without contributing it upstream:
 
@@ -141,6 +177,8 @@ Compatibility was exercised with shadcn-vue 2.8.2 in a project with `components.
 ## Programmatic API
 
 `resolveRegistryItems()` is asynchronous for both local and remote registries. Existing synchronous consumers must add `await`; failures reject the returned Promise. `PlannedRegistryFile.sourcePath` identifies a local absolute path or HTTP(S) source. Inline published files additionally carry `content`, so their provenance path need not exist on disk. Pass `projectRoot` when resolving consumer-specific aliases programmatically.
+
+Only the CLI automatically reads `varo.json`. Pass `registries: { '@team': './catalog.json' }` and `projectRoot` for programmatic named sources. Pass `registryToken` only with an explicit HTTPS `registryRoot`; it is not stored on the returned plan.
 
 `RegistryTarget` identifies the selected deployment profile; `RegistryRenderer` identifies the `h5`/`weapp` source family. `RegistryInstallPlan.target` preserves the exact profile, while planned files keep their renderer in `target`. Standard imports normalize `items[].targets` to that renderer and retain the exact admitted profile in `items[].platforms`.
 

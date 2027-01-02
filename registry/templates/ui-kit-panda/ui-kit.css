@@ -1,0 +1,5 @@
+@layer reset, base, tokens, recipes, utilities;
+
+.brand-button::after {
+  border: 0;
+}

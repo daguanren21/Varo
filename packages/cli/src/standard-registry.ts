@@ -1,5 +1,6 @@
 import type { RegistryFile, RegistryItem, RegistryTarget } from '@varo/registry/source'
 import type { RegistryInstallPlan, ResolveRegistryOptions } from './index.ts'
+import type { fetchRegistryFile } from './remote-registry.ts'
 import type {
   StandardRegistryCatalog,
   StandardRegistryFile,
@@ -10,7 +11,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { getRegistryProfile, isRegistryTarget } from '@varo/registry/source'
-import { fetchRegistryFile, registryUrl } from './remote-registry.ts'
+import { registryUrl } from './remote-registry.ts'
 import { resolveStandardFileTargets } from './standard-files.ts'
 
 const nativeTypeByStandardType: Record<StandardRegistryType, RegistryItem['type']> = {
@@ -248,12 +249,9 @@ function remoteUrl(value: string, label: string): URL | undefined {
     return undefined
   }
 
-  let url: URL
-  try {
-    url = new URL(value)
-  }
-  catch (error) {
-    throw new Error(`${label} is not a valid URL: ${value}`, { cause: error })
+  const url = URL.parse(value)
+  if (!url) {
+    throw new Error(`${label} is not a valid URL`)
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`${label} must use HTTP or HTTPS`)
@@ -264,11 +262,11 @@ function remoteUrl(value: string, label: string): URL | undefined {
   return url
 }
 
-function remoteDocumentLocation(url: URL): RemoteDocumentLocation {
+function remoteDocumentLocation(url: URL, manifestUrl = url.href): RemoteDocumentLocation {
   return {
     kind: 'remote',
     key: url.href,
-    manifestUrl: url.href,
+    manifestUrl,
     sourceRoot: new URL('.', url).href,
   }
 }
@@ -336,6 +334,7 @@ function selectedDocumentLocation(registryRoot: string): DocumentLocation | unde
 async function loadDocument(
   location: DocumentLocation,
   cache: Map<string, Promise<LoadedDocument>>,
+  fetchFile: typeof fetchRegistryFile,
 ): Promise<LoadedDocument> {
   const existing = cache.get(location.key)
   if (existing !== undefined) {
@@ -344,15 +343,14 @@ async function loadDocument(
 
   const pending = (async () => {
     const bytes = location.kind === 'remote'
-      ? await fetchRegistryFile(location.manifestUrl)
+      ? await fetchFile(location.manifestUrl)
       : readFileSync(location.manifestPath)
     let input: unknown
     try {
       input = JSON.parse(bytes.toString('utf8')) as unknown
     }
-    catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      throw new Error(`Invalid standard registry JSON at ${location.key}: ${reason}`, { cause: error })
+    catch {
+      throw new Error(`Invalid standard registry JSON at ${location.key}`)
     }
     return validateStandardDocument(input, location)
   })()
@@ -393,10 +391,12 @@ async function resolveDependency(
   context: StandardItemContext,
   dependency: string,
   cache: Map<string, Promise<LoadedDocument>>,
+  fetchFile: typeof fetchRegistryFile,
 ): Promise<StandardItemContext> {
   const dependencyUrl = remoteUrl(dependency, 'Standard registry dependency URL')
   if (dependencyUrl !== undefined) {
-    const document = await loadDocument(remoteDocumentLocation(dependencyUrl), cache)
+    // Keep the unnormalized URL available to the scoped transport's path checks.
+    const document = await loadDocument(remoteDocumentLocation(dependencyUrl, dependency), cache, fetchFile)
     if (document.kind !== 'item') {
       throw new Error(`Standard registry dependency URL must resolve to a single item: ${dependency}`)
     }
@@ -411,7 +411,7 @@ async function resolveDependency(
     return itemContext(context.catalog, item)
   }
 
-  const document = await loadDocument(namedSiblingLocation(context, dependency), cache)
+  const document = await loadDocument(namedSiblingLocation(context, dependency), cache, fetchFile)
   if (document.kind !== 'item') {
     throw new Error(`Standard registry dependency must resolve to a single item: ${dependency}`)
   }
@@ -448,6 +448,7 @@ function localSourcePath(location: LocalDocumentLocation, path: string, sourceKe
 export async function resolveStandardRegistryItems(
   names: string[],
   options: ResolveRegistryOptions,
+  fetchFile: typeof fetchRegistryFile,
 ): Promise<RegistryInstallPlan | undefined> {
   if (options.registryRoot === undefined) {
     return undefined
@@ -459,7 +460,7 @@ export async function resolveStandardRegistryItems(
   }
 
   const cache = new Map<string, Promise<LoadedDocument>>()
-  const rootDocument = await loadDocument(rootLocation, cache)
+  const rootDocument = await loadDocument(rootLocation, cache, fetchFile)
   const requested: StandardItemContext[] = names.map((name) => {
     if (rootDocument.kind === 'catalog') {
       const item = rootDocument.itemsByName.get(name)
@@ -504,7 +505,7 @@ export async function resolveStandardRegistryItems(
     dependencyStack.push(context)
     try {
       for (const dependency of context.item.registryDependencies ?? []) {
-        await visit(await resolveDependency(context, dependency, cache))
+        await visit(await resolveDependency(context, dependency, cache, fetchFile))
       }
     }
     finally {

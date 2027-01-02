@@ -4,7 +4,60 @@
 
 ## 从一个品牌组件开始 {#ui-kit}
 
-在已有工程中选一条命令。`templates/ui-kit` 不安装成品组件包，也不会覆盖项目配置。按 CLI 输出补齐 `Dependencies` 和 `Dev dependencies`。同一个项目要一起安装的条目放在一次 `add` 中，避免重复写入共享文件。
+```bash
+pnpm dlx @varo-ui/cli init my-kit --target weapp-react --style panda
+cd my-kit
+pnpm install
+pnpm build
+```
+
+用 `pnpm dev` 开发。`--target` 可选 `weapp-react`（微信函数组件和 Hooks）、`weapp`（默认，Wevu）或 `h5`（Vue 3）。微信工程自行配置 AppID。CLI 只写源码和配置，不安装依赖、不执行生成脚本。
+
+| `--style`        | 布局与品牌色                                                                       | 编辑入口                               |
+| ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| `hybrid`（默认） | Tailwind 布局，StyleX 管理品牌色和状态                                             | `src/components/ui/brand.styles.ts`    |
+| `tailwind`       | Tailwind 工具类和 `@theme` 品牌变量                                                | `src/ui-kit.css` 与 `brand.styles.ts`  |
+| `stylex`         | StyleX 编译布局和品牌样式                                                          | `brand.styles.ts`                      |
+| `panda`          | Panda CSS 提取原子类，[weapp-pandacss](https://panda.weapp.dev/zh/) 对齐类名与样式 | `brand.styles.ts` 与 `panda.config.ts` |
+
+省略目录时在当前目录初始化。目录中已有 `package.json` 时，只添加可编辑的组件、工具、样式入口和两份 Registry 配置；保留原来的应用入口、构建配置和依赖清单。按输出补齐依赖，接入 `src/ui-kit.css`，按所选模式合并构建插件。`init` 拒绝覆盖，不接受 `--force`。修改 `varo.json` 不会改写已安装源码，也不会自动迁移构建工具。
+
+**已有工程使用 Panda**：在 `package.json` 的 `imports` 中加入 `"#styled-system/css": "./src/styled-system/css/index.mjs"`，让所有组件共用生成模块。`panda.config.ts` 注册 `weappPanda()`（`weapp-pandacss/panda`），设置 `polyfill: false`、`importMap: '#styled-system'`、`outdir: 'src/styled-system'`、`outExtension: 'mjs'`、`forceImportExtension: true`，扫描 `src` 下的 TS、TSX、Vue 文件。PostCSS 只注册 `weapp-pandacss/postcss`，H5 传 `{ target: 'web' }`，小程序禁用 Tailwind 编译。运行 `pnpm exec panda codegen` 后再构建。新工程的 `dev` 和 `build` 已包含生成步骤。不要手改 `src/styled-system`。
+
+### 发布和安装自己的组件 {#named-registries}
+
+配置了 `style` 的项目运行 `add` 时，内容完全相同的共享文件会原样保留。只要有一处内容不同就会停止整批安装，除非显式传入 `--force`。不要在安装时并发修改项目目录。
+
+`varo.registry.json` 指向本地品牌组件及其依赖。`varo.json` 保存目标、样式和命名源；`@local` 默认指向上述文件。修改品牌源码后，在工程根目录导出当前文件，而非 Varo 内置模板：
+
+```bash
+pnpm dlx @varo-ui/cli export @local/brand-button > brand-button.json
+```
+
+把导出的单文件 JSON 提供给同一目标和样式工具链的团队。另一个项目可直接 `add --registry ./brand-button.json brand-button`，或在它的 `varo.json` 中配置命名源：
+
+```json
+{
+  "target": "weapp-react",
+  "style": "panda",
+  "registries": {
+    "@design": "../shared/brand-button.json",
+    "@team": "https://ui.example.com/r/registry.json"
+  }
+}
+```
+
+```bash
+pnpm dlx @varo-ui/cli add @design/brand-button @team/notice
+# 私有源：由调用方设置 TEAM_REGISTRY_TOKEN，只传环境变量名
+pnpm dlx @varo-ui/cli add --registry https://ui.example.com/r/registry.json --token-env TEAM_REGISTRY_TOKEN notice
+```
+
+也可在 `init` 时多次传 `--registry @team=地址`，相对路径以目标工程为准。支持本地或 HTTP(S) 的 Varo 目录、标准目录清单和单条目 JSON。未加前缀的条目仍来自内置源。每个源独立解析依赖，不回退到其他源；目标不一致、循环或写入冲突会阻止整批安装。只使用可信源。私有访问要求显式 HTTPS 地址，不从配置读取令牌，不跟随重定向，凭据限制在同源同目录内。更多格式见[独立发布 Registry](/blocks/build-your-own#独立发布第三方-registry)。
+
+### 手动接入混合模式
+
+不需要初始化配置时，在已有工程中选一条命令。`templates/ui-kit` 默认使用混合模式；已初始化项目按 `varo.json` 的 `style` 选择模板。仅取源码可用 `templates/ui-kit-tailwind`、`templates/ui-kit-stylex` 或 `templates/ui-kit-panda`。按输出补齐依赖；共享文件的条目放在一次 `add` 中。
 
 ```bash
 # 微信 React：函数组件和 Hooks，使用动态模板
@@ -18,7 +71,7 @@ pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
 - 在 `src/components/ui/brand.styles.ts` 调整 `day`、`night` 两套配色。`primary` 和 `quiet` 各有对应的文字色 `onPrimary` 和 `onQuiet`。用 [weapp-stylex](https://stylex.weapp.dev/zh/styles/) 编译，不要把 `stylex.create` 的映射对象放入页面数据。
-- 在 `brand-button.tsx` 或 `v-brand-button.vue` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
+- 在 `brandClasses` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
 - `src/ui-kit.css` 是全局工具类入口。已有 Tailwind 配置时合并到现有入口，保留扫描范围，不要引入两份工具类。无需导入 Varo 的全量样式。`--force` 会覆盖本地修改，不会自动合并。
 
 ### 品牌色与深色模式 {#brand-scheme}
@@ -57,13 +110,13 @@ export default defineConfig({
 })
 ```
 
-**React** 在 `src/app.css` 加 `@import './ui-kit.css';`。按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/index/view.tsx` 使用本地组件。组件将 `stylex.props()` 的 `className` 与工具类合并，同时绑定 `style`。
+**React** 在 `src/app.css` 加 `@import './ui-kit.css';`。按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/index/view.tsx` 使用本地组件。`brandClasses` 将编译后的原子类与工具类合并。
 
-<<< ../../../scripts/consumer-fixtures/ui-kit/view.tsx
+<<< ../../../packages/cli/starter/view.tsx
 
-**Wevu** 已在上面的 `weapp.styles` 全局加载入口。保留 `apply-shared`；`computed` 重算 `stylex.attrs()`，同时绑定 `class` 与 `style`。在 `src/pages/index/index.vue` 中使用：
+**Wevu** 已在上面的 `weapp.styles` 全局加载入口。保留 `apply-shared`；`computed` 根据当前状态重算类名。在 `src/pages/index/index.vue` 中使用：
 
-<<< ../../../scripts/consumer-fixtures/ui-kit/index.vue
+<<< ../../../packages/cli/starter/index.vue
 
 ### Vue 3 H5
 
@@ -71,7 +124,7 @@ export default defineConfig({
 
 <<< ../../../scripts/consumer-fixtures/ui-kit/vite.config.mjs
 
-<<< ../../../scripts/consumer-fixtures/ui-kit/App.vue
+<<< ../../../packages/cli/starter/App.vue
 
 ### 由本地组件扩展为库
 

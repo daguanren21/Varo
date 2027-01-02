@@ -2,7 +2,7 @@
 
 ## 推荐接入路径
 
-- **自建组件库**：优先用 [shadcn 式 Registry 模板](/guide/shadcn-mode#ui-kit)。微信 React 和 Wevu 结合 `weapp-tailwindcss`、`weapp-stylex`；Vue 3 H5 使用 Web 构建入口。
+- **自建组件库**：用 [varo init](/guide/shadcn-mode#ui-kit) 创建微信 React、Wevu 或 Vue 3 H5 工程。可选 Tailwind、StyleX、二者混用或 Panda CSS（`weapp-pandacss`）。
 - **直接使用成品**：不想自己维护组件库时，选下方的 H5 组件、Wevu SFC 或[微信小程序 React 组件](#weapp-react)。
 - `@varo-ui/headless` 只提供平台无关的状态、事件和受控状态约定；DOM、焦点和页面滚动锁定由 H5 处理
 - 原生工程使用 `weapp-vite` + `wevu` + Tailwind CSS v4 + `weapp-tailwindcss`，无需用 Vue 渲染器模拟小程序
