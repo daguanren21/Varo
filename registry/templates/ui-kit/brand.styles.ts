@@ -3,9 +3,9 @@ import * as stylex from 'weapp-stylex'
 export type BrandScheme = 'light' | 'dark' | 'system'
 export type BrandTone = 'primary' | 'quiet'
 
-// Keep foregrounds paired with the fill they were chosen for.
-const day = { primary: '#075985', onPrimary: '#ffffff', quiet: '#e0f2fe', onQuiet: '#0c4a6e' }
-const night = { primary: '#7dd3fc', onPrimary: '#082f49', quiet: '#0c4a6e', onQuiet: '#e0f2fe' }
+// Keep foregrounds paired with the fill they were chosen for (Linear Indigo day / night).
+const day = { primary: '#4f46e5', onPrimary: '#ffffff', quiet: '#eef2ff', onQuiet: '#3730a3' }
+const night = { primary: '#818cf8', onPrimary: '#0f0e24', quiet: '#1e1b4b', onQuiet: '#e0e7ff' }
 const prefersDark = '@media (prefers-color-scheme: dark)'
 
 export const brand = stylex.create({

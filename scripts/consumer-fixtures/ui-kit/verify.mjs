@@ -10,10 +10,10 @@ assert.doesNotMatch(styles, /\.varo-button\b/)
 
 // Match the rendered classes to their actual declarations, not a generated hash.
 const rules = postcss.parse(styles)
-const primary = { 'background-color': '#075985', 'color': '#ffffff' }
-const quiet = { 'background-color': '#e0f2fe', 'color': '#0c4a6e' }
-const darkPrimary = { 'background-color': '#7dd3fc', 'color': '#082f49' }
-const darkQuiet = { 'background-color': '#0c4a6e', 'color': '#e0f2fe' }
+const primary = { 'background-color': '#4f46e5', 'color': '#ffffff' }
+const quiet = { 'background-color': '#eef2ff', 'color': '#3730a3' }
+const darkPrimary = { 'background-color': '#818cf8', 'color': '#0f0e24' }
+const darkQuiet = { 'background-color': '#1e1b4b', 'color': '#e0e7ff' }
 
 function checkPalette(classes, base, overrides) {
   // StyleX emits atomic class selectors, sometimes repeated for specificity.
