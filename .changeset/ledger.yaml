@@ -111,6 +111,10 @@
     - all-laws-agree
     - purple-cows-cheer
     - wevu-fixed-nav
+"@varo-ui/cli@3.2.0":
+  dir: packages/cli
+  intents:
+    - agent-run-and-review
 "@varo-ui/h5@1.0.0":
   dir: packages/ui-h5
   intents:
