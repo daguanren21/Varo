@@ -106,6 +106,8 @@ describe('deployment profile delivery', () => {
     const styles = join(ui, 'brand.styles.ts')
     expect(existsSync(source)).toBe(true)
     expect(existsSync(join(projectRoot, 'src/ui-kit.css'))).toBe(true)
+    expect(existsSync(join(projectRoot, 'src/lib/variants.ts'))).toBe(true)
+    expect(existsSync(join(ui, 'brand.variants.ts'))).toBe(true)
     writeFileSync(styles, 'export const brand = { local: true }')
     await expect(installRegistryItems([entry], { target, projectRoot })).rejects.toThrow()
     expect(readFileSync(styles, 'utf8')).toBe('export const brand = { local: true }')
@@ -182,7 +184,7 @@ describe('deployment profile delivery', () => {
     }
   })
 
-  it.each(['utils/cn', 'utils/primitives'])('reports the host and peers for a standalone React %s install', async (name) => {
+  it.each(['utils/cn', 'utils/primitives', 'utils/variants'])('reports the host and peers for a standalone React %s install', async (name) => {
     const plan = await resolveRegistryItems([name], { target: 'weapp-react' })
     expect(plan.dependencies).toEqual(expect.arrayContaining(['@weapp-vite/react', 'react', 'react-reconciler']))
     expect(plan.devDependencies).toEqual(expect.arrayContaining(['@types/react', 'miniprogram-api-typings']))

@@ -24,6 +24,39 @@ pnpm build
 
 **已有工程使用 Panda**：在 `package.json` 的 `imports` 中加入 `"#styled-system/css": "./src/styled-system/css/index.mjs"`，让所有组件共用生成模块。`panda.config.ts` 注册 `weappPanda()`（`weapp-pandacss/panda`），设置 `polyfill: false`、`importMap: '#styled-system'`、`outdir: 'src/styled-system'`、`outExtension: 'mjs'`、`forceImportExtension: true`，扫描 `src` 下的 TS、TSX、Vue 文件。PostCSS 只注册 `weapp-pandacss/postcss`，H5 传 `{ target: 'web' }`，小程序禁用 Tailwind 编译。运行 `pnpm exec panda codegen` 后再构建。新工程的 `dev` 和 `build` 已包含生成步骤。不要手改 `src/styled-system`。
 
+### 变体和部件样式 {#variants}
+
+`init` 已包含 `src/lib/variants.ts`。已有项目只需要变体工具时，使用 `pnpm dlx @varo-ui/cli add --target weapp-react utils/variants`，也可将目标换成 `weapp` 或 `h5`。它只依赖对应端的 `cn`，不需要成品组件包。下面是 `src/components/ui/action.variants.ts`：
+
+```ts
+import type { SlotClasses, VariantProps } from '../../lib/variants'
+import { createRecipe } from '../../lib/variants'
+
+export const action = createRecipe({
+  slots: { root: 'action px-3', label: 'text-sm' },
+  variants: {
+    size: { sm: 'px-2', lg: { root: 'px-5', label: 'text-lg' } },
+    tone: { primary: 'action-brand', quiet: 'action-muted' },
+    disabled: { true: 'opacity-50' },
+  },
+  defaultVariants: { size: 'sm', tone: 'primary', disabled: false },
+  compoundVariants: [
+    { when: { size: 'lg', tone: ['primary', 'quiet'], disabled: false }, classes: { label: 'font-semibold' } },
+  ],
+})
+
+export type ActionProps = VariantProps<typeof action>
+export type ActionClasses = SlotClasses<typeof action>
+const parts = action({ size: 'lg' }, { label: 'text-base' }, 'px-6')
+// parts.root: action action-brand px-6
+// parts.label: font-semibold text-base
+```
+
+- `slots` 声明样式部件，不创建渲染插槽。把 `parts.root`、`parts.label` 分别绑定到真实节点的 React `className` 或 Vue/Wevu `:class`。字符串只加到 `root`，对象按键分配。组件仍需把禁用状态绑定给交互逻辑。
+- 先取默认值，显式 `false` 和 `0` 不会被覆盖。`when` 的各字段必须同时成立，同一字段内的数组表示任选其一。按声明顺序应用所有匹配规则，最后合并 `classNames` 和根节点 `className`（Vue H5 用 `class`）。`cn` 处理工具类冲突；普通 CSS 仍按层叠规则生效。
+- 在 `brand.variants.ts` 修改尺寸、`solid` / `outline` 和复合条件；在 `brand.styles.ts` 与 `src/ui-kit.css` 定义样式。上面示例用 Tailwind；StyleX 或 Panda 直接传编译生成的类名，不动态拼接工具类。可在作用域内覆盖 `--brand-radius` 和 `--brand-space`。按钮的 `scheme` 仍独立控制明暗。
+- [Button](/components/button)、[Input](/components/input)、[Card](/components/card)、[Badge](/components/badge)、[Switch](/components/switch) 同样支持 `classNames`。例如将 `{ track: 'settings-track', thumb: 'settings-thumb' }` 传给开关，不用改写 checked、loading 或 readonly 的事件处理。
+
 ### 发布和安装自己的组件 {#named-registries}
 
 配置了 `style` 的项目运行 `add` 时，内容完全相同的共享文件会原样保留。只要有一处内容不同就会停止整批安装，除非显式传入 `--force`。不要在安装时并发修改项目目录。
@@ -71,7 +104,7 @@ pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
 - 在 `src/components/ui/brand.styles.ts` 调整 `day`、`night` 两套配色。`primary` 和 `quiet` 各有对应的文字色 `onPrimary` 和 `onQuiet`。用 [weapp-stylex](https://stylex.weapp.dev/zh/styles/) 编译，不要把 `stylex.create` 的映射对象放入页面数据。
-- 在 `brandClasses` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
+- 在 `brandRecipe` 中用 Tailwind 处理布局、间距和尺寸。`cn` 把 `className` 放在最后，调用方可用 `px-6` 替换默认 `px-4`。避免让两套工具同时定义同一个属性。
 - `src/ui-kit.css` 是全局工具类入口。已有 Tailwind 配置时合并到现有入口，保留扫描范围，不要引入两份工具类。无需导入 Varo 的全量样式。`--force` 会覆盖本地修改，不会自动合并。
 
 ### 品牌色与深色模式 {#brand-scheme}
@@ -110,7 +143,7 @@ export default defineConfig({
 })
 ```
 
-**React** 在 `src/app.css` 加 `@import './ui-kit.css';`。按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/index/view.tsx` 使用本地组件。`brandClasses` 将编译后的原子类与工具类合并。
+**React** 在 `src/app.css` 加 `@import './ui-kit.css';`。按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/index/view.tsx` 使用本地组件。`brandRecipe` 将编译后的原子类与工具类合并。
 
 <<< ../../../packages/cli/starter/view.tsx
 
@@ -128,7 +161,7 @@ export default defineConfig({
 
 ### 由本地组件扩展为库
 
-先在本地调整 `brand.styles.ts` 和组件的 `tone` 联合类型，再把相同规则复用到其他控件。分发源码时按目标端区分源文件。若选择修改 Varo 已有皮肤而不是从空白品牌开始，下面是 Wevu 普通组件的接入方式。
+在本地扩展 `brand.variants.ts` 后，用 `VariantProps` 推导新选项。分发源码时按目标端区分渲染文件。若选择修改 Varo 已有皮肤而不是从空白品牌开始，下面是 Wevu 普通组件的接入方式。
 
 ## 一次性接入 Wevu 工程
 

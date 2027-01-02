@@ -21,6 +21,10 @@ With an existing `package.json`, `init` adds only the editable kit sources and r
 
 With a project `style`, `add` reuses byte-identical files without rewriting shared helpers. A differing file still stops the entire install unless `--force` is set. The programmatic installer offers this as `reuseUnchanged: true` (off by default); preview lists all existing destinations without downloading their content.
 
+## Typed component variants
+
+`varo add --target weapp-react utils/variants` installs the [editable recipe helper](https://varo.weapp.dev/en/guide/shadcn-mode#variants) and target-specific `cn` without any styled component. Use `weapp` for Wevu or `h5` for Vue. `init` includes the helper, `src/components/ui/brand.variants.ts` for choices and compounds, and `brand.styles.ts` for the selected styling system. Button, Input, Card, Badge and Switch install their own recipes and accept `classNames` for part-level customization.
+
 ## Usage
 
 ```bash

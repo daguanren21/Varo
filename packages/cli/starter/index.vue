@@ -3,6 +3,7 @@ import { computed, ref } from 'wevu'
 import VBrandButton from '../../components/ui/v-brand-button.vue'
 
 const saved = ref(false)
+const saveClasses = { label: 'kit-label' }
 const modes = ['system', 'light', 'dark'] as const
 const labels = ['跟随系统', '浅色', '深色']
 const mode = ref(0)
@@ -17,7 +18,14 @@ const label = computed(() => saved.value ? '已收藏' : '收藏路线')
 
 <template>
   <view class="flex flex-wrap items-center gap-3 p-4">
-    <VBrandButton :scheme="scheme" :tone="tone" class-name="px-6" @click="saved = !saved">
+    <VBrandButton
+      :scheme="scheme"
+      :tone="tone"
+      size="lg"
+      class-name="px-6"
+      :class-names="saveClasses"
+      @click="saved = !saved"
+    >
       {{ label }}
     </VBrandButton>
     <VBrandButton tone="quiet" @click="cycle">

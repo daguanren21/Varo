@@ -129,11 +129,18 @@ The browser compatibility preview supports form values, submit, and reset. `tap`
 After touch input in a preview session, `glass-easel@1.1.0` suppresses `tap` from a physical mouse, so cancellation handlers do not run. Submit or reset actions that should be canceled can still execute, and reset clears edited fields. This sequence failed verification.
 :::
 
+## Styling individual parts
+
+Use `classNames` to add classes to `root`, `label`, or `loadingIcon`, e.g. `:class-names="{ label: 'save-label' }"` (React: `classNames={ { label: 'save-label' } }`). H5 and Wevu also support `icon`. H5 wraps the button text in a label. Icons stay outside the label.
+
+For conflicting root utilities, `className` (`class` on H5) wins. After CLI installation, edit `src/components/ui/button.variants.ts` to customize size, tone, and variant combinations. `plain` takes precedence and selects the outline style.
+
 ## Props
 
 | Prop              | Type                                                           | Default     | Description                                                  |
 | ----------------- | -------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
 | `variant`         | `'solid' \| 'outline' \| 'ghost' \| 'text'`                    | `'solid'`   | Visual variant                                               |
+| `classNames`      | `object`                                                       | `undefined` | Additional classes by part                                   |
 | `tone`            | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Semantic tone                                                |
 | `size`            | `'sm' \| 'md' \| 'lg'`                                         | `'md'`      | Button size                                                  |
 | `shape`           | `'default' \| 'square' \| 'round'`                             | `'default'` | Button shape                                                 |

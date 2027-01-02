@@ -67,6 +67,9 @@ async function exercise(button) {
     const action = await button(0)
     assert.equal(action.label, label)
     const classes = action.classes
+    assert(action.labelClasses.includes('kit-label'), `Lost label classes for ${label}`)
+    assert.equal(action.labelClasses.includes('brand-button__label--emphasis'), label === '收藏路线')
+    assert(!classes.includes('kit-label'), 'Label override leaked onto the button')
     if (tailwind) {
       assert(classes.includes('inline-flex') && classes.includes('px-6') && !classes.includes('px-4'), `Incorrect class merge: ${classes}`)
     }
@@ -75,7 +78,9 @@ async function exercise(button) {
     }
     checkPalette(classes, base, overrides)
     // The second button omits scheme. It must stay light through every change.
-    checkPalette((await button(1)).classes, quiet)
+    const neighbor = await button(1)
+    assert(!neighbor.labelClasses.includes('kit-label'), 'Override leaked onto the neighboring label')
+    checkPalette(neighbor.classes, quiet)
   }
   async function cycle(label) {
     await (await button(1)).tap()
@@ -101,7 +106,8 @@ if (entry) {
     runInContext(await readFile(entry, 'utf8'), dom.getInternalVMContext())
     await exercise((index) => {
       const node = dom.window.document.querySelectorAll('button')[index]
-      return { label: node.textContent.trim(), classes: [...node.classList], tap: () => node.click() }
+      const label = node.querySelector('.brand-button__label')
+      return { label: label.textContent.trim(), labelClasses: [...label.classList], classes: [...node.classList], tap: () => node.click() }
     })
   }
   finally { dom.window.close() }
@@ -114,8 +120,15 @@ else {
     const page = await project.renderPage('/pages/index/index')
     const native = await page.page.$('v-brand-button')
     await exercise(async (index) => {
-      const node = native ? await (await page.page.$$('v-brand-button'))[index].$('button') : page.getBySelector('.brand-button').nth(index)
-      return { label: (await node.text()).trim(), classes: (await node.attr('class')).split(/\s+/), tap: () => node.tap() }
+      const owner = native && (await page.page.$$('v-brand-button'))[index]
+      const node = owner ? await owner.$('button') : page.getBySelector('.brand-button').nth(index)
+      const label = owner ? await owner.$('.brand-button__label') : page.getBySelector('.brand-button__label').nth(index)
+      return {
+        label: (await node.text()).trim(),
+        labelClasses: (await label.attr('class')).split(/\s+/),
+        classes: (await node.attr('class')).split(/\s+/),
+        tap: () => node.tap(),
+      }
     })
   }
   finally { await project.close() }

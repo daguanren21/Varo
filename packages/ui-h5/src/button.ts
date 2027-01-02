@@ -1,20 +1,19 @@
 // Generated from registry/components/button/button.ts; edit the Registry source.
 import type { PropType, StyleValue } from 'vue'
 import type { ClassValue } from './lib/cn'
+import type { SlotClasses, VariantProps } from './lib/variants'
 import type { PressableSize, PressableVariant } from '@varo/primitives-h5'
 import { createVariantClass } from '@varo-ui/headless'
 import { contrastSafeForeground } from '@varo-ui/theme'
 import { computed, defineComponent, h } from 'vue'
 import { cn } from './lib/cn'
-import {
-  ButtonRoot,
-
-} from '@varo/primitives-h5'
+import { ButtonRoot } from '@varo/primitives-h5'
+import { createButtonRecipe } from './button.variants'
 import './styles/varo.css'
 import './styles/varo-button.css'
 
-type ButtonTone = 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info'
-type ButtonShape = 'default' | 'square' | 'round'
+const buttonRecipe = createButtonRecipe((key, value) => createVariantClass('', { [key]: value }))
+type ButtonVariants = VariantProps<typeof buttonRecipe>
 type ButtonIconPosition = 'left' | 'right'
 type ButtonNativeType = 'button' | 'submit' | 'reset'
 
@@ -22,6 +21,7 @@ export const VButton = defineComponent({
   name: 'VButton',
   inheritAttrs: false,
   props: {
+    classNames: Object as PropType<SlotClasses<typeof buttonRecipe>>,
     disabled: Boolean,
     loading: Boolean,
     size: {
@@ -33,11 +33,11 @@ export const VButton = defineComponent({
       default: 'solid',
     },
     tone: {
-      type: String as PropType<ButtonTone>,
+      type: String as PropType<NonNullable<ButtonVariants['tone']>>,
       default: 'primary',
     },
     shape: {
-      type: String as PropType<ButtonShape>,
+      type: String as PropType<NonNullable<ButtonVariants['shape']>>,
       default: 'default',
     },
     plain: Boolean,
@@ -71,7 +71,7 @@ export const VButton = defineComponent({
   setup(props, { slots, attrs }) {
     const visualVariant = computed<PressableVariant>(() => (props.plain ? 'outline' : props.variant))
     const classes = computed(() =>
-      createVariantClass('varo-button', {
+      buttonRecipe({
         size: props.size,
         variant: visualVariant.value,
         tone: props.tone,
@@ -81,7 +81,7 @@ export const VButton = defineComponent({
         block: props.block,
         loading: props.loading,
         disabled: props.disabled,
-      }),
+      }, props.classNames),
     )
     const customColorStyle = computed<Record<string, string> | undefined>(() => {
       if (!props.color) {
@@ -119,7 +119,7 @@ export const VButton = defineComponent({
         h(
           'span',
           {
-            'class': 'varo-button__icon',
+            'class': classes.value.icon,
             'data-position': props.iconPosition,
             'aria-hidden': slots.icon ? undefined : 'true',
           },
@@ -129,7 +129,10 @@ export const VButton = defineComponent({
     }
 
     function renderContent() {
-      const content = props.loading && props.loadingText ? [props.loadingText] : slots.default?.() ?? []
+      const children = props.loading && props.loadingText ? [props.loadingText] : slots.default?.() ?? []
+      const content = children.length
+        ? [h('span', { class: classes.value.label }, children)]
+        : children
 
       if (!props.loading) {
         const icon = renderIcon()
@@ -138,7 +141,7 @@ export const VButton = defineComponent({
 
       return [
         h('span', {
-          'class': 'varo-button__loading-icon',
+          'class': classes.value.loadingIcon,
           'aria-hidden': 'true',
         }),
         ...content,
@@ -155,7 +158,7 @@ export const VButton = defineComponent({
           'nativeType': props.nativeType,
           'size': props.size,
           'variant': visualVariant.value,
-          'class': cn(classes.value, attrs.class as ClassValue),
+          'class': cn(classes.value.root, attrs.class as ClassValue),
           'style': [attrs.style as StyleValue, customColorStyle.value],
           'data-tone': props.tone,
           'data-shape': props.shape,

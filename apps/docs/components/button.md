@@ -129,11 +129,18 @@ Weapp：将 `native-type="submit"` / `"reset"` 的 `VButton` 放入原生 `<form
 同一预览会话先触摸、再用物理鼠标时，`glass-easel@1.1.0` 会抑制鼠标 `tap`，取消处理器不运行。本应取消的提交或重置仍可能执行，重置会清空已编辑字段；此场景未通过验证。
 :::
 
+## 自定义部位样式
+
+通过 `classNames` 给 `root`、`label`、`loadingIcon` 追加类名，例如 `:class-names="{ label: 'save-label' }"`（React：`classNames={ { label: 'save-label' } }`）。H5 和 Wevu 还支持 `icon`。H5 将正文包在标签中，图标位于标签外。
+
+根元素上冲突的工具类以 `className`（H5 为 `class`）为准。通过 CLI 安装后，可在 `src/components/ui/button.variants.ts` 修改尺寸、语义色与变体组合样式。`plain` 优先使用描边样式。
+
 ## Props
 
 | Prop              | 类型                                                           | 默认值      | 描述                                               |
 | ----------------- | -------------------------------------------------------------- | ----------- | -------------------------------------------------- |
 | `variant`         | `'solid' \| 'outline' \| 'ghost' \| 'text'`                    | `'solid'`   | 视觉变体                                           |
+| `classNames`      | `object`                                                       | `undefined` | 按部位追加类名                                     |
 | `tone`            | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | 语义色                                             |
 | `size`            | `'sm' \| 'md' \| 'lg'`                                         | `'md'`      | 尺寸                                               |
 | `shape`           | `'default' \| 'square' \| 'round'`                             | `'default'` | 形状                                               |

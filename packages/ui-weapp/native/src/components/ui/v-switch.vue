@@ -1,16 +1,26 @@
 <script setup lang="ts">
+import type { ClassValue } from '../../lib/cn'
 import { useSwitchRoot } from '@varo-ui/headless'
 import { computed, toRef } from 'wevu'
 import { varoReactiveRuntime } from '../../lib/varo-primitives'
+import { switchRecipe } from './switch.variants'
 
 const props = withDefaults(
   defineProps<{
     ariaLabel?: string
+    className?: ClassValue
+    classNames?: {
+      root?: ClassValue
+      track?: ClassValue
+      thumb?: ClassValue
+      spinner?: ClassValue
+    }
     disabled?: boolean
     loading?: boolean
     modelValue?: boolean
     readonly?: boolean
     size?: 'sm' | 'md' | 'lg'
+    tone?: 'primary' | 'success' | 'danger'
   }>(),
   {
     ariaLabel: 'Switch',
@@ -19,6 +29,7 @@ const props = withDefaults(
     modelValue: false,
     readonly: false,
     size: 'md',
+    tone: 'primary',
   },
 )
 
@@ -40,8 +51,20 @@ const checked = computed(() => switchRoot.state.checked.value)
 const interactive = computed(() => switchRoot.state.interactive.value)
 const loading = computed(() => switchRoot.state.loading.value)
 const readonly = computed(() => switchRoot.state.readonly.value)
-const thumbState = computed(() => switchRoot.state.checked.value ? 'checked' : 'unchecked')
+const buttonDisabled = computed(() => props.disabled || loading.value)
+const thumbState = computed(() => checked.value ? 'checked' : 'unchecked')
 const interactiveAttribute = computed(() => String(interactive.value))
+const loadingAttribute = computed(() => String(loading.value))
+const readonlyAttribute = computed(() => String(readonly.value))
+const classes = computed(() => switchRecipe({
+  size: props.size,
+  tone: props.tone,
+  checked: checked.value,
+  disabled: props.disabled,
+  loading: loading.value,
+  readonly: readonly.value,
+  interactive: interactive.value,
+}, props.classNames, props.className))
 
 function update(value: boolean) {
   emit('update:modelValue', value)
@@ -55,28 +78,29 @@ function toggle() {
 
 <template>
   <button
-    class="varo-switch"
+    :class="classes.root"
     :aria-label="props.ariaLabel"
     hover-class="varo-switch--pressed"
     :hover-start-time="20"
     :hover-stay-time="70"
     type="button"
     role="switch"
-    :disabled="props.disabled || loading"
+    :disabled="buttonDisabled"
     :aria-checked="checked"
-    :aria-disabled="props.disabled || loading"
+    :aria-disabled="buttonDisabled"
     :aria-readonly="readonly"
     :aria-busy="loading"
     :data-size="props.size"
+    :data-tone="props.tone"
     :data-state="thumbState"
-    :data-loading="String(loading)"
-    :data-readonly="String(readonly)"
+    :data-loading="loadingAttribute"
+    :data-readonly="readonlyAttribute"
     :data-interactive="interactiveAttribute"
     @click="toggle"
   >
-    <view class="varo-switch__track">
-      <view class="varo-switch__thumb" :data-state="thumbState">
-        <view v-if="loading" class="varo-switch__spinner" aria-hidden="true" />
+    <view :class="classes.track">
+      <view :class="classes.thumb" :data-state="thumbState">
+        <view v-if="loading" :class="classes.spinner" aria-hidden="true" />
       </view>
     </view>
   </button>

@@ -31,7 +31,7 @@ describe('optional Weapp A2UI Registry unit', () => {
     expect(readdirSync(payload)).toEqual(expect.arrayContaining(['AgentSurfaceNode.vue', 'LICENSE.a2ui.txt', 'VAgentSurface.vue', 'catalog.json', 'presentation.ts', 'session.ts']))
     expect(catalog.protocolVersion).toBe('1.0')
     expect(Object.keys(catalog.components).sort()).toEqual(['Button', 'Card', 'Column', 'Text', 'TextField'])
-    expect(plan.items.map(item => item.name).sort()).toEqual(['agent-a2ui', 'base', 'button', 'card', 'cn', 'icon', 'input', 'primitives'])
+    expect(plan.items.map(item => item.name).sort()).toEqual(['agent-a2ui', 'base', 'button', 'card', 'cn', 'icon', 'input', 'primitives', 'variants'])
     const { dependencies, devDependencies } = JSON.parse(readFileSync(resolve(__dirname, '../../../apps/playground-weapp/package.json'), 'utf8'))
     expect(plan.dependencies).toContain(`@wevu/a2ui@${dependencies['@wevu/a2ui']}`)
     expect(plan.dependencies).toContain(`wevu@${dependencies.wevu}`)

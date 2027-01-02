@@ -1,28 +1,28 @@
 import type { HostEventHandler, MiniProgramHostProps } from '@weapp-vite/react'
 import type { ReactNode } from 'react'
 import type { ClassValue } from '../../lib/cn'
+import type { SlotClasses, VariantProps } from '../../lib/variants'
 import { View } from '@weapp-vite/react'
-import { cn } from '../../lib/cn'
+import { cardRecipe } from './card.variants'
 
-export interface VCardProps {
+export interface VCardProps extends VariantProps<typeof cardRecipe> {
   children?: ReactNode
   className?: ClassValue
+  classNames?: SlotClasses<typeof cardRecipe>
   description?: ReactNode
   disabled?: boolean
   footer?: ReactNode
   header?: ReactNode
   id?: string
-  interactive?: boolean
   onClick?: HostEventHandler
-  padding?: boolean
   style?: MiniProgramHostProps['style']
   title?: ReactNode
-  variant?: 'default' | 'outline' | 'elevated' | 'muted'
 }
 
 export function VCard({
   children,
   className,
+  classNames,
   description,
   disabled = false,
   footer,
@@ -30,37 +30,33 @@ export function VCard({
   id,
   interactive = false,
   onClick,
-  padding = true,
+  padding,
+  size,
   style,
   title,
-  variant = 'default',
+  variant,
 }: VCardProps) {
   const clickable = interactive && !disabled
+  const classes = cardRecipe({ interactive: clickable, padding, size, variant }, classNames, className)
   return (
     <View
       id={id}
-      className={cn(
-        'varo-card varo-card__content',
-        `varo-card--${variant}`,
-        padding && 'varo-card--padded',
-        clickable && 'varo-card--interactive',
-        className,
-      )}
+      className={classes.root}
       style={style}
       onTap={clickable ? onClick : undefined}
     >
       {(header != null || title != null || description != null) && (
-        <View className="varo-card__header">
+        <View className={classes.header}>
           {header ?? (
             <>
-              {title != null && <View className="varo-card__title">{title}</View>}
-              {description != null && <View className="varo-card__description">{description}</View>}
+              {title != null && <View className={classes.title}>{title}</View>}
+              {description != null && <View className={classes.description}>{description}</View>}
             </>
           )}
         </View>
       )}
-      {children}
-      {footer != null && <View className="varo-card__footer">{footer}</View>}
+      <View className={classes.content}>{children}</View>
+      {footer != null && <View className={classes.footer}>{footer}</View>}
     </View>
   )
 }

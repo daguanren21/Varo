@@ -12,7 +12,7 @@ import { VBadge } from '@varo-ui/h5'
 </script>
 
 <template>
-  <VBadge :content="3" />
+  <VBadge :content="3" size="sm" :class-names="{ content: 'unread-count' }" />
   <VBadge tone="primary">
     新
   </VBadge>
@@ -98,14 +98,18 @@ import { VBadge } from '@varo-ui/h5'
 
 ## Props
 
-| Prop       | 类型                                                           | 默认值      | 描述             |
-| ---------- | -------------------------------------------------------------- | ----------- | ---------------- |
-| `content`  | `number \| string`                                             | `undefined` | 徽标内容         |
-| `dot`      | `boolean`                                                      | `false`     | 仅显示状态点     |
-| `max`      | `number`                                                       | `99`        | 数值内容的封顶值 |
-| `showZero` | `boolean`                                                      | `false`     | 显示数值 `0`     |
-| `tone`     | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'danger'`  | 语义色           |
-| `variant`  | `'solid' \| 'soft' \| 'outline'`                               | `'solid'`   | 视觉变体         |
+| Prop         | 类型                                                           | 默认值      | 描述             |
+| ------------ | -------------------------------------------------------------- | ----------- | ---------------- |
+| `content`    | `number \| string`                                             | `undefined` | 徽标内容         |
+| `dot`        | `boolean`                                                      | `false`     | 仅显示状态点     |
+| `max`        | `number`                                                       | `99`        | 数值内容的封顶值 |
+| `showZero`   | `boolean`                                                      | `false`     | 显示数值 `0`     |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                         | `'md'`      | 徽标或状态点尺寸 |
+| `classNames` | `object`                                                       | `undefined` | 为各部分追加类名 |
+| `tone`       | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'danger'`  | 语义色           |
+| `variant`    | `'solid' \| 'soft' \| 'outline'`                               | `'solid'`   | 视觉变体         |
+
+`classNames.root` 设置根元素的类名，`classNames.content` 只为非状态点的内容追加类名。H5 的 `class` 或 Wevu、React 的 `className` 优先于 `classNames.root`。
 
 ## Slots
 
@@ -118,5 +122,6 @@ import { VBadge } from '@varo-ui/h5'
 | Attribute      | 描述         |
 | -------------- | ------------ |
 | `data-dot`     | 是否为状态点 |
+| `data-size`    | 当前尺寸     |
 | `data-tone`    | 当前语义色   |
 | `data-variant` | 当前视觉变体 |

@@ -5,8 +5,9 @@
     "react": {
       "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
       "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
-      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host", "utils/react-config"],
+      "registryDependencies": ["themes/base", "utils/variants", "utils/primitives", "utils/react-host", "utils/react-config"],
       "files": [
+        { "target": "weapp", "from": "registry/components/input/input.variants.ts", "to": "src/components/ui/input.variants.ts" },
         {
           "target": "weapp",
           "from": "registry/components/input/react.tsx",
@@ -43,7 +44,8 @@
   "registryDependencies": [
     "themes/base",
     "components/icon",
-    "utils/primitives"
+    "utils/primitives",
+    "utils/variants"
   ],
   "targetRegistryDependencies": {
     "weapp": [
@@ -51,6 +53,8 @@
     ]
   },
   "files": [
+    { "target": "h5", "from": "registry/components/input/input.variants.ts", "to": "src/components/ui/input.variants.ts" },
+    { "target": "weapp", "from": "registry/components/input/input.variants.ts", "to": "src/components/ui/input.variants.ts" },
     {
       "target": "h5",
       "from": "registry/components/input/input.ts",

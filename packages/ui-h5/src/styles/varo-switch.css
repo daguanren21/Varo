@@ -3,6 +3,8 @@
 }
 
 .varo-switch {
+  --varo-switch-color: var(--varo-ui-primary);
+  --varo-switch-hover-color: var(--varo-ui-primary-hover);
   --varo-switch-width: 44px;
   --varo-switch-height: 24px;
   --varo-switch-thumb-size: 20px;
@@ -40,13 +42,23 @@
   background: var(--varo-ui-border-strong);
 }
 
+.varo-switch__track--success {
+  --varo-switch-color: var(--varo-ui-success);
+  --varo-switch-hover-color: var(--varo-ui-success-hover);
+}
+
+.varo-switch__track--danger {
+  --varo-switch-color: var(--varo-ui-danger);
+  --varo-switch-hover-color: var(--varo-ui-danger-hover);
+}
+
 .varo-switch[data-state='checked'] .varo-switch__track {
-  background: var(--varo-ui-primary);
+  background: var(--varo-switch-color);
   box-shadow: none;
 }
 
 .varo-switch[data-state='checked']:not(:disabled):not([data-readonly='true']):hover .varo-switch__track {
-  background: var(--varo-ui-primary-hover);
+  background: var(--varo-switch-hover-color);
 }
 
 .varo-switch[data-readonly='true'] {
@@ -91,7 +103,7 @@
   justify-content: center;
   width: var(--varo-switch-thumb-size);
   height: var(--varo-switch-thumb-size);
-  color: var(--varo-ui-primary);
+  color: var(--varo-switch-color);
   background: var(--varo-ui-white);
   border-radius: 999px;
   box-shadow: 0 1px 3px rgb(48 49 51 / 22%);

@@ -3,6 +3,26 @@
 @import 'tailwindcss/utilities.css';
 @source './';
 
+:root,
+page {
+  --brand-radius: 12px;
+  --brand-space: 0.25rem;
+}
+
+.brand-button {
+  --spacing: var(--brand-space);
+}
+
+.brand-button--outline {
+  background-color: transparent;
+  border: 1px solid currentcolor;
+}
+
+.brand-button__label--emphasis {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
 .brand-button::after {
   border: 0;
 }

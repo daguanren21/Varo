@@ -18,7 +18,7 @@ import { VButton, VCard, VCardContent, VCardFooter, VCardHeader, VCardTitle } fr
 </script>
 
 <template>
-  <VCard variant="outline">
+  <VCard variant="outline" size="sm" :class-names="{ title: 'trip-title' }">
     <VCardHeader><VCardTitle>Weekend trip</VCardTitle></VCardHeader>
     <VCardContent>Two nights, flexible cancellation.</VCardContent>
     <VCardFooter><VButton>Book</VButton></VCardFooter>
@@ -30,12 +30,16 @@ Examples use H5 component names from `@varo-ui/h5`. Bind state and implement the
 
 ## Props
 
-| Prop          | Type                                           | Default     | Description               |
-| ------------- | ---------------------------------------------- | ----------- | ------------------------- |
-| `as`          | `string`                                       | `'section'` | H5 root element           |
-| `interactive` | `boolean`                                      | `false`     | Enable button interaction |
-| `padding`     | `boolean`                                      | `true`      | Inner spacing             |
-| `variant`     | `'default' / 'outline' / 'elevated' / 'muted'` | `'default'` | Visual treatment          |
+| Prop          | Type                                           | Default     | Description                             |
+| ------------- | ---------------------------------------------- | ----------- | --------------------------------------- |
+| `as`          | `string`                                       | `'section'` | H5 root element                         |
+| `interactive` | `boolean`                                      | `false`     | Enable button interaction               |
+| `padding`     | `boolean`                                      | `true`      | Inner spacing                           |
+| `size`        | `'sm' / 'md' / 'lg'`                           | `'md'`      | Inner spacing when `padding` is enabled |
+| `classNames`  | `object`                                       | `undefined` | Additional classes by part              |
+| `variant`     | `'default' / 'outline' / 'elevated' / 'muted'` | `'default'` | Visual treatment                        |
+
+`classNames` accepts `root`, `header`, `title`, `description`, `content`, and `footer`. H5 `class` or Wevu and React `className` takes precedence over `classNames.root`. H5 parts read the nearest card’s settings. React uses a separate `View` for the body so changing classes preserves child state.
 
 ## Events and slots
 

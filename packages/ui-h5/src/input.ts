@@ -1,15 +1,20 @@
 // Generated from registry/components/input/input.ts; edit the Registry source.
 import type { ComputedRef, InjectionKey, PropType, ShallowRef, StyleValue } from 'vue'
+import type { ClassValue } from './lib/cn'
+import type { SlotClasses, VariantProps } from './lib/variants'
 import type { PressableSize } from '@varo/primitives-h5'
 import { createVariantClass } from '@varo-ui/headless'
 import { computed, defineComponent, getCurrentInstance, h, inject, onUpdated, ref, shallowRef, useId } from 'vue'
+import { cn } from './lib/cn'
 import { InputRoot } from '@varo/primitives-h5'
 import { VIcon } from './icon'
+import { createInputRecipe } from './input.variants'
 import './styles/varo.css'
 import './styles/varo-icon.css'
 import './styles/varo-input.css'
 
-type InputAlign = 'left' | 'center' | 'right'
+const inputRecipe = createInputRecipe((key, value) => createVariantClass('', { [key]: value }))
+type InputVariants = VariantProps<typeof inputRecipe>
 type InputClearTrigger = 'focus' | 'always'
 type InputFormatTrigger = 'onInput' | 'onBlur'
 type InputAutosize = boolean | { minRows?: number, maxRows?: number }
@@ -44,6 +49,7 @@ export const VInput = defineComponent({
   name: 'VInput',
   inheritAttrs: false,
   props: {
+    classNames: Object as PropType<SlotClasses<typeof inputRecipe>>,
     disabled: Boolean,
     invalid: Boolean,
     readonly: Boolean,
@@ -86,8 +92,12 @@ export const VInput = defineComponent({
       type: String as PropType<PressableSize>,
       default: 'md',
     },
+    variant: {
+      type: String as PropType<NonNullable<InputVariants['variant']>>,
+      default: 'outline',
+    },
     align: {
-      type: String as PropType<InputAlign>,
+      type: String as PropType<NonNullable<InputVariants['align']>>,
       default: 'left',
     },
     label: {
@@ -160,7 +170,16 @@ export const VInput = defineComponent({
       return typeof props.labelWidth === 'number' ? `${props.labelWidth}px` : props.labelWidth
     })
     const classes = computed(() =>
-      createVariantClass('varo-input', { size: props.size, align: props.align, disabled: effectiveDisabled.value, invalid: effectiveInvalid.value, readonly: props.readonly, clearable: props.clearable }),
+      inputRecipe({
+        size: props.size,
+        variant: props.variant,
+        align: props.align,
+        disabled: effectiveDisabled.value,
+        invalid: effectiveInvalid.value,
+        readonly: props.readonly,
+        focused: focused.value,
+        clearable: props.clearable,
+      }, props.classNames),
     )
     const normalizedMaxLength = computed(() => {
       if (props.maxLength == null || props.maxLength === '') {
@@ -227,7 +246,7 @@ export const VInput = defineComponent({
       return h(
         'span',
         {
-          'class': `varo-input__${slotName}`,
+          'class': classes.value[slotName],
           'aria-hidden': icon && !slots[slotName] ? 'true' : undefined,
         },
         content,
@@ -260,7 +279,7 @@ export const VInput = defineComponent({
       return h(
         'div',
         {
-          'class': [classes.value, className],
+          'class': cn(classes.value.root, className as ClassValue),
           'style': style as StyleValue,
           'data-align': props.align,
           'data-clearable': String(props.clearable),
@@ -270,6 +289,7 @@ export const VInput = defineComponent({
           'data-readonly': String(props.readonly),
           'data-size': props.size,
           'data-type': props.type,
+          'data-variant': props.variant,
           'onFocusin': () => {
             focused.value = true
           },
@@ -280,7 +300,7 @@ export const VInput = defineComponent({
             ? h(
                 'label',
                 {
-                  class: 'varo-input__label',
+                  class: classes.value.label,
                   for: controlId.value,
                   id: ownLabelId,
                   style: labelBasis.value ? { width: labelBasis.value, flexBasis: labelBasis.value } : undefined,
@@ -288,14 +308,14 @@ export const VInput = defineComponent({
                 slots.label?.() ?? props.label,
               )
             : null,
-          h('div', { class: 'varo-input__body' }, [
+          h('div', { class: classes.value.body }, [
             prefix,
             h(InputRoot, {
               ...inputAttrs,
               ...controlledValueProps,
               'ref': inputRoot,
               'autosize': props.autosize,
-              'class': 'varo-input__control',
+              'class': classes.value.control,
               'aria-describedby': describedBy,
               'aria-labelledby': labelledBy,
               'defaultValue': props.defaultValue,
@@ -322,7 +342,7 @@ export const VInput = defineComponent({
               ? h(
                   'button',
                   {
-                    'class': 'varo-input__clear',
+                    'class': classes.value.clear,
                     'type': 'button',
                     'aria-label': 'Clear input',
                     'onClick': clear,
@@ -331,10 +351,10 @@ export const VInput = defineComponent({
                   h(VIcon, { name: 'danger', size: 16 }),
                 )
               : null,
-            props.showWordLimit ? h('span', { class: 'varo-input__word-limit' }, wordLimit.value) : null,
+            props.showWordLimit ? h('span', { class: classes.value.wordLimit }, wordLimit.value) : null,
             suffix,
           ]),
-          props.errorMessage ? h('div', { class: 'varo-input__error', id: ownErrorId }, props.errorMessage) : null,
+          props.errorMessage ? h('div', { class: classes.value.error, id: ownErrorId }, props.errorMessage) : null,
         ],
       )
     }

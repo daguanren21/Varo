@@ -23,6 +23,27 @@
   }
 }
 
+:root,
+page {
+  --brand-radius: 0.75rem;
+  --brand-space: 0.25rem;
+}
+
+.brand-button {
+  --radius-xl: var(--brand-radius);
+  --spacing: var(--brand-space);
+}
+
+.brand-button--outline {
+  background-color: transparent;
+  border: 1px solid currentcolor;
+}
+
+.brand-button__label--emphasis {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
 .brand-button::after {
   border: 0;
 }

@@ -24,6 +24,39 @@ Omit the directory to initialize the current one. If a `package.json` exists, on
 
 **Panda in existing apps:** add `"#styled-system/css": "./src/styled-system/css/index.mjs"` under `imports` in `package.json` to share the generated module across components. Register `weappPanda()` from `weapp-pandacss/panda` in `panda.config.ts`, set `polyfill: false`, `importMap: '#styled-system'`, `outdir: 'src/styled-system'`, `outExtension: 'mjs'`, `forceImportExtension: true`, and scan TS, TSX and Vue files under `src`. Register only `weapp-pandacss/postcss` in PostCSS, use `{ target: 'web' }` on H5 and disable Tailwind compilation on WeChat. Run `pnpm exec panda codegen` before building. New projects include generation in `dev` and `build`. Do not hand-edit `src/styled-system`.
 
+### Variants and slot classes {#variants}
+
+`init` includes `src/lib/variants.ts`. For the standalone helper, run `pnpm dlx @varo-ui/cli add --target weapp-react utils/variants`, substituting `weapp` or `h5` as needed. It uses the target's `cn` without a styled component package. Example `src/components/ui/action.variants.ts`:
+
+```ts
+import type { SlotClasses, VariantProps } from '../../lib/variants'
+import { createRecipe } from '../../lib/variants'
+
+export const action = createRecipe({
+  slots: { root: 'action px-3', label: 'text-sm' },
+  variants: {
+    size: { sm: 'px-2', lg: { root: 'px-5', label: 'text-lg' } },
+    tone: { primary: 'action-brand', quiet: 'action-muted' },
+    disabled: { true: 'opacity-50' },
+  },
+  defaultVariants: { size: 'sm', tone: 'primary', disabled: false },
+  compoundVariants: [
+    { when: { size: 'lg', tone: ['primary', 'quiet'], disabled: false }, classes: { label: 'font-semibold' } },
+  ],
+})
+
+export type ActionProps = VariantProps<typeof action>
+export type ActionClasses = SlotClasses<typeof action>
+const parts = action({ size: 'lg' }, { label: 'text-base' }, 'px-6')
+// parts.root: action action-brand px-6
+// parts.label: font-semibold text-base
+```
+
+- `slots` names styling parts; it does not render children. Bind `parts.root` and `parts.label` to `className` in React or `:class` in Vue/Wevu. A string targets `root`; an object targets individual parts. Wire the disabled state to interaction logic separately.
+- Defaults preserve explicit `false` and `0`. All fields in `when` must match; an array accepts any listed value. All matching compounds apply in order, then `classNames`, then the root `className` (`class` on Vue H5). `cn` resolves utility conflicts; ordinary CSS still follows the cascade.
+- Edit sizes, `solid` / `outline` and compound conditions in `brand.variants.ts`; define styles in `brand.styles.ts` and `src/ui-kit.css`. The example uses Tailwind. For StyleX and Panda, supply compiled class names instead of constructing utilities dynamically. Override `--brand-radius` and `--brand-space` within a scope. `scheme` controls light and dark modes independently.
+- [Button](/en/components/button), [Input](/en/components/input), [Card](/en/components/card), [Badge](/en/components/badge) and [Switch](/en/components/switch) also accept `classNames`. Pass `{ track: 'settings-track', thumb: 'settings-thumb' }` to a switch without reimplementing checked, loading or read-only behavior.
+
 ### Share and install your own components {#named-registries}
 
 With a project `style`, `add` leaves byte-identical shared files untouched. Any difference stops the entire batch unless you pass `--force`. Do not modify the project directory concurrently with installation.
@@ -71,7 +104,7 @@ pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
 ```
 
 - Edit the `day` and `night` palettes in `src/components/ui/brand.styles.ts`. Pair the `primary` and `quiet` fills with `onPrimary` and `onQuiet` text colors. Compile with [weapp-stylex](https://stylex.weapp.dev/styles/). Keep `stylex.create` maps out of page data.
-- Use Tailwind for layout, spacing and sizing in `brandClasses`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
+- Use Tailwind for layout, spacing and sizing in `brandRecipe`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
 - `src/ui-kit.css` is the global utilities entry. If you already use Tailwind, merge it into the existing entry, preserving source scanning, rather than generating utilities twice. There is no full Varo stylesheet to import. `--force` replaces local changes rather than merging them.
 
 ### Brand colors and dark mode {#brand-scheme}
@@ -110,7 +143,7 @@ export default defineConfig({
 })
 ```
 
-**React:** add `@import './ui-kit.css';` to `src/app.css`. Follow the [page registration guide](/en/guide/installation#weapp-react-page) and use this `src/pages/index/view.tsx`. `brandClasses` merges compiled atomic classes with utilities.
+**React:** add `@import './ui-kit.css';` to `src/app.css`. Follow the [page registration guide](/en/guide/installation#weapp-react-page) and use this `src/pages/index/view.tsx`. `brandRecipe` merges compiled atomic classes with utilities.
 
 <<< ../../../../packages/cli/starter/view.tsx
 
@@ -128,7 +161,7 @@ Browsers do not need mini-program escaping or rpx conversion. Pair `@tailwindcss
 
 ### Grow the local component into a library
 
-Extend `brand.styles.ts` and the button's `tone` union together. Reuse the same rules in other controls and keep renderer files separate when distributing your sources. To edit an existing Varo skin rather than starting with your own brand, use the following standard Wevu component setup.
+Extend `brand.variants.ts` locally and infer new choices with `VariantProps`. Keep renderer files separate when distributing your sources. To edit an existing Varo skin rather than starting with your own brand, use the following standard Wevu component setup.
 
 ## One-Time Wevu Project Setup
 

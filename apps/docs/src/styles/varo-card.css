@@ -6,7 +6,15 @@
 }
 
 .varo-card--padded {
-  padding: 16px;
+  padding: var(--varo-ui-space-lg);
+}
+
+.varo-card--padded-sm {
+  padding: var(--varo-ui-space-md);
+}
+
+.varo-card--padded-lg {
+  padding: calc(var(--varo-ui-space-lg) + var(--varo-ui-space-sm));
 }
 
 .varo-card--outline {

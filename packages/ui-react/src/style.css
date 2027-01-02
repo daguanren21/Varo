@@ -68,6 +68,9 @@ page {
   --varo-ui-input-height-lg: 48px;
   --varo-ui-radius: var(--varo-ui-button-radius);
   --varo-ui-radius-sm: var(--varo-ui-input-radius);
+  --varo-ui-space-sm: 8px;
+  --varo-ui-space-md: 12px;
+  --varo-ui-space-lg: 16px;
   --varo-ui-shadow-sm: 0 1px 2px rgb(48 49 51 / 6%);
   --varo-ui-shadow-md: 0 12px 32px 4px rgb(0 0 0 / 4%), 0 8px 20px rgb(0 0 0 / 8%);
   --varo-ui-motion-feedback: 140ms;
@@ -229,31 +232,31 @@ page {
   box-shadow: none;
 }
 
-.varo-button.varo-tone-default.varo-variant-text {
+.varo-button.varo-button--ink-default {
   color: var(--varo-ui-text);
 
   --varo-button-text-fill: var(--varo-ui-fill-light);
 }
 
-.varo-button.varo-tone-success.varo-variant-text {
+.varo-button.varo-button--ink-success {
   color: var(--varo-ui-success-text);
 
   --varo-button-text-fill: var(--varo-ui-success-soft);
 }
 
-.varo-button.varo-tone-warning.varo-variant-text {
+.varo-button.varo-button--ink-warning {
   color: var(--varo-ui-warning-text);
 
   --varo-button-text-fill: var(--varo-ui-warning-soft);
 }
 
-.varo-button.varo-tone-danger.varo-variant-text {
+.varo-button.varo-button--ink-danger {
   color: var(--varo-ui-danger-text);
 
   --varo-button-text-fill: var(--varo-ui-danger-soft);
 }
 
-.varo-button.varo-tone-info.varo-variant-text {
+.varo-button.varo-button--ink-info {
   color: var(--varo-ui-info-text);
 
   --varo-button-text-fill: var(--varo-ui-info-soft);
@@ -394,9 +397,27 @@ page {
   min-height: var(--varo-ui-input-height-lg);
 }
 
+.varo-input.varo-variant-filled .varo-input__body {
+  background: var(--varo-ui-fill);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.varo-input.varo-variant-underline .varo-input__body {
+  background: transparent;
+  border-color: var(--varo-ui-border-strong);
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.varo-input__body--line-focus {
+  --varo-input-focus-shadow: 0 2px 0 var(--varo-ui-ring);
+}
+
 .varo-input.varo-focused-true .varo-input__body {
   border-color: var(--varo-ui-primary);
-  box-shadow: 0 0 0 3px var(--varo-ui-ring);
+  box-shadow: var(--varo-input-focus-shadow, 0 0 0 3px var(--varo-ui-ring));
 }
 
 .varo-input.varo-invalid-true .varo-input__body {
@@ -411,6 +432,10 @@ page {
   outline: 0;
   background: transparent;
   border: 0;
+}
+
+.varo-input.varo-disabled-true .varo-input__control {
+  color: var(--varo-ui-text-disabled);
 }
 
 textarea.varo-input__control {
@@ -1607,6 +1632,7 @@ textarea.varo-input__control {
 }
 
 .varo-switch.varo-switch {
+  --varo-switch-color: var(--varo-ui-primary);
   --varo-switch-width: 44px;
   --varo-switch-height: 24px;
   --varo-switch-thumb-size: 20px;
@@ -1648,8 +1674,16 @@ textarea.varo-input__control {
   --varo-switch-thumb-travel: 24px;
 }
 
+.varo-switch__track--success {
+  --varo-switch-color: var(--varo-ui-success);
+}
+
+.varo-switch__track--danger {
+  --varo-switch-color: var(--varo-ui-danger);
+}
+
 .varo-switch.varo-state-checked .varo-switch__track {
-  background: var(--varo-ui-primary);
+  background: var(--varo-switch-color);
   box-shadow: none;
 }
 
@@ -1690,7 +1724,7 @@ textarea.varo-input__control {
   justify-content: center;
   width: var(--varo-switch-thumb-size);
   height: var(--varo-switch-thumb-size);
-  color: var(--varo-ui-primary);
+  color: var(--varo-switch-color);
   background: var(--varo-ui-white);
   border-radius: 999px;
   box-shadow: 0 1px 3px rgb(48 49 51 / 22%);
@@ -5188,7 +5222,15 @@ textarea.varo-input__control {
 }
 
 .varo-card--padded {
-  padding: 16px;
+  padding: var(--varo-ui-space-lg);
+}
+
+.varo-card--padded-sm {
+  padding: var(--varo-ui-space-md);
+}
+
+.varo-card--padded-lg {
+  padding: calc(var(--varo-ui-space-lg) + var(--varo-ui-space-sm));
 }
 
 .varo-card--outline {
@@ -5475,12 +5517,15 @@ textarea.varo-input__control {
 /* registry/themes/components/badge/react.css */
 .varo-badge {
   --varo-badge-tone: var(--varo-ui-danger);
+  --varo-badge-ink: var(--varo-ui-danger-text);
   --varo-badge-soft: var(--varo-ui-danger-soft);
   --varo-badge-foreground: var(--varo-ui-danger-foreground);
+  --varo-badge-dot-size: 8px;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: start;
   min-width: 20px;
   min-height: 20px;
   padding: 0 6px;
@@ -5494,45 +5539,67 @@ textarea.varo-input__control {
   border-radius: 999px;
 }
 
+.varo-badge.varo-size-sm {
+  --varo-badge-dot-size: 6px;
+
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+.varo-badge.varo-size-lg {
+  --varo-badge-dot-size: 10px;
+
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 var(--varo-ui-space-sm);
+  font-size: 12px;
+}
+
 .varo-badge.varo-dot-true {
-  width: 8px;
-  min-width: 8px;
-  height: 8px;
-  min-height: 8px;
+  width: var(--varo-badge-dot-size);
+  min-width: var(--varo-badge-dot-size);
+  height: var(--varo-badge-dot-size);
+  min-height: var(--varo-badge-dot-size);
   padding: 0;
 }
 
 .varo-badge.varo-tone-default {
   --varo-badge-tone: var(--varo-ui-text-muted);
+  --varo-badge-ink: var(--varo-ui-text-regular);
   --varo-badge-foreground: var(--varo-ui-black);
   --varo-badge-soft: var(--varo-ui-surface-muted);
 }
 
 .varo-badge.varo-tone-primary {
   --varo-badge-tone: var(--varo-ui-primary);
+  --varo-badge-ink: var(--varo-ui-primary-text);
   --varo-badge-foreground: var(--varo-ui-primary-foreground);
   --varo-badge-soft: var(--varo-ui-primary-soft);
 }
 
 .varo-badge.varo-tone-success {
   --varo-badge-tone: var(--varo-ui-success);
+  --varo-badge-ink: var(--varo-ui-success-text);
   --varo-badge-foreground: var(--varo-ui-success-foreground);
   --varo-badge-soft: var(--varo-ui-success-soft);
 }
 
 .varo-badge.varo-tone-warning {
   --varo-badge-tone: var(--varo-ui-warning);
+  --varo-badge-ink: var(--varo-ui-warning-text);
   --varo-badge-foreground: var(--varo-ui-warning-foreground);
   --varo-badge-soft: var(--varo-ui-warning-soft);
 }
 
 .varo-badge.varo-variant-soft {
-  color: var(--varo-badge-tone);
+  color: var(--varo-badge-ink);
   background: var(--varo-badge-soft);
 }
 
 .varo-badge.varo-variant-outline {
-  color: var(--varo-badge-tone);
+  color: var(--varo-badge-ink);
   background: transparent;
   border-color: currentcolor;
 }
