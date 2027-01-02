@@ -55,7 +55,7 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
     <VCard>
       <view class="grid gap-3">
         <view class="flex items-center justify-between gap-2">
@@ -91,9 +91,9 @@ function navigate(action: 'prev' | 'next') {
       </VCard>
     </view>
 
-    <view class="flex gap-2 pt-1">
+    <view class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
       <view class="flex-1">
-        <VButton variant="outline" block :disabled="prevDisabled" @click="navigate('prev')">
+        <VButton color="var(--varo-ui-primary-soft)" foreground-color="var(--varo-ui-primary-text)" block :disabled="prevDisabled" @click="navigate('prev')">
           上一题
         </VButton>
       </view>

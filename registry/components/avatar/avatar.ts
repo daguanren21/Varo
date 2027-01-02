@@ -35,7 +35,10 @@ export const VAvatar = defineComponent({
     src: String,
   },
   setup(props, { attrs, slots }) {
-    const dimension = computed(() => (typeof props.size === 'number' ? `${props.size}px` : props.size))
+    const dimension = computed(() => {
+      const value = props.size ?? 40
+      return typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(value) ? `${value}px` : value
+    })
     const style = computed<StyleValue>(() => ({ height: dimension.value, width: dimension.value }))
     const fallback = () =>
       h('span', { 'class': 'varo-avatar__fallback', 'aria-hidden': props.alt || slots.fallback ? undefined : 'true' }, slots.fallback?.() ?? props.fallback)

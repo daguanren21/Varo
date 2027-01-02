@@ -49,11 +49,11 @@ function book() {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <VCard>
       <div class="flex items-center gap-3">
         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
-          <VIcon name="info" size="20" tone="primary" />
+          <VIcon name="smartphone" :size="22" color="var(--varo-ui-primary-text)" />
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="m-0 truncate text-base font-semibold">
@@ -123,21 +123,19 @@ function book() {
       </div>
     </VCard>
 
-    <VCard>
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs text-[var(--varo-ui-text-muted)]">
-            修好再付款
-          </div>
-          <div class="font-mono text-xl font-semibold tabular-nums">
-            ¥{{ total.toFixed(2) }}
-          </div>
+    <div class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+      <div>
+        <div class="text-xs text-[var(--varo-ui-text-muted)]">
+          修好再付款
         </div>
-        <VButton :disabled="disabled" @click="book">
-          立即预约上门
-        </VButton>
+        <div class="font-mono text-xl font-semibold tabular-nums">
+          ¥{{ total.toFixed(2) }}
+        </div>
       </div>
-    </VCard>
+      <VButton :disabled="disabled" @click="book">
+        立即预约上门
+      </VButton>
+    </div>
   </section>
 </template>
 

@@ -40,7 +40,7 @@ export function QuizFlow({
   }
 
   return (
-    <View className="varo-quiz-flow grid gap-3 text-sm text-[var(--varo-ui-text)]">
+    <View className="varo-quiz-flow grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)]">
       <VCard>
         <View className="grid gap-3">
           <View className="flex items-center justify-between gap-2">
@@ -74,10 +74,11 @@ export function QuizFlow({
         })}
       </View>
 
-      <View className="flex gap-2 pt-1">
+      <View className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
         <View className="flex-1">
           <VButton
-            variant="outline"
+            color="var(--varo-ui-primary-soft)"
+            foregroundColor="var(--varo-ui-primary-text)"
             block
             disabled={!canNavigateQuiz(currentIndex, total, hasAnswer, 'prev', disabled)}
             onClick={() => navigate('prev')}

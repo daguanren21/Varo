@@ -36,7 +36,7 @@ function send(intent: TransitPlannerIntent) {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
+  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
     <div class="flex items-center justify-between px-1">
       <h2 class="m-0 text-base font-semibold">
         城轨换乘与票价
@@ -150,8 +150,8 @@ function send(intent: TransitPlannerIntent) {
       </VCard>
     </div>
 
-    <div class="flex gap-2">
-      <VButton variant="outline" class="flex-1" :disabled="disabled" @click="send({ action: 'swap' })">
+    <div class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+      <VButton color="var(--varo-ui-primary-soft)" foreground-color="var(--varo-ui-primary-text)" class="flex-1" :disabled="disabled" @click="send({ action: 'swap' })">
         站内设施
       </VButton>
       <VButton class="flex-[1.5]" :disabled="disabled || !activeRoute" @click="send({ action: 'log-trip', routeId: activeRoute?.id })">

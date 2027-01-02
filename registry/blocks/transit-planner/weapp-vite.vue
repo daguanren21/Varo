@@ -58,7 +58,7 @@ function logTrip() {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
     <view class="flex items-center justify-between px-1">
       <text class="text-base font-semibold">
         城轨换乘与票价
@@ -186,9 +186,9 @@ function logTrip() {
       </VCard>
     </view>
 
-    <view class="flex gap-2">
+    <view class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
       <view class="flex-1">
-        <VButton variant="outline" block :disabled="disabled" @click="send({ action: 'swap' })">
+        <VButton color="var(--varo-ui-primary-soft)" foreground-color="var(--varo-ui-primary-text)" block :disabled="disabled" @click="send({ action: 'swap' })">
           站内设施
         </VButton>
       </view>

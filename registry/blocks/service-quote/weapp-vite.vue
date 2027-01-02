@@ -65,11 +65,11 @@ function book() {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
     <VCard>
       <view class="flex items-center gap-3">
         <view class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
-          <VIcon name="info" size="20" tone="primary" />
+          <VIcon name="smartphone" :size="22" color="var(--varo-ui-primary-text)" />
         </view>
         <view class="min-w-0 flex-1">
           <text class="block truncate text-base font-semibold">
@@ -155,21 +155,19 @@ function book() {
       </view>
     </VCard>
 
-    <VCard>
-      <view class="flex items-center justify-between gap-3">
-        <view>
-          <text class="block text-xs text-[var(--varo-ui-text-muted)]">
-            修好再付款
-          </text>
-          <text class="block font-mono text-xl font-semibold tabular-nums">
-            {{ totalText }}
-          </text>
-        </view>
-        <VButton :disabled="disabled" @click="book">
-          立即预约上门
-        </VButton>
+    <view class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
+      <view>
+        <text class="block text-xs text-[var(--varo-ui-text-muted)]">
+          修好再付款
+        </text>
+        <text class="block font-mono text-xl font-semibold tabular-nums">
+          {{ totalText }}
+        </text>
       </view>
-    </VCard>
+      <VButton :disabled="disabled" @click="book">
+        立即预约上门
+      </VButton>
+    </view>
   </view>
 </template>
 

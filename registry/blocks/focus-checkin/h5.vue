@@ -104,7 +104,7 @@ function trigger(action: FocusCheckinIntent['action']) {
       </div>
 
       <div class="flex w-full gap-2">
-        <VButton variant="outline" class="flex-1" :disabled="!canReset" @click="trigger('reset')">
+        <VButton color="var(--varo-ui-primary-soft)" foreground-color="var(--varo-ui-primary-text)" class="flex-1" :disabled="!canReset" @click="trigger('reset')">
           重置
         </VButton>
         <VButton class="flex-[1.5]" :disabled="!canToggle" @click="trigger('toggle')">
@@ -121,7 +121,13 @@ function trigger(action: FocusCheckinIntent['action']) {
 
       <div class="grid grid-cols-3 gap-2">
         <VCard v-for="buddy in buddies" :key="buddy.id" variant="outline" class="grid justify-items-center gap-1.5 text-center">
-          <VAvatar :fallback="buddy.name.slice(0, 1)" size="32" />
+          <div
+            style="
+
+--varo-ui-surface-muted: var(--varo-ui-primary-soft); --varo-ui-text-muted: var(--varo-ui-primary-text);"
+          >
+            <VAvatar :fallback="buddy.name.slice(0, 1)" :size="32" />
+          </div>
           <span class="w-full truncate text-xs font-medium">{{ buddy.name }}</span>
           <VTag :tone="buddy.checkedIn ? 'success' : 'primary'" size="sm">
             {{ buddy.statusLabel }}

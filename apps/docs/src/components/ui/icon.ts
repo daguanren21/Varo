@@ -58,7 +58,10 @@ export const VIcon = defineComponent({
     },
   },
   setup(props, { attrs, slots }) {
-    const dimension = computed(() => (typeof props.size === 'number' ? `${props.size}px` : props.size))
+    const dimension = computed(() => {
+      const value = props.size ?? 16
+      return typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(value) ? `${value}px` : value
+    })
     const style = computed<StyleValue>(() => ({
       color: props.color,
       fontSize: dimension.value,

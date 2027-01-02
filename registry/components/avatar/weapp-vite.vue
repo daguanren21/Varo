@@ -7,6 +7,7 @@ defineOptions({
   properties: {
     alt: { type: null, value: '' },
     fallback: { type: null, value: '' },
+    size: { type: null, value: 40 },
     src: { type: null, value: '' },
   },
 })
@@ -34,7 +35,7 @@ const safeFallback = computed(() => props.fallback || '')
 const safeSource = computed(() => props.src || '')
 const dimension = computed(() => {
   const value = props.size || 40
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(value) ? `${value}px` : value
 })
 </script>
 

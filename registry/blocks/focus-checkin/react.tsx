@@ -75,7 +75,8 @@ export function FocusCheckin({
           <View className="flex w-full gap-2">
             <View className="flex-1">
               <VButton
-                variant="outline"
+                color="var(--varo-ui-primary-soft)"
+                foregroundColor="var(--varo-ui-primary-text)"
                 block
                 disabled={!canTriggerFocusAction('reset', remainingSeconds, totalSeconds, disabled)}
                 onClick={() => trigger('reset')}
@@ -106,7 +107,7 @@ export function FocusCheckin({
             {buddies.map(buddy => (
               <VCard key={buddy.id} variant="outline">
                 <View className="flex flex-col items-center gap-1.5 text-center">
-                  <VAvatar fallback={buddy.name.slice(0, 1)} size={32} />
+                  <VAvatar fallback={buddy.name.slice(0, 1)} size={32} style={{ backgroundColor: 'var(--varo-ui-primary-soft)', color: 'var(--varo-ui-primary-text)' }} />
                   <Text className="w-full truncate text-xs font-medium">{buddy.name}</Text>
                   <VTag tone={buddy.checkedIn ? 'success' : 'primary'} size="sm">{buddy.statusLabel}</VTag>
                 </View>

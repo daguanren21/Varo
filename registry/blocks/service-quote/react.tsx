@@ -44,11 +44,11 @@ export function ServiceQuote({
   }
 
   return (
-    <View className="varo-service-quote grid gap-3 text-sm text-[var(--varo-ui-text)]">
+    <View className="varo-service-quote grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)]">
       <VCard>
         <View className="flex items-center gap-3">
           <View className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
-            <VIcon name="info" size={20} tone="primary" />
+            <VIcon name="smartphone" size={22} color="var(--varo-ui-primary-text)" />
           </View>
           <View className="min-w-0 flex-1">
             <Text className="block truncate text-base font-semibold">{deviceTitle}</Text>
@@ -113,17 +113,15 @@ export function ServiceQuote({
         </View>
       </VCard>
 
-      <VCard>
-        <View className="flex items-center justify-between gap-3">
-          <View>
-            <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
-            <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
-          </View>
-          <VButton disabled={disabled} onClick={book}>
-            立即预约上门
-          </VButton>
+      <View className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
+        <View>
+          <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
+          <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
         </View>
-      </VCard>
+        <VButton disabled={disabled} onClick={book}>
+          立即预约上门
+        </VButton>
+      </View>
     </View>
   )
 }

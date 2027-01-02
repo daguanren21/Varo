@@ -35,7 +35,7 @@ export function TransitPlanner({
   }
 
   return (
-    <View className="varo-transit-planner grid gap-3 text-sm text-[var(--varo-ui-text)]">
+    <View className="varo-transit-planner grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)]">
       <View className="flex items-center justify-between px-1">
         <Text className="text-base font-semibold">城轨换乘与票价</Text>
         <VTag tone="primary" size="sm" round>{city}</VTag>
@@ -129,9 +129,9 @@ export function TransitPlanner({
         </View>
       )}
 
-      <View className="flex gap-2">
+      <View className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
         <View className="flex-1">
-          <VButton variant="outline" block disabled={disabled} onClick={() => send({ action: 'swap' })}>
+          <VButton color="var(--varo-ui-primary-soft)" foregroundColor="var(--varo-ui-primary-text)" block disabled={disabled} onClick={() => send({ action: 'swap' })}>
             站内设施
           </VButton>
         </View>
