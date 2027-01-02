@@ -43,6 +43,8 @@ const darkVars = computed(() => props.scheme === 'dark'
       '--varo-ui-bg': '#0b0c10',
       '--varo-ui-surface': '#14151b',
       '--varo-ui-surface-muted': '#1d1f29',
+      '--varo-ui-seg-track': '#14151b',
+      '--varo-ui-seg-thumb': '#2c2f3e',
       '--varo-ui-fill': 'rgba(255, 255, 255, 0.08)',
       '--varo-ui-border': 'rgba(255, 255, 255, 0.1)',
       '--varo-ui-border-lighter': 'rgba(255, 255, 255, 0.08)',
@@ -73,15 +75,15 @@ function trigger(action: FocusCheckinIntent['action']) {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)]" :style="darkVars" :aria-label="title">
-    <div class="grid grid-cols-3 gap-1 rounded-xl bg-[var(--varo-ui-surface-muted)] p-1 text-center text-xs font-medium">
-      <button type="button" class="rounded-lg py-1.5" :class="activeTab === 'focus' ? 'bg-[var(--varo-ui-surface)] text-[var(--varo-ui-text)]' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'focus'">
+  <section class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased" :style="darkVars" :aria-label="title">
+    <div class="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
+      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'focus' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'focus'">
         番茄专注
       </button>
-      <button type="button" class="rounded-lg py-1.5" :class="activeTab === 'sleep' ? 'bg-[var(--varo-ui-surface)] text-[var(--varo-ui-text)]' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'sleep'">
+      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'sleep' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'sleep'">
         早睡搭子
       </button>
-      <button type="button" class="rounded-lg py-1.5" :class="activeTab === 'stats' ? 'bg-[var(--varo-ui-surface)] text-[var(--varo-ui-text)]' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'stats'">
+      <button type="button" class="rounded-[7px] py-1.5 transition-colors" :class="activeTab === 'stats' ? 'bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] text-[var(--varo-ui-text)] shadow-sm' : 'text-[var(--varo-ui-text-secondary,var(--varo-ui-text-muted))]'" @click="activeTab = 'stats'">
         统计
       </button>
     </div>
@@ -94,7 +96,7 @@ function trigger(action: FocusCheckinIntent['action']) {
       <div class="relative grid h-[184px] w-[184px] place-items-center">
         <VProgress type="circle" :percentage="progressPercent" :size="184" :stroke-width="8" :status="running ? 'active' : 'default'" :show-text="false" />
         <div class="pointer-events-none absolute inset-0 grid content-center justify-items-center gap-1">
-          <div class="font-mono text-4xl font-semibold tabular-nums tracking-tight">
+          <div class="text-4xl font-semibold tabular-nums tracking-tight">
             {{ countdownText }}
           </div>
           <div class="text-xs text-[var(--varo-ui-text-muted)]">
@@ -116,7 +118,7 @@ function trigger(action: FocusCheckinIntent['action']) {
     <template v-if="buddies.length">
       <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <span>今日搭子班 · 23:00 早睡组</span>
-        <span class="font-mono tabular-nums">{{ checkedInSummary }}</span>
+        <span class="tabular-nums">{{ checkedInSummary }}</span>
       </div>
 
       <div class="grid grid-cols-3 gap-2">

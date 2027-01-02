@@ -47,15 +47,15 @@ export function FocusCheckin({
   }
 
   return (
-    <View className="varo-focus-checkin grid gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)]">
-      <View className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--varo-ui-surface-muted)] p-1 text-center text-xs font-medium">
-        <View className={activeTab === 'focus' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('focus')}>
+    <View className="varo-focus-checkin grid gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased">
+      <View className="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
+        <View className={activeTab === 'focus' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('focus')}>
           <Text>番茄专注</Text>
         </View>
-        <View className={activeTab === 'sleep' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('sleep')}>
+        <View className={activeTab === 'sleep' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('sleep')}>
           <Text>早睡搭子</Text>
         </View>
-        <View className={activeTab === 'stats' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('stats')}>
+        <View className={activeTab === 'stats' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]'} onTap={() => setActiveTab('stats')}>
           <Text>统计</Text>
         </View>
       </View>
@@ -67,7 +67,7 @@ export function FocusCheckin({
           <View className="relative grid h-[184px] w-[184px] place-items-center">
             <VProgress type="circle" percentage={progress} size={184} strokeWidth={8} status={running ? 'active' : 'default'} showText={false} />
             <View className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
-              <Text className="font-mono text-4xl font-semibold tabular-nums">{countdown}</Text>
+              <Text className="text-4xl font-semibold tabular-nums tracking-tight">{countdown}</Text>
               <Text className="text-xs text-[var(--varo-ui-text-muted)]">{subtitle}</Text>
             </View>
           </View>
@@ -101,7 +101,7 @@ export function FocusCheckin({
         <View className="grid gap-2">
           <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
             <Text>今日搭子班 · 23:00 早睡组</Text>
-            <Text className="font-mono tabular-nums">{`${checkedIn} / ${buddies.length} 已打卡`}</Text>
+            <Text className="tabular-nums">{`${checkedIn} / ${buddies.length} 已打卡`}</Text>
           </View>
           <View className="grid grid-cols-3 gap-2">
             {buddies.map(buddy => (

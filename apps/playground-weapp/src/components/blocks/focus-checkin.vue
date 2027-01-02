@@ -40,12 +40,12 @@ const activeTab = ref<'focus' | 'sleep' | 'stats'>('focus')
 const reminderOn = ref(props.silentReminder)
 
 const rootStyle = computed(() => props.scheme === 'dark'
-  ? '--varo-ui-bg:#0b0c10;--varo-ui-surface:#14151b;--varo-ui-surface-muted:#1d1f29;--varo-ui-fill:rgba(255,255,255,0.08);--varo-ui-border:rgba(255,255,255,0.1);--varo-ui-border-lighter:rgba(255,255,255,0.08);--varo-ui-text:#eef0f7;--varo-ui-text-regular:#9fa5ba;--varo-ui-text-muted:#7c8299;--varo-ui-primary:#818cf8;--varo-ui-primary-foreground:#0f0e24;--varo-ui-primary-soft:#1e1b4b;--varo-ui-primary-text:#e0e7ff;--varo-ui-success-soft:rgba(74,222,128,0.14);--varo-ui-success-text:#4ade80;'
+  ? '--varo-ui-bg:#0b0c10;--varo-ui-surface:#14151b;--varo-ui-surface-muted:#1d1f29;--varo-ui-seg-track:#14151b;--varo-ui-seg-thumb:#2c2f3e;--varo-ui-fill:rgba(255,255,255,0.08);--varo-ui-border:rgba(255,255,255,0.1);--varo-ui-border-lighter:rgba(255,255,255,0.08);--varo-ui-text:#eef0f7;--varo-ui-text-regular:#9fa5ba;--varo-ui-text-muted:#7c8299;--varo-ui-primary:#818cf8;--varo-ui-primary-foreground:#0f0e24;--varo-ui-primary-soft:#1e1b4b;--varo-ui-primary-text:#e0e7ff;--varo-ui-success-soft:rgba(74,222,128,0.14);--varo-ui-success-text:#4ade80;'
   : '')
 
-const tabFocusClass = computed(() => activeTab.value === 'focus' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]')
-const tabSleepClass = computed(() => activeTab.value === 'sleep' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]')
-const tabStatsClass = computed(() => activeTab.value === 'stats' ? 'rounded-lg bg-[var(--varo-ui-surface)] py-1.5 text-[var(--varo-ui-text)]' : 'rounded-lg py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabFocusClass = computed(() => activeTab.value === 'focus' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabSleepClass = computed(() => activeTab.value === 'sleep' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
+const tabStatsClass = computed(() => activeTab.value === 'stats' ? 'rounded-[7px] bg-[var(--varo-ui-seg-thumb,var(--varo-ui-surface))] py-1.5 text-[var(--varo-ui-text)] shadow-sm' : 'rounded-[7px] py-1.5 text-[var(--varo-ui-text-muted)]')
 
 const countdownText = computed(() => formatCountdown(props.remainingSeconds))
 const progressPercent = computed(() => calculateFocusProgress(props.remainingSeconds, props.totalSeconds))
@@ -68,8 +68,8 @@ function trigger(action: FocusCheckinIntent['action']) {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)]" :style="rootStyle" :aria-label="title">
-    <view class="grid grid-cols-3 gap-1 rounded-xl bg-[var(--varo-ui-surface-muted)] p-1 text-center text-xs font-medium">
+  <view class="grid min-w-0 gap-3 rounded-2xl bg-[var(--varo-ui-bg)] p-3 text-sm text-[var(--varo-ui-text)] antialiased" :style="rootStyle" :aria-label="title">
+    <view class="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-seg-track,var(--varo-ui-surface-muted))] p-[3px] text-center text-xs font-medium">
       <view :class="tabFocusClass" @tap="activeTab = 'focus'">
         <text>番茄专注</text>
       </view>
@@ -88,7 +88,7 @@ function trigger(action: FocusCheckinIntent['action']) {
         <view class="relative grid h-[184px] w-[184px] place-items-center">
           <VProgress type="circle" :percentage="progressPercent" :size="184" :stroke-width="8" :status="progressStatus" :show-text="false" />
           <view class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
-            <text class="font-mono text-4xl font-semibold tabular-nums tracking-tight">
+            <text class="text-4xl font-semibold tabular-nums tracking-tight">
               {{ countdownText }}
             </text>
             <text class="text-xs text-[var(--varo-ui-text-muted)]">
@@ -115,7 +115,7 @@ function trigger(action: FocusCheckinIntent['action']) {
     <view v-if="buddyRows.length" class="grid gap-2">
       <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <text>今日搭子班 · 23:00 早睡组</text>
-        <text class="font-mono tabular-nums">
+        <text class="tabular-nums">
           {{ checkedInSummary }}
         </text>
       </view>

@@ -65,7 +65,7 @@ function book() {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="上门服务估价">
     <VCard>
       <view class="flex items-center gap-3">
         <view class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
@@ -85,7 +85,7 @@ function book() {
 
     <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
       <text>故障与可选加项</text>
-      <text class="font-mono">
+      <text>
         透明一口价
       </text>
     </view>
@@ -101,7 +101,7 @@ function book() {
               {{ baseDetail }}
             </text>
           </view>
-          <text class="font-mono font-semibold tabular-nums">
+          <text class="font-semibold tabular-nums">
             {{ basePriceText }}
           </text>
         </view>
@@ -118,7 +118,7 @@ function book() {
               </text>
             </view>
             <view class="flex items-center gap-2">
-              <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
+              <text class="text-xs tabular-nums text-[var(--varo-ui-text-regular)]">
                 {{ addon.priceText }}
               </text>
               <VSwitch
@@ -139,7 +139,7 @@ function book() {
           <text class="text-[var(--varo-ui-text-regular)]">
             预约时段
           </text>
-          <text class="font-mono font-medium tabular-nums">
+          <text class="font-medium tabular-nums">
             {{ slotLabel }}
           </text>
         </view>
@@ -148,7 +148,7 @@ function book() {
           <text class="text-[var(--varo-ui-text-regular)]">
             上门服务费
           </text>
-          <text class="font-mono font-medium text-[var(--varo-ui-success-text)]">
+          <text class="font-normal tabular-nums text-[var(--varo-ui-success-text)]">
             首单免 ¥30
           </text>
         </view>
@@ -160,7 +160,7 @@ function book() {
         <text class="block text-xs text-[var(--varo-ui-text-muted)]">
           修好再付款
         </text>
-        <text class="block font-mono text-xl font-semibold tabular-nums">
+        <text class="block text-xl font-semibold tabular-nums tracking-tight">
           {{ totalText }}
         </text>
       </view>

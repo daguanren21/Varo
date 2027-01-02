@@ -49,7 +49,7 @@ function book() {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="上门服务估价">
+  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="上门服务估价">
     <VCard>
       <div class="flex items-center gap-3">
         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
@@ -71,7 +71,7 @@ function book() {
 
     <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
       <span>故障与可选加项</span>
-      <span class="font-mono">透明一口价</span>
+      <span>透明一口价</span>
     </div>
 
     <VCard class="grid gap-3">
@@ -84,7 +84,7 @@ function book() {
             {{ baseDetail }}
           </div>
         </div>
-        <span class="font-mono font-semibold tabular-nums">¥{{ basePrice.toFixed(2) }}</span>
+        <span class="font-semibold tabular-nums">¥{{ basePrice.toFixed(2) }}</span>
       </div>
 
       <template v-for="addon in addons" :key="addon.id">
@@ -99,7 +99,7 @@ function book() {
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">+¥{{ addon.price }}</span>
+            <span class="text-xs tabular-nums text-[var(--varo-ui-text-regular)]">+¥{{ addon.price }}</span>
             <VSwitch
               :model-value="selectedSet.has(addon.id)"
               size="sm"
@@ -114,12 +114,12 @@ function book() {
     <VCard class="grid gap-3">
       <div class="flex items-center justify-between text-xs">
         <span class="text-[var(--varo-ui-text-regular)]">预约时段</span>
-        <span class="font-mono font-medium tabular-nums">{{ slotLabel }}</span>
+        <span class="font-medium tabular-nums">{{ slotLabel }}</span>
       </div>
       <VDivider />
       <div class="flex items-center justify-between text-xs">
         <span class="text-[var(--varo-ui-text-regular)]">上门服务费</span>
-        <span class="font-mono font-medium text-[var(--varo-ui-success-text)]">首单免 ¥30</span>
+        <span class="font-normal tabular-nums text-[var(--varo-ui-success-text)]">首单免 ¥30</span>
       </div>
     </VCard>
 
@@ -128,7 +128,7 @@ function book() {
         <div class="text-xs text-[var(--varo-ui-text-muted)]">
           修好再付款
         </div>
-        <div class="font-mono text-xl font-semibold tabular-nums">
+        <div class="text-xl font-semibold tabular-nums tracking-tight">
           ¥{{ total.toFixed(2) }}
         </div>
       </div>

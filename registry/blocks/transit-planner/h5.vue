@@ -36,7 +36,7 @@ function send(intent: TransitPlannerIntent) {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
+  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="城轨换乘与票价">
     <div class="flex items-center justify-between px-1">
       <h2 class="m-0 text-base font-semibold">
         城轨换乘与票价
@@ -56,11 +56,11 @@ function send(intent: TransitPlannerIntent) {
             {{ fromStation }}
           </div>
           <div class="mt-1 flex gap-1">
-            <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</span>
-            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</span>
+            <span class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">2号线</span>
+            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">14号线</span>
           </div>
         </div>
-        <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
+        <VButton variant="outline" size="sm" class="font-medium" :disabled="disabled" @click="send({ action: 'swap' })">
           互换
         </VButton>
         <div class="min-w-0 text-right">
@@ -71,8 +71,8 @@ function send(intent: TransitPlannerIntent) {
             {{ toStation }}
           </div>
           <div class="mt-1 flex justify-end gap-1">
-            <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">2号线</span>
-            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">14号线</span>
+            <span class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">2号线</span>
+            <span class="rounded bg-[#7d6b38] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">14号线</span>
           </div>
         </div>
       </div>
@@ -81,7 +81,7 @@ function send(intent: TransitPlannerIntent) {
     <div v-if="routes.length" class="grid gap-2">
       <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <span>推荐换乘方案</span>
-        <span class="font-mono tabular-nums">6.4 km</span>
+        <span class="tabular-nums">6.4 km</span>
       </div>
       <VCard
         v-for="route in routes"
@@ -93,17 +93,17 @@ function send(intent: TransitPlannerIntent) {
         <div class="grid gap-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <span class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">{{ route.lineLabel }}</span>
+              <span class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">{{ route.lineLabel }}</span>
               <VTag :tone="route.id === activeRoute?.id ? 'primary' : 'default'" size="sm">
                 最快 · {{ route.stops }} 站
               </VTag>
             </div>
-            <span class="font-mono text-base font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
+            <span class="text-base font-semibold tabular-nums">{{ route.durationMinutes }} 分钟</span>
           </div>
           <div class="text-xs text-[var(--varo-ui-text-regular)]">
             {{ route.summary }}
           </div>
-          <div class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+          <div class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
             <span>{{ route.firstLastLabel }}</span>
             <span>推荐 6 号口</span>
           </div>
@@ -114,7 +114,7 @@ function send(intent: TransitPlannerIntent) {
     <div v-if="activeRoute" class="grid gap-2">
       <div class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <span>2026 新规票价测算</span>
-        <span class="font-mono tabular-nums">月通勤 {{ monthlyTrips }} 次</span>
+        <span class="tabular-nums">月通勤 {{ monthlyTrips }} 次</span>
       </div>
       <VCard class="grid gap-3">
         <div class="flex items-center justify-between gap-2">
@@ -128,10 +128,10 @@ function send(intent: TransitPlannerIntent) {
             <div class="text-xs text-[var(--varo-ui-text-muted)]">
               单程标准票
             </div>
-            <div class="mt-1 font-mono text-lg font-semibold tabular-nums">
+            <div class="mt-1 text-lg font-semibold tabular-nums">
               ¥{{ activeRoute.singleFare.toFixed(2) }}
             </div>
-            <div class="mt-0.5 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            <div class="mt-0.5 text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
               月计 ¥{{ estimate.standardTotal.toFixed(2) }}
             </div>
           </div>
@@ -139,10 +139,10 @@ function send(intent: TransitPlannerIntent) {
             <div class="text-xs">
               满 70 元 9 折
             </div>
-            <div class="mt-1 font-mono text-lg font-semibold tabular-nums">
+            <div class="mt-1 text-lg font-semibold tabular-nums">
               ¥{{ discountedSingle }}
             </div>
-            <div class="mt-0.5 font-mono text-xs tabular-nums">
+            <div class="mt-0.5 text-xs tabular-nums">
               月计 ¥{{ estimate.discountedTotal.toFixed(2) }}
             </div>
           </div>

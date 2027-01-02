@@ -58,7 +58,7 @@ function logTrip() {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="城轨换乘与票价">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="城轨换乘与票价">
     <view class="flex items-center justify-between px-1">
       <text class="text-base font-semibold">
         城轨换乘与票价
@@ -76,15 +76,15 @@ function logTrip() {
             {{ fromStation }}
           </text>
           <view class="mt-1 flex gap-1">
-            <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            <text class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
               2号线
             </text>
-            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
               14号线
             </text>
           </view>
         </view>
-        <VButton variant="outline" size="sm" :disabled="disabled" @click="send({ action: 'swap' })">
+        <VButton variant="outline" size="sm" class-name="font-medium" :disabled="disabled" @click="send({ action: 'swap' })">
           互换
         </VButton>
         <view class="min-w-0 text-right">
@@ -95,10 +95,10 @@ function logTrip() {
             {{ toStation }}
           </text>
           <view class="mt-1 flex justify-end gap-1">
-            <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            <text class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
               2号线
             </text>
-            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            <text class="rounded bg-[#7d6b38] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
               14号线
             </text>
           </view>
@@ -109,7 +109,7 @@ function logTrip() {
     <view v-if="routeItems.length" class="grid gap-2">
       <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <text>推荐换乘方案</text>
-        <text class="font-mono tabular-nums">
+        <text class="tabular-nums">
           6.4 km
         </text>
       </view>
@@ -123,19 +123,19 @@ function logTrip() {
         <view class="grid gap-2">
           <view class="flex items-center justify-between gap-2">
             <view class="flex items-center gap-1.5">
-              <text class="rounded bg-[#56a336] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+              <text class="rounded bg-[#56a336] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
                 {{ route.lineLabel }}
               </text>
               <VTag :tone="route.tagTone" size="sm" :label="route.stopsText" />
             </view>
-            <text class="font-mono text-base font-semibold tabular-nums">
+            <text class="text-base font-semibold tabular-nums">
               {{ route.durationText }}
             </text>
           </view>
           <text class="text-xs text-[var(--varo-ui-text-regular)]">
             {{ route.summary }}
           </text>
-          <view class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+          <view class="flex items-center justify-between border-t border-[var(--varo-ui-border-lighter)] pt-2 text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
             <text>{{ route.firstLastLabel }}</text>
             <text>推荐 6 号口</text>
           </view>
@@ -146,7 +146,7 @@ function logTrip() {
     <view v-if="activeRoute" class="grid gap-2">
       <view class="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <text>2026 新规票价测算</text>
-        <text class="font-mono tabular-nums">
+        <text class="tabular-nums">
           {{ tripsTitle }}
         </text>
       </view>
@@ -163,10 +163,10 @@ function logTrip() {
               <text class="block text-xs text-[var(--varo-ui-text-muted)]">
                 单程标准票
               </text>
-              <text class="mt-1 block font-mono text-lg font-semibold tabular-nums">
+              <text class="mt-1 block text-lg font-semibold tabular-nums">
                 {{ singleFareText }}
               </text>
-              <text class="mt-0.5 block font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+              <text class="mt-0.5 block text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
                 {{ standardTotalText }}
               </text>
             </view>
@@ -174,10 +174,10 @@ function logTrip() {
               <text class="block text-xs">
                 满 70 元 9 折
               </text>
-              <text class="mt-1 block font-mono text-lg font-semibold tabular-nums">
+              <text class="mt-1 block text-lg font-semibold tabular-nums">
                 {{ discountedSingleText }}
               </text>
-              <text class="mt-0.5 block font-mono text-xs tabular-nums">
+              <text class="mt-0.5 block text-xs tabular-nums">
                 {{ discountedTotalText }}
               </text>
             </view>

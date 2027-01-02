@@ -55,12 +55,12 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+  <view class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="交互测评问卷">
     <VCard>
       <view class="grid gap-3">
         <view class="flex items-center justify-between gap-2">
           <VTag tone="primary" size="sm" round :label="dimensionLabel" />
-          <text class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+          <text class="text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
             {{ stepText }}
           </text>
         </view>

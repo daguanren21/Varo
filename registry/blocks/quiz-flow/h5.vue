@@ -44,13 +44,13 @@ function navigate(action: 'prev' | 'next') {
 </script>
 
 <template>
-  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)]" aria-label="交互测评问卷">
+  <section class="grid min-w-0 gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased" aria-label="交互测评问卷">
     <VCard class="grid gap-3">
       <div class="flex items-center justify-between gap-2">
         <VTag tone="primary" size="sm" round>
           {{ dimensionLabel }}
         </VTag>
-        <span class="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">{{ stepText }}</span>
+        <span class="text-xs tabular-nums text-[var(--varo-ui-text-muted)]">{{ stepText }}</span>
       </div>
       <VProgress :percentage="progress" :show-text="false" />
       <h2 class="m-0 text-base font-semibold leading-6">

@@ -40,12 +40,12 @@ export function QuizFlow({
   }
 
   return (
-    <View className="varo-quiz-flow grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)]">
+    <View className="varo-quiz-flow grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased">
       <VCard>
         <View className="grid gap-3">
           <View className="flex items-center justify-between gap-2">
             <VTag tone="primary" size="sm" round>{dimensionLabel}</VTag>
-            <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
+            <Text className="text-xs tabular-nums text-[var(--varo-ui-text-muted)]">
               {`${currentIndex + 1} / ${total}`}
             </Text>
           </View>

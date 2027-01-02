@@ -44,7 +44,7 @@ export function ServiceQuote({
   }
 
   return (
-    <View className="varo-service-quote grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)]">
+    <View className="varo-service-quote grid gap-3 pb-24 text-sm text-[var(--varo-ui-text)] antialiased">
       <VCard>
         <View className="flex items-center gap-3">
           <View className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--varo-ui-primary-soft)] text-[var(--varo-ui-primary-text)]">
@@ -60,7 +60,7 @@ export function ServiceQuote({
 
       <View className="flex items-center justify-between px-1 text-xs text-[var(--varo-ui-text-muted)]">
         <Text>故障与可选加项</Text>
-        <Text className="font-mono">透明一口价</Text>
+        <Text>透明一口价</Text>
       </View>
 
       <VCard>
@@ -70,7 +70,7 @@ export function ServiceQuote({
               <Text className="block font-medium">{baseTitle}</Text>
               <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{baseDetail}</Text>
             </View>
-            <Text className="font-mono font-semibold tabular-nums">{`¥${basePrice.toFixed(2)}`}</Text>
+            <Text className="font-semibold tabular-nums">{`¥${basePrice.toFixed(2)}`}</Text>
           </View>
 
           {addons.map((addon) => {
@@ -84,7 +84,7 @@ export function ServiceQuote({
                     <Text className="block text-xs text-[var(--varo-ui-text-muted)]">{addon.detail}</Text>
                   </View>
                   <View className="flex items-center gap-2">
-                    <Text className="font-mono text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`+¥${addon.price}`}</Text>
+                    <Text className="text-xs tabular-nums text-[var(--varo-ui-text-regular)]">{`+¥${addon.price}`}</Text>
                     <VSwitch
                       checked={picked}
                       size="sm"
@@ -103,12 +103,12 @@ export function ServiceQuote({
         <View className="grid gap-3">
           <View className="flex items-center justify-between text-xs">
             <Text className="text-[var(--varo-ui-text-regular)]">预约时段</Text>
-            <Text className="font-mono font-medium tabular-nums">{slotLabel}</Text>
+            <Text className="font-medium tabular-nums">{slotLabel}</Text>
           </View>
           <VDivider />
           <View className="flex items-center justify-between text-xs">
             <Text className="text-[var(--varo-ui-text-regular)]">上门服务费</Text>
-            <Text className="font-mono font-medium text-[var(--varo-ui-success-text)]">首单免 ¥30</Text>
+            <Text className="font-normal tabular-nums text-[var(--varo-ui-success-text)]">首单免 ¥30</Text>
           </View>
         </View>
       </VCard>
@@ -116,7 +116,7 @@ export function ServiceQuote({
       <View className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[var(--varo-ui-border-lighter)] bg-[var(--varo-ui-surface)] px-4 pt-3" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
         <View>
           <Text className="block text-xs text-[var(--varo-ui-text-muted)]">修好再付款</Text>
-          <Text className="block font-mono text-xl font-semibold tabular-nums">{`¥${total.toFixed(2)}`}</Text>
+          <Text className="block text-xl font-semibold tabular-nums tracking-tight">{`¥${total.toFixed(2)}`}</Text>
         </View>
         <VButton disabled={disabled} onClick={book}>
           立即预约上门
