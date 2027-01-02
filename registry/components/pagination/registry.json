@@ -1,5 +1,25 @@
 {
   "name": "pagination",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config", "hooks/use-pagination"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/pagination/react.tsx",
+          "to": "src/components/ui/pagination.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/pagination/react.css",
+          "to": "src/styles/varo-pagination.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VPagination",
   "description": "Compact page navigation with controlled current-page state.",

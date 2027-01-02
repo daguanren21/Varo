@@ -11,12 +11,14 @@ import { postcss } from 'weapp-tailwindcss/core'
 import { fixtureItems } from '../apps/platform-smoke/scripts/project.mjs'
 import { cssReferences, localCssReference } from '../apps/playground-weapp/scripts/css-references.mjs'
 import { verifyA2uiRuntime } from './consumer-fixtures/native-a2ui-smoke.mjs'
+import { isReactBlockSource, reactPlaygroundBlocks, rewriteModuleSpecifiers } from './registry-artifacts.mjs'
 import { verifyNativeSlotOwners } from './verify-native-slot-owners.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const fixtures = resolve(repoRoot, 'scripts/consumer-fixtures')
 const platformFixture = resolve(repoRoot, 'apps/platform-smoke')
-const publicPackages = ['cli', 'primitives-core', 'ui-h5', 'ui-weapp', 'theme', 'agent-core']
+const publicPackages = ['cli', 'primitives-core', 'ui-h5', 'ui-weapp', 'ui-react', 'theme', 'agent-core']
+const reactFixture = resolve(repoRoot, 'apps/playground-react')
 const baseItems = ['button', 'input', 'form', 'drawer']
 const experimentalTargets = ['alipay', 'tt', 'xhs', 'donut-android', 'donut-ios', 'donut-ohos']
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
@@ -161,8 +163,10 @@ async function installedVersions() {
   const versions = {}
   const roots = new Map([
     [repoRoot, ['vue', 'wevu', 'vite', 'weapp-vite', 'weapp-tailwindcss', '@vitejs/plugin-vue', 'typescript', 'vue-tsc', '@types/node', 'miniprogram-api-typings', '@tanstack/ai', '@tanstack/ai-client']],
-    [platformFixture, ['tailwindcss', '@weapp-tailwindcss/merge', 'clsx']],
+    [platformFixture, ['tailwindcss', '@weapp-tailwindcss/merge', 'weapp-stylex', 'clsx']],
+    [resolve(repoRoot, 'apps/playground-h5'), ['@tailwindcss/vite']],
     [resolve(repoRoot, 'packages/ui-h5'), ['tailwind-merge']],
+    [reactFixture, ['@types/react', '@weapp-vite/react', 'react', 'react-reconciler']],
   ])
   for (const [root, names] of roots) {
     for (const name of names) {
@@ -454,7 +458,7 @@ async function verifyStyles(path, root, extension, visited = new Set()) {
 }
 
 function requireStyleClasses(styles, names) {
-  for (const name of names) { assert(new RegExp(`\\.varo-${name}(?=[\\s.{:#\\[])`).test(styles), `Missing emitted .varo-${name} styles`) }
+  for (const name of names) { assert(new RegExp(`\\.varo-${name}(?=[\\s,.{:#\\[])`).test(styles), `Missing emitted .varo-${name} styles`) }
   assert.match(styles, /--varo-ui-primary\s*:/, 'Missing canonical theme tokens')
 }
 
@@ -526,9 +530,9 @@ async function buildH5(consumerRoot, cli, vite, vueTsc, delivery) {
   console.log(`[consumers] Verified H5 ${delivery}: linked entry graph and component/theme CSS.`)
 }
 
-async function verifyNativeGraph(output) {
+async function verifyNativeGraph(output, expectedPages = ['pages/index/index']) {
   const app = await readJson(resolve(output, 'app.json'))
-  assert.deepEqual(app.pages, ['pages/index/index'])
+  assert.deepEqual(app.pages, expectedPages)
   assert((await stat(resolve(output, 'app.js'))).isFile())
   const subpackagePages = (app.subPackages ?? app.subpackages ?? []).flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`))
   const queue = [...app.pages, ...subpackagePages].map(page => resolve(output, page))
@@ -652,14 +656,197 @@ async function buildNative(consumerRoot, cli, compiler, delivery) {
   console.log(`[consumers] Verified Weapp ${delivery} with the installed compiler/runtime; no IDE/device/signing claim.`)
 }
 
+async function buildCustomKit(consumerRoot, cli, target) {
+  const root = await project(consumerRoot, `kit-${target}`)
+  const react = target === 'weapp-react'
+  const kit = resolve(fixtures, 'ui-kit')
+  const items = react ? ['templates/ui-kit', 'utils/react-page'] : ['templates/ui-kit']
+  const result = run(process.execPath, [cli, 'add', '--target', target, ...items], root, { capture: true })
+  assert.doesNotMatch(result, /@varo-ui\/(?:weapp|react|h5)\b/)
+  assert.match(result, /\bweapp-stylex\b/)
+  if (target === 'h5') {
+    await cp(resolve(kit, 'vite.config.mjs'), resolve(root, 'vite.config.mjs'))
+    await cp(resolve(kit, 'App.vue'), resolve(root, 'src/App.vue'))
+    await write(resolve(root, 'index.html'), '<!doctype html><html lang="zh"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>')
+    await write(resolve(root, 'src/main.ts'), `import { createApp } from 'vue'
+import App from './App.vue'
+import './ui-kit.css'
+createApp(App).mount('#app')
+`)
+    await writeJson(resolve(root, 'tsconfig.json'), {
+      compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, skipLibCheck: true, types: ['vite/client'] },
+      include: ['src/**/*.ts', 'src/**/*.vue'],
+    })
+    run(process.execPath, [await binary(consumerRoot, 'vue-tsc', 'vue-tsc'), '--noEmit'], root)
+    run(process.execPath, [await binary(consumerRoot, 'vite', 'vite'), 'build'], root)
+    const html = await readFile(resolve(root, 'dist/index.html'), 'utf8')
+    const links = [...html.matchAll(/href="\/([^"]+\.css)"/g)]
+    const css = (await Promise.all(links.map(([, path]) => readFile(inside(root, resolve(root, 'dist', path)), 'utf8')))).join('\n')
+    assert.match(css, /\.inline-flex\s*\{[^}]*display:\s*inline-flex/)
+    assert.match(css, /\.sx[\w-]+\s*\{[^}]*background-color:\s*#075985/i)
+    console.log('[consumers] Verified Vue H5 custom kit styles in linked production CSS.')
+    return
+  }
+  assert.match(result, /\bweapp-tailwindcss\b/)
+  const page = resolve(root, 'src/pages/index')
+  await writeJson(resolve(root, 'project.config.json'), { projectname: `kit-${target}`, compileType: 'miniprogram', miniprogramRoot: 'dist/' })
+  await cp(resolve(kit, 'weapp-vite.config.mjs'), resolve(root, 'weapp-vite.config.mjs'))
+  await cp(resolve(kit, 'verify.mjs'), resolve(root, 'verify.mjs'))
+  await mkdir(page, { recursive: true })
+  if (react) {
+    await cp(resolve(reactFixture, 'tsconfig.json'), resolve(root, 'tsconfig.json'))
+    await cp(resolve(kit, 'view.tsx'), resolve(page, 'view.tsx'))
+    await write(resolve(root, 'src/app.ts'), 'App({})\n')
+    await writeJson(resolve(root, 'src/app.json'), { pages: ['pages/index/index'] })
+    await write(resolve(root, 'src/app.css'), '@import \'./ui-kit.css\';\n')
+    await writeJson(resolve(page, 'index.json'), {})
+    await write(resolve(page, 'index.ts'), `import { createReactPage } from '../../lib/varo-react-page'
+import { KitPage } from './view'
+Page(createReactPage(KitPage))
+`)
+    run(process.execPath, [await binary(consumerRoot, 'typescript', 'tsc'), '--noEmit'], root)
+  }
+  else {
+    await cp(resolve(platformFixture, 'src/app.vue'), resolve(root, 'src/app.vue'))
+    await cp(resolve(kit, 'index.vue'), resolve(page, 'index.vue'))
+  }
+  run(process.execPath, [await binary(consumerRoot, 'weapp-vite', 'weapp-vite'), 'build', '--config', 'weapp-vite.config.mjs'], root, {
+    env: { VARO_KIT_TARGET: target },
+  })
+  await verifyNativeGraph(resolve(root, 'dist'), ['pages/index/index'])
+  run(process.execPath, ['verify.mjs'], root)
+}
+
+async function buildReactOnDemand(consumerRoot, cli, delivery) {
+  const root = await project(consumerRoot, `react-on-demand-${delivery}`)
+  const local = delivery === 'source'
+  for (const file of ['project.config.json', 'tsconfig.json', 'src/app.ts', 'src/pages/index/index.json']) {
+    await write(resolve(root, file), await readFile(resolve(reactFixture, file)))
+  }
+  await writeJson(resolve(root, 'src/app.json'), { pages: ['pages/index/index'] })
+  await write(resolve(root, 'weapp-vite.config.ts'), `import { defineConfig } from 'weapp-vite/config'
+export default defineConfig({
+  define: { window: 'undefined', process: 'undefined', setImmediate: 'undefined' },
+  weapp: { srcRoot: 'src', platform: 'weapp', react: { renderMode: 'dynamic', compiler: false }, mcp: { enabled: false } },
+})
+`)
+  const page = resolve(root, 'src/pages/index')
+  const fixture = resolve(fixtures, 'react-on-demand')
+  let view = await readFile(resolve(fixture, 'view.tsx'), 'utf8')
+  let styles = ['button', 'list'].map(name => `@import '@varo-ui/react/styles/${name}.css';`)
+  if (local) {
+    run(process.execPath, [cli, 'add', '--target', 'weapp-react', 'button', 'list', 'utils/react-page', 'hooks/use-infinite-scroll'], root)
+    view = rewriteModuleSpecifiers(view, 'view.tsx', specifier => specifier
+      .replace('@varo-ui/react/components/', '../../components/ui/')
+      .replace('@varo-ui/react/hooks/', '../../hooks/'))
+    assert.doesNotMatch(view, /@varo-ui\/react/)
+    const css = await readdir(resolve(root, 'src/styles'))
+    styles = ['varo.css', ...css.filter(name => name !== 'varo.css').sort()].map(file => `@import './styles/${file}';`)
+  }
+  await write(resolve(root, 'src/app.css'), `${styles.join('\n')}\n`)
+  await write(resolve(page, 'view.tsx'), view)
+  await write(resolve(page, 'index.ts'), `import { createReactPage } from '${local ? '../../lib/varo-react-page' : '@varo-ui/react/page'}'
+import { Inventory } from './view'
+Page(createReactPage(Inventory))
+`)
+  await cp(resolve(fixture, 'verify.mjs'), resolve(root, 'verify.mjs'))
+  run(process.execPath, [await binary(consumerRoot, 'typescript', 'tsc'), '--noEmit', '-p', 'tsconfig.json'], root)
+  run(process.execPath, [await binary(consumerRoot, 'weapp-vite', 'weapp-vite'), 'build'], root)
+  run(process.execPath, ['verify.mjs', `--${delivery}`], root)
+}
+
+async function buildReact(consumerRoot, cli, delivery) {
+  const root = await project(consumerRoot, `react-${delivery}`)
+  for (const entry of ['project.config.json', 'weapp-vite.config.ts', 'tsconfig.json', 'src', 'scripts']) {
+    await cp(resolve(reactFixture, entry), resolve(root, entry), {
+      recursive: true,
+      filter: path => basename(path) !== 'varo-robot-operate-card'
+        && (delivery !== 'source' || !isReactBlockSource(relative(reactFixture, path).split(sep).join('/'))),
+    })
+  }
+  if (delivery === 'package') {
+    await cp(resolve(consumerRoot, 'node_modules/@varo-ui/react/varo-robot-operate-card'), resolve(root, 'src/components/varo-robot-operate-card'), { recursive: true })
+  }
+  const catalog = await readJson(resolve(repoRoot, 'apps/docs/src/registry-catalog.json'))
+  const names = Object.keys(catalog.components).filter(name => catalog.components[name].platforms.includes('weapp-react'))
+  if (delivery === 'source') {
+    const result = run(process.execPath, [cli, 'add', '--target', 'weapp-react', 'utils/react-page', ...reactPlaygroundBlocks, ...names], root, { capture: true })
+    assert.doesNotMatch(result, /\b(?:vue|wevu|react-dom)\b/)
+    const installed = await files(resolve(root, 'src'))
+    assert(!installed.some(path => path.endsWith('.vue')), 'React installed Wevu source')
+    const barrel = names.map(name => `export * from './${name}'`).join('\n')
+    await write(resolve(root, 'src/components/ui/index.ts'), `${barrel}\n`)
+    const configPath = resolve(root, 'weapp-vite.config.ts')
+    const config = rewriteModuleSpecifiers(await readFile(configPath, 'utf8'), configPath, specifier =>
+      specifier === '@varo-ui/react/weapp-vite' ? './src/lib/varo-react-weapp-vite.ts' : specifier)
+    assert(!config.includes('@varo-ui/react'), 'Source fixture still uses the npm compiler plugin')
+    await write(configPath, config)
+    const pages = resolve(root, 'src/pages') + sep
+    const blocks = resolve(root, 'src/components/blocks') + sep
+    for (const page of installed) {
+      if (!/\.tsx?$/.test(page)) { continue }
+      if (page.startsWith(blocks)) {
+        assert.doesNotMatch(await readFile(page, 'utf8'), /@varo-ui\/react/, `Installed block depends on npm components: ${page}`)
+      }
+      if (!page.startsWith(pages)) { continue }
+      const local = path => relative(dirname(page), resolve(root, path)).split(sep).join('/')
+      const original = await readFile(page, 'utf8')
+      const source = rewriteModuleSpecifiers(original, page, (specifier) => {
+        if (specifier === '@varo-ui/react') { return local('src/components/ui') }
+        if (specifier === '@varo-ui/react/page') { return local('src/lib/varo-react-page') }
+        if (specifier.startsWith('@varo-ui/react/hooks/')) { return local(specifier.replace('@varo-ui/react/', 'src/')) }
+        return specifier
+      })
+      assert(!source.includes('@varo-ui/react'), `Source fixture still uses npm components: ${page}`)
+      if (source !== original) { await write(page, source) }
+    }
+    const style = resolve(root, 'src/app.css')
+    const imports = ['varo', ...names.map(name => `varo-${name}`)].map(name => `@import './styles/${name}.css';`)
+    const css = (await readFile(style, 'utf8')).replace('@import \'@varo-ui/react/style.css\';', imports.join('\n'))
+    assert(!css.includes('@varo-ui/react'), 'Source fixture still uses npm styles')
+    await write(style, css)
+    await checkBasePayload(root)
+  }
+  const tsc = await binary(consumerRoot, 'typescript', 'tsc')
+  const compiler = await binary(consumerRoot, 'weapp-vite', 'weapp-vite')
+  run(process.execPath, [tsc, '--noEmit', '-p', 'tsconfig.json'], root)
+  run(process.execPath, [compiler, 'build'], root, { env: { WEAPP_ROBOT_CHAT: '0' } })
+  const pages = ['pages/index/index', 'pages/saved/index']
+  const { styles, templates } = await verifyNativeGraph(resolve(root, 'dist'), pages)
+  assert.equal((await readJson(resolve(root, 'dist/app.json'))).plugins, undefined)
+  // The layout Registry item exports VRow and VCol, not a VLayout wrapper.
+  requireStyleClasses(styles, names.flatMap(name => name === 'layout' ? ['row', 'col'] : [name]))
+  assert.match(styles, /\.varo-switch\.varo-state-checked\b/)
+  for (const page of pages) { assert.match(templates.get(resolve(root, 'dist', page)).markup, /is="react_root"/) }
+  const saved = templates.get(resolve(root, 'dist/pages/saved/index')).config
+  assert.equal(saved.enablePullDownRefresh, true)
+  assert.equal(saved.onReachBottomDistance, 80)
+  const runtime = await readFile(resolve(root, 'dist/runtime/base.wxml'), 'utf8')
+  for (const tag of ['textarea', 'slider', 'image', 'scroll-view', 'map', 'canvas', 'swiper', 'swiper-item']) {
+    assert(runtime.includes(`<${tag} `), `Missing compiled React native host: ${tag}`)
+  }
+  assert.doesNotMatch(runtime, /<wechat-robot-chat/)
+  run(process.execPath, ['scripts/verify.mjs'], root)
+  run(process.execPath, [compiler, 'build'], root, { env: { WEAPP_ROBOT_CHAT: '1' } })
+  run(process.execPath, ['scripts/verify-robot.mjs'], root)
+  console.log(`[consumers] Verified WeChat React ${delivery} types, WXML, WXSS and headless behavior.`)
+}
+
 const a2uiOnly = process.argv.length === 3 && process.argv[2] === '--a2ui'
-if (process.argv.length !== 2 && !a2uiOnly) { throw new Error('Usage: pnpm check:consumers [--a2ui] (build and synchronize packages first)') }
+const reactOnly = process.argv.length === 3 && process.argv[2] === '--react'
+const kitOnly = process.argv.length === 3 && process.argv[2] === '--ui-kit'
+if (process.argv.length !== 2 && !a2uiOnly && !reactOnly && !kitOnly) { throw new Error('Usage: pnpm check:consumers [--a2ui|--react|--ui-kit] (build and synchronize packages first)') }
 const temporaryRoot = await realpath(await mkdtemp(resolve(tmpdir(), 'varo-consumers-')))
 try {
   const rootPackage = await readJson(resolve(repoRoot, 'package.json'))
   const expectedPnpm = rootPackage.packageManager.split('@')[1].split('+')[0]
   assert.equal(run(pnpm, ['--version'], repoRoot, { capture: true }).trim(), expectedPnpm)
-  const records = await packPackages(temporaryRoot, rootPackage, a2uiOnly ? ['cli', 'primitives-core', 'ui-weapp', 'theme'] : undefined)
+  const directories = kitOnly
+    ? ['cli', 'primitives-core']
+    : a2uiOnly
+      ? ['cli', 'primitives-core', 'ui-weapp', 'theme']
+      : reactOnly ? ['cli', 'primitives-core', 'theme', 'ui-react'] : publicPackages
+  const records = await packPackages(temporaryRoot, rootPackage, directories)
   const versions = await installedVersions()
   const consumerRoot = resolve(temporaryRoot, 'consumer')
   if (a2uiOnly) {
@@ -670,18 +857,34 @@ try {
       dependencies: { '@varo-ui/cli': tarballs['@varo-ui/cli'] },
     }, tarballs)
   }
-  else { await installConsumer(consumerRoot, records, rootPackage, versions) }
+  else if (reactOnly) {
+    const names = ['@types/node', '@types/react', '@weapp-tailwindcss/merge', '@weapp-vite/react', 'clsx', 'miniprogram-api-typings', 'react', 'react-reconciler', 'typescript', 'weapp-vite']
+    await installConsumer(consumerRoot, records, rootPackage, Object.fromEntries(names.map(name => [name, versions[name]])))
+  }
+  else {
+    const { '@tanstack/ai': ai, '@tanstack/ai-client': agent, ...kitVersions } = versions
+    await installConsumer(consumerRoot, records, rootPackage, kitOnly ? kitVersions : versions)
+  }
   const cli = await binary(consumerRoot, '@varo-ui/cli', 'varo')
-  await checkChatPayload(consumerRoot, cli)
-  await buildA2ui(temporaryRoot, cli, records, rootPackage, versions)
-  if (!a2uiOnly) {
+  if (!a2uiOnly && !reactOnly) {
+    for (const target of ['weapp-react', 'weapp', 'h5']) { await buildCustomKit(consumerRoot, cli, target) }
+  }
+  if (!a2uiOnly && !kitOnly) {
+    for (const delivery of ['source', 'package']) { await buildReactOnDemand(consumerRoot, cli, delivery) }
+    for (const delivery of ['source', 'package']) { await buildReact(consumerRoot, cli, delivery) }
+  }
+  if (!reactOnly && !kitOnly) {
+    await checkChatPayload(consumerRoot, cli)
+    await buildA2ui(temporaryRoot, cli, records, rootPackage, versions)
+  }
+  if (!a2uiOnly && !reactOnly && !kitOnly) {
     const vite = await binary(consumerRoot, 'vite', 'vite')
     const vueTsc = await binary(consumerRoot, 'vue-tsc', 'vue-tsc')
     const compiler = await binary(consumerRoot, 'weapp-vite', 'weapp-vite')
     await checkProfiles(consumerRoot, cli)
     for (const delivery of ['source', 'package']) { await buildH5(consumerRoot, cli, vite, vueTsc, delivery) }
     for (const delivery of ['source', 'package']) { await buildNative(consumerRoot, cli, compiler, delivery) }
-    console.log('[consumers] Six tarballs, fresh H5/native source and package builds, exact profiles, atomic rejection, minimal Agent payloads and A2UI headless behavior verified.')
+    console.log('[consumers] Seven tarballs, fresh H5/Wevu/React source and package builds, exact profiles, atomic rejection, minimal Agent payloads and A2UI headless behavior verified.')
   }
 }
 finally {

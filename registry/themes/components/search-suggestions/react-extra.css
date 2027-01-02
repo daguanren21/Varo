@@ -1,0 +1,112 @@
+.varo-search-suggestions {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 12px 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--varo-ui-text);
+  overflow-wrap: anywhere;
+  background: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-radius);
+}
+
+.varo-search-suggestions__button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--varo-ui-primary-text);
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.varo-search-suggestions__button::after {
+  border: 0;
+}
+
+.varo-search-suggestions__button[disabled] {
+  color: var(--varo-ui-text-regular);
+  opacity: 0.65;
+}
+
+.varo-search-suggestions__heading,
+.varo-search-suggestions__status,
+.varo-search-suggestions .varo-search-suggestions__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  text-align: left;
+}
+
+.varo-search-suggestions__heading {
+  font-weight: 650;
+}
+
+.varo-search-suggestions .varo-search-suggestions__item {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 0;
+  color: var(--varo-ui-text);
+  border-top: 1px solid var(--varo-ui-border-lighter);
+  border-radius: 0;
+}
+
+.varo-search-suggestions__label {
+  min-width: 0;
+  font-weight: 560;
+}
+
+.varo-search-suggestions__empty,
+.varo-search-suggestions__loading,
+.varo-search-suggestions__description {
+  font-size: 13px;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-search-suggestions__error {
+  color: var(--varo-ui-danger-text);
+}
+
+.varo-search-suggestions__history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.varo-search-suggestions__pill {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--varo-ui-fill-light);
+  border-radius: var(--varo-ui-radius-sm);
+}
+
+.varo-search-suggestions .varo-search-suggestions__history-item {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--varo-ui-text);
+}
+
+.varo-search-suggestions .varo-search-suggestions__remove {
+  flex: none;
+  font-size: 13px;
+  color: var(--varo-ui-text-regular);
+  border-left: 1px solid var(--varo-ui-border);
+  border-radius: 0;
+}

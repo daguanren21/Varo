@@ -1,0 +1,21 @@
+.varo-tag__close {
+  position: relative;
+}
+
+.varo-tag__close::before {
+  --varo-tag-close-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+
+  position: absolute;
+  inset: 0;
+  width: 12px;
+  height: 12px;
+  margin: auto;
+  pointer-events: none;
+  content: '';
+  background-color: currentcolor;
+  mask: var(--varo-tag-close-mask) center / contain no-repeat;
+}
+
+.varo-tag__close::after {
+  border: 0;
+}

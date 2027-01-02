@@ -1,0 +1,31 @@
+{
+  "name": "goods-nav",
+  "type": "component",
+  "title": "VGoodsNav",
+  "description": "WeChat React product navigation with badged shortcuts and independent action buttons.",
+  "docs": "/components/goods-nav",
+  "exportName": "VGoodsNav",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/badge", "components/button", "components/icon"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/goods-nav/react.tsx",
+          "to": "src/components/ui/goods-nav.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/goods-nav/react.css",
+          "to": "src/styles/varo-goods-nav.css"
+        }
+      ]
+    }
+  }
+}

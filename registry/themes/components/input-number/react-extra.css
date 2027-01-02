@@ -1,0 +1,38 @@
+.varo-input-number .varo-input-number__hold {
+  display: flex;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-input-number__minus::before {
+  --varo-input-number-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+.varo-input-number__plus::before {
+  --varo-input-number-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
+.varo-input-number__minus,
+.varo-input-number__plus {
+  position: relative;
+}
+
+.varo-input-number__minus::before,
+.varo-input-number__plus::before {
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  pointer-events: none;
+  content: '';
+  background-color: currentcolor;
+  mask: var(--varo-input-number-mask) center / contain no-repeat;
+}
+
+.varo-input-number__minus::after,
+.varo-input-number__plus::after {
+  border: 0;
+}

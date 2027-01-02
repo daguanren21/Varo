@@ -4,6 +4,20 @@
   "title": "Retail Contracts",
   "description": "Typed product, cart, order, address, and money contracts shared by Varo retail blocks.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/retail/retail.ts",
+          "to": "src/lib/retail.ts"
+        }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": []

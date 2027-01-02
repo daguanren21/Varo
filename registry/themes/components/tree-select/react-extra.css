@@ -1,0 +1,84 @@
+.varo-tree-select {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-radius);
+}
+
+.varo-tree-select__groups,
+.varo-tree-select__options {
+  min-width: 0;
+  max-height: 48vh;
+  overflow-y: auto;
+}
+
+.varo-tree-select__groups {
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-tree-select .varo-tree-select__group,
+.varo-tree-select .varo-tree-select__option {
+  box-sizing: border-box;
+  display: flex;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin: 0;
+  font: inherit;
+  color: var(--varo-ui-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.varo-tree-select__group::after,
+.varo-tree-select__option::after {
+  border: 0;
+}
+
+.varo-tree-select .varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-tree-select .varo-active-true {
+  font-weight: 650;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+}
+
+.varo-tree-select .varo-tree-select__group.varo-active-true {
+  background: var(--varo-ui-surface);
+  box-shadow: inset 3px 0 var(--varo-ui-primary);
+}
+
+.varo-tree-select__label {
+  min-width: 0;
+}
+
+.varo-tree-select__status {
+  flex-shrink: 0;
+  max-width: 50%;
+  font-size: 12px;
+}
+
+.varo-tree-select__empty {
+  display: block;
+  padding: 12px;
+  color: var(--varo-ui-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

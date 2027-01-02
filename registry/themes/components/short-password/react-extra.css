@@ -1,0 +1,41 @@
+.varo-short-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(100%, 360px);
+  min-width: 0;
+}
+
+.varo-short-password .varo-short-password__cells {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.varo-short-password__cells::after {
+  border: 0;
+}
+
+.varo-short-password.varo-open-true .varo-short-password__cells {
+  border-color: var(--varo-ui-primary);
+  box-shadow: 0 0 0 3px var(--varo-ui-ring);
+}
+
+.varo-short-password.varo-disabled-true .varo-short-password__cells {
+  opacity: 0.5;
+}
+
+.varo-short-password__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--varo-ui-input-height-md);
+}
+
+.varo-short-password__dot {
+  width: 10px;
+  height: 10px;
+  background: currentcolor;
+  border-radius: 50%;
+}

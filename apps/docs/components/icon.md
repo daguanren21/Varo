@@ -38,7 +38,7 @@ import { VButton, VIcon } from '@varo-ui/h5'
 
 ## 事件与插槽
 
-无组件事件。默认插槽替换内置图形。常用名称包括 `check`、`close`、`search`、`info`、`loading`、`star` 和 `chevronRight`。
+无组件事件。默认插槽替换内置图形。常用名称包括 `cart`、`check`、`close`、`search`、`info` 和 `chevronRight`。
 
 ## 行为与平台限制
 

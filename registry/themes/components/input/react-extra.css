@@ -1,0 +1,39 @@
+/* Keep the action beside the field in the host tree so its text fits inside a form item. */
+.varo-input > .varo-input__body,
+.varo-input > .varo-input__clear {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.varo-input.varo-has-label > .varo-input__body,
+.varo-input.varo-has-label > .varo-input__clear {
+  grid-row: 2;
+}
+
+.varo-input.varo-clearable-true > .varo-input__body {
+  padding-right: 52px;
+}
+
+.varo-input > .varo-input__clear {
+  z-index: 1;
+  justify-self: end;
+  margin: 0 4px 0 0;
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-input__clear::after {
+  border: 0;
+}
+
+.varo-input__control.varo-align-center {
+  text-align: center;
+}
+
+.varo-input__control.varo-align-right,
+.varo-input__word-limit {
+  text-align: right;
+}
+
+.varo-input__control.varo-align-left {
+  text-align: left;
+}

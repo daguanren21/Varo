@@ -1,6 +1,25 @@
 {
   "name": "cn",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-tailwindcss/merge", "@weapp-vite/react", "clsx", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/cn/weapp-vite.ts",
+          "to": "src/lib/cn.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/utils/cn/react-style.ts",
+          "to": "src/lib/varo-style.ts"
+        }
+      ]
+    }
+  },
   "type": "util",
   "title": "Class Name Merge",
   "description": "Shadcn-compatible cn helper with target-correct Tailwind conflict resolution.",

@@ -1,0 +1,31 @@
+{
+  "name": "cart-item",
+  "type": "component",
+  "title": "VCartItem",
+  "description": "Controlled WeChat React cart row with product details, selection, stock-aware quantity editing and a line total in cents.",
+  "docs": "/components/cart-item",
+  "exportName": "VCartItem",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/checkbox", "components/price", "components/input-number", "components/image"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/cart-item/react.tsx",
+          "to": "src/components/ui/cart-item.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/cart-item/react.css",
+          "to": "src/styles/varo-cart-item.css"
+        }
+      ]
+    }
+  }
+}

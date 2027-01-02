@@ -4,6 +4,24 @@
   "title": "Retail Product Detail",
   "description": "Controlled product detail block with image, tags, pricing, stock quantity, cart indicator, add-to-cart, and buy actions.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "utils/retail",
+        "components/button",
+        "components/goods-nav",
+        "components/input-number",
+        "components/price",
+        "components/product-gallery"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-product-detail/react.tsx", "to": "src/components/blocks/retail-product-detail.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": ["wevu"]

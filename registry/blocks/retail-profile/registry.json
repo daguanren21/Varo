@@ -4,6 +4,17 @@
   "title": "Retail Profile",
   "description": "Controlled retail profile block with membership, points, order status counts, addresses, coupons, settings, and after-sale actions.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["utils/retail", "components/button", "components/member-card"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-profile/react.tsx", "to": "src/components/blocks/retail-profile.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": ["wevu"]

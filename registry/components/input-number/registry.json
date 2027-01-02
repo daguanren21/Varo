@@ -1,5 +1,25 @@
 {
   "name": "input-number",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/input-number/react.tsx",
+          "to": "src/components/ui/input-number.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/input-number/react.css",
+          "to": "src/styles/varo-input-number.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VInputNumber",
   "description": "Bounded numeric input with increment, decrement, precision, and step behavior.",

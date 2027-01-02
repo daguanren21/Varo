@@ -11,7 +11,7 @@ import {
 } from '../src'
 
 const root = resolve(__dirname, '../../..')
-const registryGroups = ['blocks', 'components', 'themes', 'utils'] as const
+const registryGroups = ['blocks', 'components', 'hooks', 'templates', 'themes', 'utils'] as const
 const targets: RegistryRenderer[] = ['h5', 'weapp']
 const readText = (path: string): string => readFileSync(resolve(root, path), 'utf8')
 const readJson = <T>(path: string): T => JSON.parse(readText(path)) as T
@@ -65,9 +65,9 @@ describe('registry catalog', () => {
       item.targets.forEach((target) => {
         expect(item.files.some(file => file.target === target), `${registryPath} ${target}`).toBe(true)
       })
-      item.files.forEach((file) => {
+      for (const file of [...item.files, ...(item.variants?.react?.files ?? [])]) {
         expect(fileExists(file.from), `${registryPath} source ${file.from}`).toBe(true)
-      })
+      }
 
       // A fragment selects a heading within the page, not a different Markdown file.
       const docsPath = new URL(item.docs, 'https://varo.test').pathname

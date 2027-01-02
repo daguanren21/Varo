@@ -2,7 +2,22 @@
   "name": "selection",
   "type": "util",
   "title": "Selection Controls",
-  "description": "Shared H5 checkbox and radio implementations used by their public registry entries.",
+  "description": "H5 selection controls and the WeChat React binding for single-choice options.",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/selection/react.ts",
+          "to": "src/lib/varo-selection.ts"
+        }
+      ]
+    }
+  },
   "targets": [
     "h5"
   ],

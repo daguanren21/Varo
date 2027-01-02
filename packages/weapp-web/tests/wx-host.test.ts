@@ -14,8 +14,14 @@ interface NativeInstance {
   setData: (data: Record<string, unknown>) => void
 }
 interface NativeWx {
+  chooseMessageFile: (options: { success: (result: { tempFiles: { path: string }[] }) => void }) => void
   createSelectorQuery: () => PreviewSelectorQuery
   createCanvasContext: (id: string, owner?: unknown) => unknown
+  canIUse: (name: string) => boolean
+  getNetworkType: (options: Record<string, unknown>) => void
+  onNetworkStatusChange: (listener: (value: unknown) => void) => void
+  offNetworkStatusChange: (listener?: (value: unknown) => void) => void
+  pageScrollTo: (options: Record<string, unknown>) => void
 }
 
 function compileTemplates(sources: Record<string, string>): NativeArtifactBundle['builtinTemplates'] {
@@ -37,6 +43,653 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0).reverse()) { cleanup() }
   vi.restoreAllMocks()
   document.body.replaceChildren()
+})
+
+function register(globals: NativeGlobals, kind: 'App' | 'Page' | 'Component', definition: Record<string, unknown>) {
+  const constructor = globals[kind] as (definition: Record<string, unknown>) => unknown
+  constructor(definition)
+}
+
+function startPageFixture(
+  events: string[],
+  definition: Record<string, unknown>,
+  { kind = 'Page', onChildReady, content, assets = {}, ...pageConfig }: {
+    kind?: 'Page' | 'Component'
+    content?: string
+    assets?: NativeArtifactBundle['assets']
+    onChildReady?: () => void
+    onReachBottomDistance?: number
+  } = {},
+) {
+  let wx!: NativeWx
+  const templates = compileTemplates({
+    'pages/life': content ?? `${onChildReady ? '<life-child wx:if="{{!removed}}" />' : ''}<life-child /><view>{{message}}</view>`,
+    'components/child': '<view />',
+  })
+  const artifacts: NativeArtifactBundle = {
+    digest: 'native-page-lifetimes',
+    pages: { life: 'pages/life' },
+    builtinTemplates,
+    styles: {},
+    assets,
+    components: {
+      'pages/life': {
+        config: { ...pageConfig, usingComponents: { 'life-child': '/components/child' } },
+        template: templates['pages/life'],
+        styleScope: '',
+      },
+      'components/child': {
+        config: { component: true },
+        template: templates['components/child'],
+        styleScope: '',
+      },
+    },
+    modules: {
+      'app.js': (_require, _module, _exports, globals) => {
+        register(globals, 'App', {
+          onShow() { events.push('app.show') },
+          onHide() { events.push('app.hide') },
+        })
+      },
+      'pages/life.js': (_require, _module, _exports, globals) => {
+        wx = globals.wx as NativeWx
+        register(globals, kind, definition)
+      },
+      'components/child.js': (_require, _module, _exports, globals) => {
+        register(globals, 'Component', {
+          lifetimes: {
+            attached() { events.push('child.attached') },
+            ready() { events.push('child.ready'); onChildReady?.() },
+            detached() { events.push('child.detached') },
+          },
+          pageLifetimes: {
+            show() { events.push('child.show') },
+            hide() { events.push('child.hide') },
+          },
+        })
+      },
+    },
+  }
+  const mount = document.createElement('div')
+  document.body.append(mount)
+  const abort = new AbortController()
+  cleanups.push(() => abort.abort())
+  const errors: unknown[] = []
+  const pending = mountWeappWebPreview({
+    artifacts,
+    mount,
+    session: {
+      pagePath: 'pages/life',
+      query: { title: 'Hello & welcome' },
+      signal: abort.signal,
+      ready() { events.push('session.ready') },
+      fail(error) { errors.push(error) },
+    },
+  })
+  return { pending, abort, mount, errors, get wx() { return wx } }
+}
+
+describe('native preview page lifetimes', () => {
+  it('displays only local image URLs selected by this preview and revokes them on teardown', async () => {
+    const revoke = vi.fn()
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL(file: File) { return `blob:local-${file.name}` }
+      static revokeObjectURL = revoke
+    })
+    try {
+      const content = '<image src="{{src}}" />'
+      const onLoad = vi.fn<(this: NativeInstance) => void>()
+      const owner = startPageFixture([], { onLoad }, { content })
+      const close = await owner.pending
+      const first = onLoad.mock.contexts[0]
+      const selected = new Promise<string[]>((resolve) => {
+        owner.wx.chooseMessageFile({ success: ({ tempFiles }) => resolve(tempFiles.map(item => item.path)) })
+      })
+      const input = document.querySelector<HTMLInputElement>('[data-weapp-web-file-picker]')!
+      Object.defineProperty(input, 'files', { value: [
+        new File(['image'], 'photo.png', { type: 'image/png' }),
+        new File(['document'], 'note.txt', { type: 'text/plain' }),
+      ] })
+      input.dispatchEvent(new Event('change'))
+      const [photo, documentUrl] = await selected
+      first.setData({ src: photo })
+      await vi.waitFor(() => expect(owner.mount.querySelector('img')?.getAttribute('src')).toBe(photo))
+      expect(owner.errors).toEqual([])
+
+      const other = startPageFixture([], { data: { src: photo } }, { content })
+      const closeOther = await other.pending
+      expect(other.mount.querySelector('img')?.hasAttribute('src')).toBe(false)
+      expect(other.errors.some(error => String(error).includes('不支持的预览资源地址'))).toBe(true)
+      closeOther()
+      expect(revoke).not.toHaveBeenCalled()
+      first.setData({ src: documentUrl })
+      await vi.waitFor(() => expect(owner.mount.querySelector('img')?.hasAttribute('src')).toBe(false))
+      expect(owner.errors.some(error => String(error).includes('不支持的预览资源地址'))).toBe(true)
+      close()
+      expect(revoke.mock.calls).toEqual([[photo], [documentUrl]])
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it.each(['photo.jpg', './photo.jpg', '/photo.jpg'])('does not grant a preview access to a foreign blob via %s', async (src) => {
+    const fixture = startPageFixture([], { data: { src } }, {
+      content: '<image src="{{src}}" /><image src="cover.jpg" />',
+      assets: { 'photo.jpg': 'blob:foreign', 'cover.jpg': '/local/cover.jpg' },
+    })
+    await fixture.pending
+    const [photo, cover] = fixture.mount.querySelectorAll('img')
+    expect(cover.getAttribute('src')).toBe(new URL('/local/cover.jpg', window.location.href).href)
+    expect(photo.hasAttribute('src')).toBe(false)
+    expect(fixture.errors.some(error => String(error).includes('不支持的预览资源地址'))).toBe(true)
+  })
+
+  it('shows the loaded Page, waits for children, and unloads the same instance once', async () => {
+    const events: string[] = []
+    const receivers = new Set<NativeInstance>()
+    const hook = (name: string) => function (this: NativeInstance) {
+      receivers.add(this)
+      events.push(name)
+    }
+    const fixture = startPageFixture(events, {
+      onLoad(this: NativeInstance, query: { title: string }) {
+        receivers.add(this)
+        this.setData({ message: query.title })
+        events.push('load')
+      },
+      onShow: hook('show'),
+      onReady: hook('ready'),
+      onHide: hook('hide'),
+      onUnload: hook('unload'),
+    })
+    const close = await fixture.pending
+    expect(fixture.mount.textContent).toBe('Hello & welcome')
+    expect(events).toEqual(['app.show', 'child.attached', 'load', 'show', 'child.show', 'child.ready', 'ready', 'session.ready'])
+    events.length = 0
+    const visibility = vi.spyOn(document, 'visibilityState', 'get')
+    for (const state of ['hidden', 'hidden', 'visible', 'visible', 'hidden'] as const) {
+      visibility.mockReturnValue(state)
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    close()
+    fixture.abort.abort()
+    close()
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(events).toEqual([
+      'app.hide',
+      'hide',
+      'child.hide',
+      'app.show',
+      'show',
+      'child.show',
+      'app.hide',
+      'hide',
+      'child.hide',
+      'unload',
+      'child.detached',
+    ])
+    expect(receivers.size).toBe(1)
+    expect(fixture.errors).toEqual([])
+  })
+
+  it('loads an initially hidden page without reporting foreground visibility', async () => {
+    const events: string[] = []
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    const fixture = startPageFixture(events, {
+      onLoad() { events.push('load') },
+      onShow() { events.push('show') },
+      onReady() { events.push('ready') },
+      onHide() { events.push('hide') },
+    })
+    const close = await fixture.pending
+    expect(events).toEqual(['child.attached', 'load', 'child.ready', 'ready', 'session.ready'])
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(events.slice(-3)).toEqual(['app.show', 'show', 'child.show'])
+    close()
+    expect(events.filter(event => event === 'hide')).toHaveLength(1)
+  })
+
+  it.each(['hidden', 'visible'] as const)('balances App visibility when a %s page fails to load', async (visibility) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility)
+    const events: string[] = []
+    const error = new Error('page failed')
+    const fixture = startPageFixture(events, {
+      onLoad() { throw error },
+      onShow() { events.push('show') },
+      onHide() { events.push('hide') },
+      onUnload() { events.push('unload') },
+    })
+    await expect(fixture.pending).rejects.toBe(error)
+    expect(events).toEqual(visibility === 'hidden'
+      ? ['child.attached', 'unload', 'child.detached']
+      : ['app.show', 'child.attached', 'app.hide', 'unload', 'child.detached'])
+    expect(fixture.mount.childNodes).toHaveLength(0)
+  })
+
+  it('skips a sibling detached by a ready callback in the same batch', async () => {
+    const events: string[] = []
+    const onLoad = vi.fn<(this: NativeInstance) => void>()
+    const fixture = startPageFixture(events, {
+      onLoad,
+      onReady() { events.push('ready') },
+    }, { onChildReady: () => onLoad.mock.contexts[0].setData({ removed: true }) })
+    const close = await fixture.pending
+    expect(events.filter(event => event.startsWith('child.'))).toEqual([
+      'child.attached',
+      'child.attached',
+      'child.show',
+      'child.show',
+      'child.ready',
+      'child.detached',
+    ])
+    expect(events.slice(-2)).toEqual(['ready', 'session.ready'])
+    close()
+    expect(fixture.errors).toEqual([])
+  })
+
+  it('keeps Component pages on their own lifetimes, not similarly named methods', async () => {
+    const events: string[] = []
+    const method = vi.fn()
+    const fixture = startPageFixture(events, {
+      onLoad() { events.push('root.load') },
+      methods: { onShow: method, onHide: method, onReady: method, onUnload: method },
+      lifetimes: {
+        attached() { events.push('root.attached') },
+        ready() { events.push('root.ready') },
+        detached() { events.push('root.detached') },
+      },
+      pageLifetimes: {
+        show() { events.push('root.show') },
+        hide() { events.push('root.hide') },
+      },
+    }, { kind: 'Component' })
+    const close = await fixture.pending
+    close()
+    expect(events.filter(event => event.startsWith('root.'))).toEqual([
+      'root.attached',
+      'root.load',
+      'root.show',
+      'root.ready',
+      'root.hide',
+      'root.detached',
+    ])
+    expect(method).not.toHaveBeenCalled()
+    expect(fixture.errors).toEqual([])
+  })
+
+  it('unloads before release and cancels pending readiness on abort', async () => {
+    const events: string[] = []
+    const fixture = startPageFixture(events, {
+      onShow() { events.push('show') },
+      onReady() { events.push('ready') },
+      onHide() { events.push('hide') },
+      onUnload() { events.push('unload') },
+    })
+    fixture.abort.abort()
+    const close = await fixture.pending
+    close()
+    expect(events).toEqual([
+      'app.show',
+      'child.attached',
+      'show',
+      'child.show',
+      'hide',
+      'child.hide',
+      'app.hide',
+      'unload',
+      'child.detached',
+    ])
+    expect(fixture.mount.childNodes).toHaveLength(0)
+    expect(fixture.errors).toEqual([])
+  })
+
+  it('releases children and the host even when both hide and unload throw', async () => {
+    const events: string[] = []
+    const hideError = new Error('hide failed')
+    const unloadError = new Error('unload failed')
+    const fixture = startPageFixture(events, {
+      onHide() { throw hideError },
+      onUnload() { throw unloadError },
+    })
+    const close = await fixture.pending
+    events.length = 0
+    close()
+    close()
+    expect(fixture.errors).toEqual([hideError, unloadError])
+    expect(events).toEqual(['child.hide', 'app.hide', 'child.detached'])
+    expect(fixture.mount.childNodes).toHaveLength(0)
+  })
+})
+
+function pageViewport() {
+  // jsdom has no layout; only supply viewport geometry and real window scroll events.
+  cleanups.push(() => vi.unstubAllGlobals())
+  vi.stubGlobal('innerHeight', 400)
+  vi.stubGlobal('scrollY', 0)
+  const height = vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(1000)
+  const scroll = (top: number) => {
+    vi.stubGlobal('scrollY', top)
+    window.dispatchEvent(new Event('scroll'))
+  }
+  return { height, scroll }
+}
+
+describe('native preview Page onReachBottom', () => {
+  it('calls the loaded Page once per downward entry into the default 50px band', async () => {
+    const { scroll } = pageViewport()
+    const onLoad = vi.fn<(this: NativeInstance) => void>()
+    const onReachBottom = vi.fn()
+    const fixture = startPageFixture([], { onLoad, onReachBottom })
+    await fixture.pending
+    scroll(549)
+    expect(onReachBottom).not.toHaveBeenCalled()
+    for (const top of [550, 550, 580, 565, 600]) { scroll(top) }
+    expect(onReachBottom).toHaveBeenCalledExactlyOnceWith()
+    expect(onReachBottom.mock.contexts[0]).toBe(onLoad.mock.contexts[0])
+    scroll(549)
+    scroll(590)
+    expect(onReachBottom).toHaveBeenCalledTimes(2)
+    expect(fixture.errors).toEqual([])
+  })
+
+  it('uses the configured distance again when appended rows move the boundary between scrolls', async () => {
+    const { scroll, height } = pageViewport()
+    const hits: number[] = []
+    const fixture = startPageFixture([], {
+      onReachBottom() {
+        hits.push(window.scrollY)
+        height.mockReturnValue(1300)
+      },
+    }, { onReachBottomDistance: 80 })
+    await fixture.pending
+    for (const top of [519, 520, 820, 900]) { scroll(top) }
+    expect(hits).toEqual([520, 820])
+  })
+
+  it('honors zero distance and ignores overscroll on a page that fits', async () => {
+    const { scroll, height } = pageViewport()
+    height.mockReturnValue(400)
+    const onReachBottom = vi.fn()
+    const fixture = startPageFixture([], { onReachBottom }, { onReachBottomDistance: 0 })
+    await fixture.pending
+    scroll(1)
+    scroll(0)
+    height.mockReturnValue(1000)
+    scroll(599)
+    expect(onReachBottom).not.toHaveBeenCalled()
+    scroll(600)
+    expect(onReachBottom).toHaveBeenCalledOnce()
+  })
+
+  it('ignores hidden scrolls, upward movement on return and scrolls after disposal', async () => {
+    const { scroll } = pageViewport()
+    const visibility = vi.spyOn(document, 'visibilityState', 'get')
+    const onReachBottom = vi.fn()
+    const fixture = startPageFixture([], { onReachBottom })
+    const close = await fixture.pending
+    visibility.mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    scroll(600)
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    scroll(580)
+    expect(onReachBottom).not.toHaveBeenCalled()
+    scroll(400)
+    scroll(580)
+    expect(onReachBottom).toHaveBeenCalledOnce()
+    scroll(400)
+    close()
+    scroll(600)
+    expect(onReachBottom).toHaveBeenCalledOnce()
+  })
+
+  it('stops dispatch if onPageScroll unloads the page', async () => {
+    const { scroll } = pageViewport()
+    const onReachBottom = vi.fn()
+    const fixture = startPageFixture([], {
+      onPageScroll() { fixture.abort.abort() },
+      onReachBottom,
+    })
+    await fixture.pending
+    scroll(600)
+    expect(fixture.abort.signal.aborted).toBe(true)
+    expect(onReachBottom).not.toHaveBeenCalled()
+  })
+
+  it('forwards thrown and rejected callbacks to the session', async () => {
+    const { scroll } = pageViewport()
+    const thrown = new Error('sync failure')
+    const rejected = new Error('async failure')
+    const onReachBottom = vi.fn().mockImplementationOnce(() => { throw thrown }).mockRejectedValueOnce(rejected)
+    const fixture = startPageFixture([], { onReachBottom })
+    await fixture.pending
+    scroll(550)
+    scroll(400)
+    scroll(600)
+    await Promise.resolve()
+    expect(fixture.errors).toEqual([thrown, rejected])
+  })
+
+  it('forwards ordinary page scrolls without measuring the document for a missing handler', async () => {
+    const { scroll, height } = pageViewport()
+    const onPageScroll = vi.fn()
+    const fixture = startPageFixture([], { onPageScroll })
+    await fixture.pending
+    height.mockClear()
+    scroll(600)
+    expect(onPageScroll).toHaveBeenCalledExactlyOnceWith({ scrollTop: 600 })
+    expect(height).not.toHaveBeenCalled()
+  })
+})
+
+describe('preview wx network status', () => {
+  it('queries the browser asynchronously without guessing an online transport', async () => {
+    const fixture = startPageFixture([], {})
+    await fixture.pending
+    const online = vi.spyOn(navigator, 'onLine', 'get')
+    for (const [connected, networkType] of [[true, 'unknown'], [false, 'none']] as const) {
+      online.mockReturnValue(connected)
+      const success = vi.fn()
+      const fail = vi.fn()
+      const complete = vi.fn()
+      fixture.wx.getNetworkType({ success, fail, complete })
+      expect(success).not.toHaveBeenCalled()
+      await Promise.resolve()
+      const result = { networkType, errMsg: 'getNetworkType:ok' }
+      expect(success).toHaveBeenCalledExactlyOnceWith(result)
+      expect(complete).toHaveBeenCalledExactlyOnceWith(result)
+      expect(success).toHaveBeenCalledBefore(complete)
+      expect(fail).not.toHaveBeenCalled()
+    }
+  })
+
+  it('shares browser listeners until the last subscriber leaves and detaches again on close', async () => {
+    const add = vi.spyOn(window, 'addEventListener')
+    const remove = vi.spyOn(window, 'removeEventListener')
+    const networkAdds = () => add.mock.calls.filter(([type]) => type === 'online' || type === 'offline')
+    const fixture = startPageFixture([], {})
+    const close = await fixture.pending
+    const { wx } = fixture
+    const first = vi.fn()
+    const second = vi.fn()
+    expect(networkAdds()).toHaveLength(0)
+    wx.onNetworkStatusChange(first)
+    wx.onNetworkStatusChange(first)
+    wx.onNetworkStatusChange(second)
+    const attached = networkAdds()
+    expect(attached).toHaveLength(2)
+    window.dispatchEvent(new Event('offline'))
+    expect(first).toHaveBeenCalledExactlyOnceWith({ networkType: 'none', isConnected: false })
+    wx.offNetworkStatusChange(first)
+    window.dispatchEvent(new Event('online'))
+    expect(first).toHaveBeenCalledOnce()
+    expect(second.mock.calls).toEqual([
+      [{ networkType: 'none', isConnected: false }],
+      [{ networkType: 'unknown', isConnected: true }],
+    ])
+    wx.offNetworkStatusChange(second)
+    for (const [type, listener] of attached) { expect(remove).toHaveBeenCalledWith(type, listener) }
+    wx.onNetworkStatusChange(second)
+    wx.offNetworkStatusChange()
+    window.dispatchEvent(new Event('offline'))
+    expect(second).toHaveBeenCalledTimes(2)
+
+    add.mockClear()
+    remove.mockClear()
+    wx.onNetworkStatusChange(first)
+    window.dispatchEvent(new Event('online'))
+    expect(first).toHaveBeenCalledTimes(2)
+    close()
+    const reattached = networkAdds()
+    expect(reattached).toHaveLength(2)
+    for (const [type, listener] of reattached) { expect(remove).toHaveBeenCalledWith(type, listener) }
+    wx.onNetworkStatusChange(second)
+    window.dispatchEvent(new Event('offline'))
+    expect(first).toHaveBeenCalledTimes(2)
+    expect(second).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not revisit a re-registered listener or deliver to removed subscribers', async () => {
+    const fixture = startPageFixture([], {})
+    const close = await fixture.pending
+    const { wx } = fixture
+    const calls: string[] = []
+    const removed = () => { calls.push('removed') }
+    function refresh() {
+      calls.push('refresh')
+      wx.offNetworkStatusChange(removed)
+      if (calls.length === 1) {
+        wx.offNetworkStatusChange(refresh)
+        wx.onNetworkStatusChange(refresh)
+      }
+    }
+    wx.onNetworkStatusChange(refresh)
+    wx.onNetworkStatusChange(removed)
+    wx.onNetworkStatusChange(() => { calls.push('stable') })
+    window.dispatchEvent(new Event('offline'))
+    expect(calls).toEqual(['refresh', 'stable'])
+    window.dispatchEvent(new Event('online'))
+    expect(calls).toEqual(['refresh', 'stable', 'stable', 'refresh'])
+    close()
+  })
+
+  it('drops pending results and skips complete when success closes the preview', async () => {
+    const fixture = startPageFixture([], {})
+    const close = await fixture.pending
+    const late = vi.fn()
+    const success = vi.fn(close)
+    fixture.wx.getNetworkType({ success, complete: late })
+    fixture.wx.getNetworkType({ success: late, complete: late })
+    await Promise.resolve()
+    expect(success).toHaveBeenCalledOnce()
+    expect(late).not.toHaveBeenCalled()
+  })
+})
+
+async function mountScrollFixture(reducedMotion = false) {
+  const onPageScroll = vi.fn()
+  const fixture = startPageFixture([], { onPageScroll })
+  await fixture.pending
+  vi.useFakeTimers({ toFake: ['performance', 'requestAnimationFrame', 'cancelAnimationFrame'] })
+  cleanups.push(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: reducedMotion && query === '(prefers-reduced-motion: reduce)' }))
+  // jsdom has no viewport scrolling. Keep the mounted Page and its scroll listener real.
+  vi.stubGlobal('scrollY', 400)
+  const scrollTo = vi.fn(({ top }: ScrollToOptions) => {
+    vi.stubGlobal('scrollY', top)
+    window.dispatchEvent(new Event('scroll'))
+  })
+  vi.stubGlobal('scrollTo', scrollTo)
+  return { wx: fixture.wx, abort: fixture.abort, onPageScroll, scrollTo }
+}
+
+describe('preview wx.pageScrollTo', () => {
+  it('drives page scroll events for 300ms by default and finishes only after the last write', async () => {
+    const { wx, onPageScroll } = await mountScrollFixture()
+    const success = vi.fn()
+    const complete = vi.fn()
+    expect(wx.canIUse('pageScrollTo')).toBe(true)
+    wx.pageScrollTo({ scrollTop: 0, success, complete })
+    vi.advanceTimersByTime(288)
+    await Promise.resolve()
+    expect(window.scrollY).toBeGreaterThan(0)
+    expect(window.scrollY).toBeLessThan(400)
+    expect(onPageScroll).toHaveBeenLastCalledWith({ scrollTop: window.scrollY })
+    expect(complete).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(16)
+    await Promise.resolve()
+    expect(onPageScroll).toHaveBeenLastCalledWith({ scrollTop: 0 })
+    expect(success).toHaveBeenCalledExactlyOnceWith({ errMsg: 'pageScrollTo:ok' })
+    expect(complete).toHaveBeenCalledExactlyOnceWith(success.mock.calls[0]![0])
+    expect(success).toHaveBeenCalledBefore(complete)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it.each([false, true])('writes immediately for zero duration or reduced motion (reduced: %s)', async (reduced) => {
+    const { wx, scrollTo } = await mountScrollFixture(reduced)
+    const success = vi.fn()
+    wx.pageScrollTo({ scrollTop: 32.5, duration: reduced ? 100 : 0, success })
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 32.5, behavior: 'instant' })
+    expect(success).not.toHaveBeenCalled()
+    await Promise.resolve()
+    expect(success).toHaveBeenCalledExactlyOnceWith({ errMsg: 'pageScrollTo:ok' })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('rejects invalid and selector requests without moving and reports window failures', async () => {
+    const { wx, scrollTo } = await mountScrollFixture()
+    const success = vi.fn()
+    for (const input of [{ scrollTop: '0' }, { scrollTop: NaN }, { scrollTop: 0, duration: -1 }, { scrollTop: 0, selector: '#header' }]) {
+      const fail = vi.fn()
+      const complete = vi.fn()
+      wx.pageScrollTo({ ...input, success, fail, complete })
+      await Promise.resolve()
+      expect(fail).toHaveBeenCalledExactlyOnceWith({ errMsg: expect.stringMatching(/^pageScrollTo:fail /) })
+      expect(complete).toHaveBeenCalledExactlyOnceWith(fail.mock.calls[0]![0])
+      expect(fail).toHaveBeenCalledBefore(complete)
+    }
+    expect(scrollTo).not.toHaveBeenCalled()
+    scrollTo.mockImplementationOnce(() => { throw new Error('blocked') })
+    const fail = vi.fn()
+    wx.pageScrollTo({ scrollTop: 0, duration: 64, success, fail })
+    vi.advanceTimersByTime(16)
+    await Promise.resolve()
+    expect(fail).toHaveBeenCalledExactlyOnceWith({ errMsg: 'pageScrollTo:fail blocked' })
+    expect(success).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('cancels a superseded scroll and drops queued results and outstanding frames on abort', async () => {
+    const { wx, abort, scrollTo } = await mountScrollFixture()
+    const success = vi.fn()
+    const fail = vi.fn()
+    const complete = vi.fn()
+    wx.pageScrollTo({ scrollTop: 0, success, fail, complete })
+    vi.advanceTimersByTime(16)
+    wx.pageScrollTo({ scrollTop: 100, duration: 48, success })
+    vi.advanceTimersByTime(48)
+    await Promise.resolve()
+    expect(fail).toHaveBeenCalledExactlyOnceWith({ errMsg: 'pageScrollTo:fail cancel' })
+    expect(complete).toHaveBeenCalledExactlyOnceWith(fail.mock.calls[0]![0])
+    expect(success).toHaveBeenCalledOnce()
+    expect(window.scrollY).toBe(100)
+    expect(vi.getTimerCount()).toBe(0)
+
+    const late = vi.fn()
+    wx.pageScrollTo({ scrollTop: 60, duration: 0, success: late })
+    wx.pageScrollTo({ scrollTop: 0, success: late, fail: late, complete: late })
+    abort.abort()
+    expect(vi.getTimerCount()).toBe(0)
+    scrollTo.mockClear()
+    wx.pageScrollTo({ scrollTop: 200, duration: 0, success: late })
+    vi.advanceTimersByTime(400)
+    await Promise.resolve()
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(late).not.toHaveBeenCalled()
+  })
 })
 
 async function mountCanvasFixture(pageKind: 'Page' | 'Component' = 'Component') {
@@ -69,10 +722,6 @@ async function mountCanvasFixture(pageKind: 'Page' | 'Component' = 'Component') 
       <button>Action</button>
     `,
   })
-  const register = (globals: NativeGlobals, kind: 'Page' | 'Component', definition: Record<string, unknown>) => {
-    const constructor = globals[kind] as (definition: Record<string, unknown>) => unknown
-    constructor(definition)
-  }
   const capturePage = function (this: NativeInstance) { instances.page = this }
   const artifacts: NativeArtifactBundle = {
     digest: 'native-canvas-query',

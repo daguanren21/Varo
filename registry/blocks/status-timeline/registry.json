@@ -5,6 +5,18 @@
   "description": "Injected ordered history and status evidence with guarded retry and detail intents.",
   "docs": "/blocks/application-blocks#status-timeline",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/timeline", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/status-timeline/react.tsx", "to": "src/components/blocks/status-timeline.tsx" },
+        { "target": "weapp", "from": "registry/blocks/status-timeline/status-timeline-actions.ts", "to": "src/components/blocks/status-timeline-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button"],

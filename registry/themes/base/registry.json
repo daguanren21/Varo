@@ -1,6 +1,18 @@
 {
   "name": "base",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/themes/base/weapp-vite.css",
+          "to": "src/styles/varo.css"
+        }
+      ]
+    }
+  },
   "type": "theme",
   "title": "Varo Base Theme",
   "description": "Shared UI design tokens and animation foundation. Component styles are owned by their component manifests; Agent styles are optional.",

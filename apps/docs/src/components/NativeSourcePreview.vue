@@ -6,7 +6,7 @@ const props = withDefaults(defineProps<{ component: string, locale?: 'zh' | 'en'
 const sources = import.meta.glob<string>('../../../../registry/components/**/*.vue', { query: '?raw', import: 'default' })
 const componentNames: Record<string, string> = { 'number-field': 'input-number', 'radio-group': 'radio', 'collapsible': 'collapse', 'accordion': 'collapse', 'form-array': 'form', 'calendar-card': 'calendar' }
 const ids = computed(() => props.component === 'overview' ? ['button', 'input', 'dialog'] : [componentNames[props.component] ?? props.component])
-const entries = computed(() => ids.value.map(id => catalog.components[id as keyof typeof catalog.components]).filter(item => item?.targets.includes('weapp')))
+const entries = computed(() => ids.value.map(id => catalog.components[id as keyof typeof catalog.components]).filter(item => item?.targets.some(target => target === 'weapp')))
 const files = computed(() => entries.value.flatMap(item => item.nativeFiles))
 const loaded = shallowRef<Array<{ path: string, content: string }>>([])
 const loading = shallowRef(false)

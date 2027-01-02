@@ -1,0 +1,84 @@
+.varo-menu {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.varo-menu__title.varo-menu__title,
+.varo-menu__option.varo-menu__option {
+  min-width: 0;
+  line-height: 1.5;
+  border-radius: 0;
+}
+
+.varo-menu__title::after,
+.varo-menu__option::after {
+  border: 0;
+}
+
+.varo-menu__title.varo-menu__title {
+  gap: 4px;
+  padding: 6px;
+}
+
+.varo-menu__title.varo-open-true,
+.varo-menu__option.varo-active-true {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-menu__title.varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-menu__title-text,
+.varo-menu__option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Keep the panel on its own full row, even for the rightmost trigger. */
+.varo-menu__popup {
+  position: static;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 1fr);
+  order: 1;
+  min-width: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 0;
+  border-top: 1px solid var(--varo-ui-border);
+  border-radius: 0 0 var(--varo-ui-radius) var(--varo-ui-radius);
+  box-shadow: none;
+}
+
+.varo-menu__option.varo-menu__option {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 8px;
+}
+
+.varo-menu__arrow,
+.varo-menu__check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  border: 0;
+  mask: var(--varo-menu-mask) center / contain no-repeat;
+}
+
+.varo-menu__arrow {
+  --varo-menu-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  transform: none;
+}
+
+.varo-menu__item.varo-open-true .varo-menu__arrow {
+  transform: rotate(180deg);
+}
+
+.varo-menu__check {
+  --varo-menu-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4 10-9'/%3E%3C/svg%3E");
+
+  color: inherit;
+}

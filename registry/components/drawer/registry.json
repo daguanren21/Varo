@@ -1,6 +1,25 @@
 {
   "name": "drawer",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/drawer/react.tsx",
+          "to": "src/components/ui/drawer.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/drawer/react.css",
+          "to": "src/styles/varo-drawer.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VDrawer",
   "description": "Directional overlay panel with placement, modal semantics, controlled open state, close actions, and Weapp-safe rendering.",

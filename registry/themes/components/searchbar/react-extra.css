@@ -1,0 +1,35 @@
+.varo-searchbar .varo-searchbar__action,
+.varo-searchbar .varo-searchbar__cancel,
+.varo-searchbar .varo-searchbar__clear {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: 44px;
+  color: var(--varo-ui-text-regular);
+  background: transparent;
+  border: 0;
+}
+
+.varo-searchbar .varo-searchbar__action {
+  font-weight: 650;
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-searchbar__action::after,
+.varo-searchbar__cancel::after,
+.varo-searchbar__clear::after {
+  border: 0;
+}
+
+.varo-searchbar__action:disabled,
+.varo-searchbar__cancel:disabled {
+  opacity: 0.5;
+}

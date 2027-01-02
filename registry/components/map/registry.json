@@ -1,5 +1,30 @@
 {
   "name": "map",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/map/react.tsx",
+          "to": "src/components/ui/map.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/map/map.types.ts",
+          "to": "src/components/ui/map.types.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/map/react.css",
+          "to": "src/styles/varo-map.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VMap",
   "description": "Typed WeChat map wrapper with constrained sizing, opt-in location, gesture controls, markers, routes, and native events.",

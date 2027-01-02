@@ -1,6 +1,30 @@
 {
   "name": "icon",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/icon/react.tsx",
+          "to": "src/components/ui/icon.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/icon/icon-paths.ts",
+          "to": "src/components/ui/icon-paths.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/icon/react.css",
+          "to": "src/styles/varo-icon.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VIcon",
   "description": "Cross-platform SVG icon container with accessible labels, sizing, tones, and deterministic core geometry.",
@@ -36,6 +60,16 @@
       "target": "weapp",
       "from": "registry/components/icon/v-icon.vue",
       "to": "src/components/ui/v-icon.vue"
+    },
+    {
+      "target": "h5",
+      "from": "registry/components/icon/icon-paths.ts",
+      "to": "src/components/ui/icon-paths.ts"
+    },
+    {
+      "target": "weapp",
+      "from": "registry/components/icon/icon-paths.ts",
+      "to": "src/components/ui/icon-paths.ts"
     },
     {
       "target": "h5",

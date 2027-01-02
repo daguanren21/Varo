@@ -4,6 +4,10 @@
 
 <PlatformTabsDemo example="image" locale="en" />
 
+## React on WeChat {#weapp-react}
+
+`VImage` requires [varoReactHosts()](/en/guide/installation#weapp-react-hosts). Use `onClick` to select a thumbnail and open [VImagePreview](/en/components/image-preview). A thumbnail can be cropped; the preview fits the entire image without stretching it.
+
 ## Basic Usage
 
 ```vue

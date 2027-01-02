@@ -4,6 +4,43 @@
 
 <PlatformTabsDemo example="input" locale="en" />
 
+## React on WeChat {#weapp-react}
+
+Basic input needs no host extension. The keyboard and length options below require [varoReactHosts()](/en/guide/installation#weapp-react-hosts). Install editable source with `varo add --target weapp-react input` and import from `src/components/ui/input`, or use npm:
+
+```tsx
+import { VInput } from '@varo-ui/react'
+import { useState } from 'react'
+
+export function ItemName({ save }: { save: (name: string) => void }) {
+  const [name, setName] = useState('')
+  return (
+    <VInput
+      label="Item name"
+      ariaLabel="Item name"
+      value={name}
+      onChange={setName}
+      maxLength={24}
+      showWordLimit
+      clearable
+      confirmType="done"
+      onConfirm={() => {
+        if (name.trim()) { save(name.trim()) }
+      }}
+    />
+  )
+}
+```
+
+- Use `value` for controlled input or `defaultValue` for uncontrolled input. `onChange` receives a string. `onInput`, `onFocus`, `onBlur`, `onClear`, and `onConfirm` receive mini-program host events with `detail`. `disabled` and `readOnly` block edits, clearing, and keyboard confirmation.
+- `confirmType` accepts `done`, `search`, `send`, `next`, and `go`. Use `autoFocus` to request initial focus and `focus` for later changes. WeChat controls the keyboard and focus behavior.
+- `adjustPosition` defaults to `true` and lets WeChat move the page when the keyboard appears. `cursorSpacing` requests a gap between the cursor and keyboard in px (finite, non-negative, default `0`). `confirmHold` requests that the keyboard stay open after confirmation. `holdKeyboard` requests that it stay open when tapping elsewhere while focused. Both default to `false`.
+- `onKeyboardHeightChange(event)` receives the native control event with `height` and `duration` in `event.detail`. Reports can repeat without triggering `onChange`. For page layout, use [useKeyboardHeight](/en/guide/installation#weapp-react-keyboard) and avoid compensating for automatic page movement twice. Check actual keyboard positioning on a phone.
+- `maxLength` limits edits. Like `VTextarea`, `showWordLimit` counts UTF-16 units without splitting surrogate pairs. `0` prevents new characters and `-1` removes the limit. Use `invalid` and `errorMessage` for validation.
+- `password` or `type="password"` enables native visual masking, not encryption. Keep sensitive values out of logs and persistent storage.
+
+Password masking requires [varoReactHosts()](/en/guide/installation#weapp-react-login). See the [Login Form demo](/en/blocks/build-your-own#login-form-react) for clearing the password after submission or a request for help.
+
 ## Basic Usage
 
 ```vue

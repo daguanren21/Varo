@@ -4,6 +4,17 @@
   "title": "Profile Edit",
   "description": "Editable profile form with typed initial data, validation boundary, city search, loading, cancel, and submit states.",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/button", "components/input", "components/select", "components/textarea"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/profile-edit/react.tsx", "to": "src/components/blocks/profile-edit.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "h5": ["vue"],

@@ -1,5 +1,25 @@
 {
   "name": "empty",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/empty/react.tsx",
+          "to": "src/components/ui/empty.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/empty/react.css",
+          "to": "src/styles/varo-empty.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VEmpty",
   "description": "Empty-state composition with visual, title, description, and action regions.",

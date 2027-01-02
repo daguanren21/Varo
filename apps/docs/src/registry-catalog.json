@@ -58,6 +58,14 @@
       "host": "donut",
       "os": "ohos",
       "maturity": "experimental"
+    },
+    "weapp-react": {
+      "id": "weapp-react",
+      "renderer": "weapp",
+      "compilerPlatform": "weapp",
+      "host": "miniprogram",
+      "variant": "react",
+      "maturity": "experimental"
     }
   },
   "components": {
@@ -68,7 +76,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -77,6 +86,27 @@
         }
       ]
     },
+    "address-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "address-edit": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "address-list": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "avatar": {
       "targets": [
         "h5",
@@ -84,7 +114,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -97,6 +128,13 @@
         }
       ]
     },
+    "back-top": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "badge": {
       "targets": [
         "h5",
@@ -104,7 +142,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -120,7 +159,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -142,7 +182,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -156,7 +197,8 @@
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -173,7 +215,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -182,12 +225,20 @@
         }
       ]
     },
+    "cart-item": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "cascader": {
       "targets": [
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -198,7 +249,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -224,7 +276,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -244,7 +297,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -257,6 +311,41 @@
         }
       ]
     },
+    "compare-bar": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "config-provider": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "contact-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "countdown": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "coupon": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "date-field": {
       "targets": [
         "h5",
@@ -264,7 +353,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -278,7 +368,15 @@
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "date-time-picker": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -289,7 +387,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -321,7 +420,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -329,6 +429,13 @@
           "to": "src/components/ui/v-divider.vue"
         }
       ]
+    },
+    "drag": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
     },
     "drawer": {
       "targets": [
@@ -343,7 +450,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -357,7 +465,8 @@
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -368,7 +477,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -377,6 +487,13 @@
         }
       ]
     },
+    "favorite": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "file-type": {
       "targets": [
         "h5",
@@ -384,7 +501,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -400,7 +518,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -408,6 +527,20 @@
           "to": "src/components/ui/v-fixed-nav.vue"
         }
       ]
+    },
+    "floating-bubble": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "floating-panel": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
     },
     "form": {
       "targets": [
@@ -422,7 +555,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -435,6 +569,13 @@
         }
       ]
     },
+    "goods-nav": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "grid": {
       "targets": [
         "h5",
@@ -442,7 +583,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -454,6 +596,13 @@
           "to": "src/components/ui/v-grid-item.vue"
         }
       ]
+    },
+    "highlight": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
     },
     "icon": {
       "targets": [
@@ -468,7 +617,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -484,7 +634,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -493,6 +644,20 @@
         }
       ]
     },
+    "image-picker": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "image-preview": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "indicator": {
       "targets": [
         "h5",
@@ -500,7 +665,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -522,7 +688,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -538,7 +705,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -560,7 +728,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -576,7 +745,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -596,7 +766,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -612,7 +783,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -626,7 +798,8 @@
         "weapp"
       ],
       "platforms": [
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -635,6 +808,13 @@
         }
       ]
     },
+    "member-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "menu": {
       "targets": [
         "h5",
@@ -642,7 +822,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -662,7 +843,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -671,6 +853,13 @@
         }
       ]
     },
+    "network-bar": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "notice-bar": {
       "targets": [
         "h5",
@@ -678,7 +867,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -687,12 +877,27 @@
         }
       ]
     },
+    "notify": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "number-keyboard": {
       "targets": [
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "order-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -703,7 +908,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -719,7 +925,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -735,7 +942,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -744,6 +952,13 @@
         }
       ]
     },
+    "picker-group": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "popover": {
       "targets": [
         "h5",
@@ -751,7 +966,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -779,7 +995,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -788,6 +1005,34 @@
         }
       ]
     },
+    "price": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "price-breakdown": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "product-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "product-gallery": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "progress": {
       "targets": [
         "h5",
@@ -795,7 +1040,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -811,7 +1057,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -827,7 +1074,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -845,7 +1093,8 @@
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -856,7 +1105,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -872,7 +1122,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -881,12 +1132,27 @@
         }
       ]
     },
+    "result": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "review-card": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "robot-chat": {
       "targets": [
         "weapp"
       ],
       "platforms": [
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -906,7 +1172,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -915,6 +1182,13 @@
         }
       ]
     },
+    "search-suggestions": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "searchbar": {
       "targets": [
         "h5",
@@ -922,7 +1196,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -931,6 +1206,13 @@
         }
       ]
     },
+    "segmented": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "select": {
       "targets": [
         "h5",
@@ -938,7 +1220,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -947,12 +1230,27 @@
         }
       ]
     },
+    "selector": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "share-sheet": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "short-password": {
       "targets": [
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -961,7 +1259,8 @@
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -972,7 +1271,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -988,7 +1288,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1004,7 +1305,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1013,6 +1315,13 @@
         }
       ]
     },
+    "statistic": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "steps": {
       "targets": [
         "h5",
@@ -1020,7 +1329,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1036,7 +1346,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1045,6 +1356,13 @@
         }
       ]
     },
+    "submit-bar": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "swipe-cell": {
       "targets": [
         "h5",
@@ -1052,7 +1370,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1060,6 +1379,13 @@
           "to": "src/components/ui/v-swipe-cell.vue"
         }
       ]
+    },
+    "swiper": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
     },
     "switch": {
       "targets": [
@@ -1074,7 +1400,8 @@
         "xhs",
         "donut-android",
         "donut-ios",
-        "donut-ohos"
+        "donut-ohos",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1090,7 +1417,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1103,6 +1431,13 @@
         }
       ]
     },
+    "table": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "tabs": {
       "targets": [
         "h5",
@@ -1110,7 +1445,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1130,7 +1466,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1139,6 +1476,13 @@
         }
       ]
     },
+    "text-ellipsis": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "textarea": {
       "targets": [
         "h5",
@@ -1146,7 +1490,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1160,7 +1505,8 @@
         "weapp"
       ],
       "platforms": [
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1176,7 +1522,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1185,6 +1532,20 @@
         }
       ]
     },
+    "time-select": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "timeline": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "toast": {
       "targets": [
         "h5",
@@ -1192,7 +1553,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1205,12 +1567,34 @@
         }
       ]
     },
+    "transition": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "tree-select": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
     "uploader": {
       "targets": [
         "h5"
       ],
       "platforms": [
-        "h5"
+        "h5",
+        "weapp-react"
+      ],
+      "nativeFiles": []
+    },
+    "virtual-list": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
       ],
       "nativeFiles": []
     },
@@ -1221,7 +1605,8 @@
       ],
       "platforms": [
         "h5",
-        "weapp"
+        "weapp",
+        "weapp-react"
       ],
       "nativeFiles": [
         {
@@ -1229,6 +1614,13 @@
           "to": "src/components/ui/v-watermark.vue"
         }
       ]
+    },
+    "wizard": {
+      "targets": [],
+      "platforms": [
+        "weapp-react"
+      ],
+      "nativeFiles": []
     }
   }
 }

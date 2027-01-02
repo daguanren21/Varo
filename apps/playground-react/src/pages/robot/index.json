@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "行程助手",
+  "usingComponents": {
+    "wechat-robot-chat": "plugin://varoRobot/chat",
+    "varo-robot-operate-card": "/components/varo-robot-operate-card/index"
+  }
+}

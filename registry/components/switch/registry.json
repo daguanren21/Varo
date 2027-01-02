@@ -1,6 +1,25 @@
 {
   "name": "switch",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/switch/react.tsx",
+          "to": "src/components/ui/switch.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/switch/react.css",
+          "to": "src/styles/varo-switch.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VSwitch",
   "description": "Binary control with controlled value, loading, readonly, disabled, and size states.",

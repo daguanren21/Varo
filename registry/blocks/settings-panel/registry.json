@@ -5,6 +5,18 @@
   "description": "Controlled boolean, choice and read-only settings with application-owned persistence and rejection.",
   "docs": "/blocks/application-blocks#settings-panel",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/selector", "components/switch"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/settings-panel/react.tsx", "to": "src/components/blocks/settings-panel.tsx" },
+        { "target": "weapp", "from": "registry/blocks/settings-panel/settings-panel-actions.ts", "to": "src/components/blocks/settings-panel-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button", "components/switch"],

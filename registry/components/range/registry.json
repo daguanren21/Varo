@@ -1,5 +1,25 @@
 {
   "name": "range",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/range/react.tsx",
+          "to": "src/components/ui/range.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/range/react.css",
+          "to": "src/styles/varo-range.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VRange",
   "description": "Single or dual-thumb range control with bounded numeric values.",

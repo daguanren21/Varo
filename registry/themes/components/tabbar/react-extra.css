@@ -1,0 +1,95 @@
+.varo-tabbar {
+  display: flex;
+  background: var(--varo-ui-surface);
+}
+
+.varo-tabbar.varo-fixed-true {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+}
+
+.varo-tabbar.varo-border-true {
+  border-top: 1px solid var(--varo-ui-border-lighter);
+}
+
+.varo-tabbar.varo-safe-area-inset-bottom-true {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.varo-tabbar .varo-tabbar__item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--varo-ui-text-regular);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.varo-tabbar__item::after {
+  border: 0;
+}
+
+.varo-tabbar__item.varo-active-true {
+  font-weight: 700;
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-tabbar__item.varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-tabbar__icon,
+.varo-tabbar__text,
+.varo-tabbar__badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.varo-tabbar__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.varo-tabbar__badge,
+.varo-tabbar__dot {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 6px);
+  background: var(--varo-ui-danger);
+  border-radius: 999px;
+}
+
+.varo-tabbar__badge {
+  box-sizing: border-box;
+  min-width: 16px;
+  max-width: calc(50% - 6px);
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--varo-ui-danger-foreground);
+}
+
+.varo-tabbar__dot {
+  width: 8px;
+  height: 8px;
+}
+
+.varo-tabbar__badge + .varo-tabbar__dot {
+  left: calc(50% - 14px);
+}

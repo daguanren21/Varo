@@ -1,0 +1,65 @@
+.varo-share-sheet .varo-popup__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.varo-share-sheet__title {
+  margin: 16px 16px 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.varo-share-sheet__description {
+  margin: 0 16px;
+  font-size: 14px;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-share-sheet__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(108px, 100%), 1fr));
+  gap: 8px;
+  padding: 16px;
+}
+
+.varo-share-sheet .varo-share-sheet__option,
+.varo-share-sheet .varo-share-sheet__cancel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--varo-ui-text);
+  white-space: normal;
+  background: var(--varo-ui-fill-light);
+  border-radius: var(--varo-ui-radius);
+}
+
+.varo-share-sheet__option::after,
+.varo-share-sheet__cancel::after {
+  border: 0;
+}
+
+.varo-share-sheet .varo-share-sheet__option:disabled {
+  opacity: 0.5;
+}
+
+.varo-share-sheet .varo-share-sheet__option:active {
+  background: var(--varo-ui-primary-soft);
+}
+
+.varo-share-sheet .varo-share-sheet__cancel {
+  background: transparent;
+  border-top: 1px solid var(--varo-ui-border);
+  border-radius: 0;
+}

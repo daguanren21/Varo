@@ -1,5 +1,30 @@
 {
   "name": "calendar",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/date-utils", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/calendar/react.tsx",
+          "to": "src/components/ui/calendar.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/calendar/react-selection.ts",
+          "to": "src/components/ui/calendar-selection.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/calendar/react.css",
+          "to": "src/styles/varo-calendar.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCalendarCard",
   "description": "Calendar and calendar-card controls for bounded single-date selection.",

@@ -2,7 +2,7 @@ import type { RegistryItem, RegistryTarget } from '@varo/registry/source'
 import { readdir, realpath } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { previewRegistryInstall, resolveRegistryItems } from '@varo-ui/cli'
-import { registryProfiles, validateRegistryItem } from '@varo/registry/source'
+import { getRegistrySourcePlan, registryProfiles, validateRegistryItem } from '@varo/registry/source'
 import { z } from 'zod'
 import { assertRelativePath, containedPath, readText } from './filesystem.ts'
 
@@ -63,11 +63,7 @@ export class RegistryTools {
       if (!entry.isDirectory() && !entry.isSymbolicLink()) { continue }
       const id = `blocks/${entry.name}`
       const item = await this.get(id)
-      if (input.target) {
-        const profile = registryProfiles[input.target]
-        if (!item.targets.includes(profile.renderer)
-          || (profile.id !== profile.renderer && !item.platforms?.includes(input.target))) { continue }
-      }
+      if (input.target && !getRegistrySourcePlan(item, input.target)) { continue }
       blocks.push({ id, name: item.name, title: item.title, description: item.description, docs: item.docs, targets: item.targets, platforms: item.platforms ?? [] })
     }
     const end = input.offset + input.limit

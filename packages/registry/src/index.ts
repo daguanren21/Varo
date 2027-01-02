@@ -60,6 +60,14 @@ export const registryProfiles = Object.freeze({
     os: 'ohos',
     maturity: 'experimental',
   } as const),
+  'weapp-react': Object.freeze({
+    id: 'weapp-react',
+    renderer: 'weapp',
+    compilerPlatform: 'weapp',
+    host: 'miniprogram',
+    variant: 'react',
+    maturity: 'experimental',
+  } as const),
 })
 
 export type RegistryTarget = keyof typeof registryProfiles
@@ -82,22 +90,37 @@ export interface RegistryFile {
   to: string
 }
 
-export interface RegistryItem {
+export interface RegistrySourcePlan {
   dependencies?: string[]
-  description: string
   devDependencies?: string[]
+  files: RegistryFile[]
+  registryDependencies: string[]
+}
+
+export interface RegistryItem extends RegistrySourcePlan {
+  description: string
   docs: string
   exportName?: string
-  files: RegistryFile[]
   name: string
   platforms?: RegistryTarget[]
-  registryDependencies: string[]
   targetDependencies?: Partial<Record<RegistryRenderer, string[]>>
   targetDevDependencies?: Partial<Record<RegistryRenderer, string[]>>
   targetRegistryDependencies?: Partial<Record<RegistryRenderer, string[]>>
   targets: RegistryRenderer[]
   title: string
   type: RegistryItemType
+  /** Each variant replaces the entire file and dependency plan, including renderer-specific dependencies. */
+  variants?: {
+    react?: RegistrySourcePlan
+  }
+}
+
+/** A complete variant admits its own sources, not the default renderer's implementation. */
+export function getRegistrySourcePlan(item: RegistryItem, target: RegistryTarget): RegistrySourcePlan | undefined {
+  const profile = getRegistryProfile(target)
+  if (target !== profile.renderer && !item.platforms?.includes(target)) { return }
+  if ('variant' in profile) { return item.variants?.[profile.variant] }
+  return item.targets.includes(profile.renderer) ? item : undefined
 }
 
 export const baseKitPhase1 = [
@@ -246,6 +269,7 @@ export const weappComponentCatalogV01 = [
 ] as const
 
 const allowedRenderers: readonly RegistryRenderer[] = ['h5', 'weapp']
+const sourcePlanFields = ['files', 'registryDependencies', 'dependencies', 'devDependencies']
 const allowedTypes: readonly RegistryItemType[] = ['component', 'block', 'hook', 'util', 'theme', 'template']
 
 function isNonEmptyString(value: unknown): value is string {
@@ -306,6 +330,14 @@ function hasPortablePathSegments(value: string): boolean {
   })
 }
 
+function validateObject(value: unknown, label: string, errors: string[]) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${label} must be an object`)
+    return
+  }
+  return value as Record<string, unknown>
+}
+
 function validateDependencyArray(
   value: unknown,
   field: 'dependencies' | 'devDependencies' | 'registryDependencies',
@@ -320,12 +352,9 @@ function validateDependencyArray(
 }
 
 export function validateRegistryItem(input: unknown): string[] {
-  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
-    return ['registry item must be an object']
-  }
-
-  const registryItem = input as Record<string, unknown>
   const errors: string[] = []
+  const registryItem = validateObject(input, 'registry item', errors)
+  if (!registryItem) { return errors }
 
   for (const field of ['name', 'title', 'description'] as const) {
     if (!isNonEmptyString(registryItem[field])) {
@@ -346,11 +375,16 @@ export function validateRegistryItem(input: unknown): string[] {
   }
 
   const targets = registryItem.targets
+  const platforms = registryItem.platforms
+  // Never advertise a Wevu target to admit an independent React source plan.
+  const variantOnly = (registryItem.type === 'util' || registryItem.type === 'component' || registryItem.type === 'hook')
+    && Array.isArray(targets) && targets.length === 0
+    && Array.isArray(platforms) && platforms.includes(registryProfiles['weapp-react'].id)
   if (!Array.isArray(targets)) {
     errors.push('targets must be an array')
   }
   else {
-    if (targets.length === 0) { errors.push('targets must not be empty') }
+    if (!targets.length && !variantOnly) { errors.push('targets must not be empty') }
 
     targets.forEach((target) => {
       if (!allowedRenderers.includes(target as RegistryRenderer)) {
@@ -359,7 +393,6 @@ export function validateRegistryItem(input: unknown): string[] {
     })
   }
 
-  const platforms = registryItem.platforms
   if (platforms !== undefined) {
     if (!Array.isArray(platforms)) {
       errors.push('platforms must be an array')
@@ -369,32 +402,101 @@ export function validateRegistryItem(input: unknown): string[] {
         if (!isRegistryTarget(platform)) {
           errors.push(`unsupported platform: ${formatValue(platform)}`)
         }
-        else if (Array.isArray(targets) && !targets.includes(getRegistryProfile(platform).renderer)) {
-          errors.push(`platform renderer is not declared by item: ${platform}`)
+        else if (Array.isArray(targets)) {
+          const profile = getRegistryProfile(platform)
+          if (!('variant' in profile) && !targets.includes(profile.renderer)) {
+            errors.push(`platform renderer is not declared by item: ${platform}`)
+          }
         }
       }
     }
   }
 
-  validateDependencyArray(registryItem.dependencies, 'dependencies', errors, false)
-  validateDependencyArray(registryItem.devDependencies, 'devDependencies', errors, false)
-  validateDependencyArray(registryItem.registryDependencies, 'registryDependencies', errors, true)
+  validateSourcePlan(registryItem, Array.isArray(targets) ? targets : undefined, errors, variantOnly)
+  const entry = variantOnly && (registryItem.type === 'component' || registryItem.type === 'hook') ? registryItem.type : undefined
+  if (entry && !isNonEmptyString(registryItem.exportName)) {
+    errors.push(`React-only ${entry}s require exportName`)
+  }
+  validateVariants(registryItem.variants, platforms, errors, entry)
 
-  const files = registryItem.files
+  for (const field of ['targetDependencies', 'targetDevDependencies', 'targetRegistryDependencies'] as const) {
+    if (registryItem[field] === undefined) { continue }
+    const targetDependencies = validateObject(registryItem[field], field, errors)
+    if (!targetDependencies) { continue }
+
+    Object.entries(targetDependencies).forEach(([target, dependencies]) => {
+      if (!allowedRenderers.includes(target as RegistryRenderer)) {
+        errors.push(`unsupported ${field} target: ${target}`)
+      }
+      if (!Array.isArray(dependencies) || dependencies.some(dependency => !isNonEmptyString(dependency))) {
+        errors.push(`${field}.${target} must be an array of package names`)
+      }
+    })
+  }
+
+  return errors
+}
+
+function validateVariants(input: unknown, platforms: unknown, errors: string[], entry: 'component' | 'hook' | undefined) {
+  const { id, variant, renderer } = registryProfiles['weapp-react']
+  const admitted = Array.isArray(platforms) && platforms.includes(id)
+  const variants = input === undefined ? undefined : validateObject(input, 'variants', errors)
+  if (variants) {
+    for (const key of Object.keys(variants)) {
+      if (key !== variant) { errors.push(`unsupported variant: ${key}`) }
+    }
+  }
+  if (!variants || !Object.hasOwn(variants, variant)) {
+    if (admitted) { errors.push(`platform ${id} requires variants.${variant}`) }
+    return
+  }
+  if (!admitted) { errors.push(`variants.${variant} requires platform ${id}`) }
+
+  const plan = validateObject(variants[variant], `variants.${variant}`, errors)
+  if (!plan) { return }
+
+  for (const field of Object.keys(plan)) {
+    if (!sourcePlanFields.includes(field)) {
+      errors.push(`unsupported variants.${variant} field: ${field}`)
+    }
+  }
+  const variantErrors: string[] = []
+  validateSourcePlan(plan, renderer, variantErrors)
+  for (const error of variantErrors) { errors.push(`variants.${variant}: ${error}`) }
+  if (entry && !variantErrors.length && Array.isArray(plan.files)) {
+    const extension = entry === 'component' ? '.tsx' : '.ts'
+    if (!plan.files.some(file => file.from.endsWith(extension) && file.to.endsWith(extension))) {
+      errors.push(`React-only ${entry}s require a ${extension.slice(1).toUpperCase()} entry in variants.react.files`)
+    }
+  }
+}
+
+function validateSourcePlan(plan: Record<string, unknown>, targets: unknown[] | RegistryRenderer | undefined, errors: string[], variantOnly = false) {
+  validateDependencyArray(plan.dependencies, 'dependencies', errors, false)
+  validateDependencyArray(plan.devDependencies, 'devDependencies', errors, false)
+  validateDependencyArray(plan.registryDependencies, 'registryDependencies', errors, true)
+
+  const files = plan.files
   if (!Array.isArray(files)) {
     errors.push('files must be an array')
   }
   else {
-    if (files.length === 0) { errors.push('files must not be empty') }
+    if (!files.length && !variantOnly) { errors.push('files must not be empty') }
 
     files.forEach((file, index) => {
-      const fileIsObject = file !== null && typeof file === 'object' && !Array.isArray(file)
-      const registryFile = fileIsObject ? file as Record<string, unknown> : {}
-      if (!fileIsObject) {
-        errors.push(`files[${index}] must be an object`)
+      const registryFile = validateObject(file, `files[${index}]`, errors)
+      if (!registryFile) { return }
+      if (typeof targets === 'string') {
+        if (registryFile.target !== targets) {
+          errors.push(`file target must be ${targets}: ${formatValue(registryFile.target)}`)
+        }
+        for (const key of Object.keys(registryFile)) {
+          if (key !== 'target' && key !== 'from' && key !== 'to') {
+            errors.push(`unsupported files[${index}] field: ${key}`)
+          }
+        }
       }
-
-      if (!allowedRenderers.includes(registryFile.target as RegistryRenderer)) {
+      else if (!allowedRenderers.includes(registryFile.target as RegistryRenderer)) {
         errors.push(`unsupported file target: ${formatValue(registryFile.target)}`)
       }
       if (Array.isArray(targets) && !targets.includes(registryFile.target)) {
@@ -423,35 +525,10 @@ export function validateRegistryItem(input: unknown): string[] {
 
     if (Array.isArray(targets)) {
       targets.forEach((target) => {
-        if (!files.some(file =>
-          file !== null
-          && typeof file === 'object'
-          && !Array.isArray(file)
-          && (file as Record<string, unknown>).target === target,
-        )) {
+        if (!files.some(file => file?.target === target)) {
           errors.push(`target has no files: ${formatValue(target)}`)
         }
       })
     }
   }
-
-  for (const field of ['targetDependencies', 'targetDevDependencies', 'targetRegistryDependencies'] as const) {
-    const targetDependencies = registryItem[field]
-    if (targetDependencies === undefined) { continue }
-    if (targetDependencies === null || typeof targetDependencies !== 'object' || Array.isArray(targetDependencies)) {
-      errors.push(`${field} must be an object`)
-      continue
-    }
-
-    Object.entries(targetDependencies).forEach(([target, dependencies]) => {
-      if (!allowedRenderers.includes(target as RegistryRenderer)) {
-        errors.push(`unsupported ${field} target: ${target}`)
-      }
-      if (!Array.isArray(dependencies) || dependencies.some(dependency => !isNonEmptyString(dependency))) {
-        errors.push(`${field}.${target} must be an array of package names`)
-      }
-    })
-  }
-
-  return errors
 }

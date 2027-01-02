@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { lstat, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +10,54 @@ import { validateRegistryItem } from '../packages/registry/src/index.ts'
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const registryRoot = resolve(root, 'registry')
+export const reactPlaygroundBlocks = [
+  'blocks/product-list',
+  'blocks/retail-coupons',
+  'blocks/retail-receipt',
+  'blocks/retail-reviews',
+  'blocks/retail-wishlist',
+  'blocks/retail-comparison',
+  'blocks/retail-filters',
+  'blocks/retail-product-detail',
+  'blocks/retail-cart',
+  'blocks/retail-checkout',
+  'blocks/retail-order-list',
+  'blocks/retail-profile',
+  'blocks/retail-category',
+  'blocks/retail-home',
+  'blocks/status-timeline',
+  'blocks/summary-dashboard',
+  'blocks/appointment-booking',
+  'blocks/metrics-chart',
+  'blocks/schedule-calendar',
+  'blocks/task-board',
+  'blocks/data-grid',
+  'blocks/mobile-operations',
+  'blocks/settings-panel',
+  'blocks/onboarding-flow',
+  'blocks/step-form',
+  'blocks/people-manager',
+  'blocks/login-form',
+  'blocks/profile-card',
+  'blocks/profile-edit',
+  'blocks/order-filter',
+]
+
+const reactBlockDirectory = 'src/components/blocks/'
+let reactBlockPaths
+export function isReactBlockSource(path) {
+  if (path === 'src/lib/retail.ts' || path === 'src/components/ui/date-utils.ts') { return true }
+  if (!path.startsWith(reactBlockDirectory)) { return false }
+  if (!reactBlockPaths) {
+    const paths = new Set()
+    for (const block of reactPlaygroundBlocks) {
+      const item = JSON.parse(readFileSync(resolve(registryRoot, block, 'registry.json'), 'utf8'))
+      for (const file of item.variants.react.files) { paths.add(file.to) }
+    }
+    reactBlockPaths = paths
+  }
+  return reactBlockPaths.has(path)
+}
 
 export async function registryItems() {
   const items = []
@@ -38,7 +87,7 @@ export async function registryItems() {
 
 // Only module-specifier AST nodes are changed; comments, strings and user code retain their bytes.
 export function rewriteModuleSpecifiers(source, filename, rewrite) {
-  const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, filename.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
   const edits = []
   function visit(node) {
     let literal
@@ -105,10 +154,14 @@ const stylePaths = [
   'registry/themes/agent/weapp-vite.css',
   'packages/ui-h5/src/style.css',
   'packages/ui-weapp/src/style.css',
+  'packages/ui-react/src/style.css',
 ]
 const registryDirectories = [
   'packages/ui-h5/src/',
   'packages/ui-weapp/native/src/',
+  'packages/ui-react/src/',
+  'packages/ui-react/varo-robot-operate-card/',
+  'apps/playground-react/src/components/varo-robot-operate-card/',
   'apps/playground-weapp/src/blocks-lab/components/blocks/',
   'apps/playground-weapp/src/pages/agent-a2ui/components/',
   ...['docs', 'playground-h5', 'playground-weapp'].flatMap(app =>
@@ -116,15 +169,18 @@ const registryDirectories = [
       .map(directory => `apps/${app}/src/${directory}`)),
 ]
 
-function assertDestination(destination, owner) {
+function assertDestination(destination, owner, recorded = false) {
   if (typeof destination !== 'string' || isAbsolute(destination) || /[\\:\0]/.test(destination)
     || destination.split('/').some(part => !part || part === '.' || part === '..')) {
     throw new Error(`Invalid projection path: ${destination}`)
   }
   const allowed = owner === 'styles'
-    ? stylePaths.includes(destination)
+    ? stylePaths.includes(destination) || /^registry\/themes\/components\/[a-z0-9-]+\/react\.css$/.test(destination)
     : owner === 'registry'
       ? !stylePaths.includes(destination) && (destination === 'apps/docs/src/registry-catalog.json'
+        // Recorded, hash-checked files can outlive a manifest rename. New files must be in the selected plan.
+        || (recorded && destination.startsWith(`apps/playground-react/${reactBlockDirectory}`))
+        || (destination.startsWith('apps/playground-react/') && isReactBlockSource(destination.slice('apps/playground-react/'.length)))
         || registryDirectories.some(directory => destination.startsWith(directory)))
       : owner === 'component-styles'
         && ['registry/components/', 'registry/blocks/'].some(directory => destination.startsWith(directory))
@@ -184,7 +240,7 @@ export async function projectFiles(files, check = false, { owner, projectRoot = 
       throw new Error(`Invalid projection inventory owner: ${priorOwner}`)
     }
     for (const [destination, hash] of Object.entries(entries)) {
-      assertDestination(destination, priorOwner)
+      assertDestination(destination, priorOwner, true)
       if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) {
         throw new Error(`Invalid projection digest: ${destination}`)
       }

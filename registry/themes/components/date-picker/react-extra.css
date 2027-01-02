@@ -1,0 +1,46 @@
+.varo-date-picker {
+  box-sizing: border-box;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.varo-date-picker__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+
+.varo-date-picker .varo-date-picker__close,
+.varo-date-picker .varo-date-picker__confirm {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border: 0;
+  border-radius: 999px;
+}
+
+.varo-date-picker__close::after,
+.varo-date-picker__confirm::after {
+  border: 0;
+}
+
+.varo-date-picker__close {
+  color: var(--varo-ui-text-regular);
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-date-picker__confirm.varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+  background: var(--varo-ui-surface-muted);
+}

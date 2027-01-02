@@ -1,6 +1,25 @@
 {
   "name": "card",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/card/react.tsx",
+          "to": "src/components/ui/card.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/card/react.css",
+          "to": "src/styles/varo-card.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCard",
   "description": "Composable card anatomy for headers, titles, descriptions, content, and actions.",

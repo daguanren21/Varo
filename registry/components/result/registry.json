@@ -1,0 +1,23 @@
+{
+  "name": "result",
+  "type": "component",
+  "title": "VResult",
+  "description": "WeChat React result with a status icon, custom content and independent primary and secondary actions.",
+  "docs": "/components/result",
+  "exportName": "VResult",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/icon"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/result/react.tsx", "to": "src/components/ui/result.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/result/react.css", "to": "src/styles/varo-result.css" }
+      ]
+    }
+  }
+}

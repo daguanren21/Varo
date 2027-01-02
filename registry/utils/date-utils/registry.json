@@ -1,5 +1,18 @@
 {
   "name": "date-utils",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/date-utils/date-utils.ts",
+          "to": "src/components/ui/date-utils.ts"
+        }
+      ]
+    }
+  },
   "type": "util",
   "title": "Date Utilities",
   "description": "Portable calendar parsing, month navigation, and day generation helpers.",

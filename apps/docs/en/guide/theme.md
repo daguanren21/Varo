@@ -6,6 +6,8 @@ Registry styles live in `registry/themes/**/*`, with dependencies declared in co
 
 ## H5
 
+Install `vue` in the H5 app when using the package root. Vue is an optional peer; mini programs using `@varo-ui/theme/weapp` do not need it.
+
 ```ts
 import { createTheme, VaroConfigProvider } from '@varo-ui/theme'
 import { createApp, shallowRef } from 'vue'
@@ -93,6 +95,37 @@ const activeTheme = shallowRef(createTheme({
 ```
 
 Replacing `activeTheme.value` recalculates inline CSS variables; Varo components in the provider's subtree inherit the update.
+
+## React on WeChat {#weapp-react}
+
+An existing `VThemeProvider` accepts a `config` object such as `{ locale: 'en-US', size: 'lg' }`. For messages, size or reduced motion only, use [VConfigProvider](/en/components/config-provider) without a theme.
+
+Load global styles as described in [React on WeChat](/en/guide/installation#weapp-react). For editable source, run `varo add --target weapp-react theme-provider` and import from `src/components/ui/theme-provider`. With npm:
+
+```tsx
+import { createTheme, VButton, VThemeProvider } from '@varo-ui/react'
+import { useState } from 'react'
+
+const day = createTheme({
+  primary: '#07c160',
+  success: '#13b248',
+  warning: '#fa9200',
+  error: '#eb3437',
+  neutral: '#303133'
+})
+const night = createTheme({ ...day.seed, mode: 'dark' })
+
+export function ReadingPanel() {
+  const [dark, setDark] = useState(false)
+  return (
+    <VThemeProvider theme={dark ? night : day} variables={{ '--varo-ui-button-radius': '20rpx' }}>
+      <VButton onClick={() => setDark(!dark)}>{dark ? 'Day mode' : 'Night mode'}</VButton>
+    </VThemeProvider>
+  )
+}
+```
+
+`VThemeProvider` uses one native `view` and scopes tokens to its descendants. Replace `theme` or `variables` to update them. Removing an override restores the theme value. `variables` takes CSS custom property names and single CSS values, not declaration lists or URLs. Explicit `style` applies last. No host extension is required.
 
 ## Dark mode
 

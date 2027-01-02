@@ -1,0 +1,25 @@
+.varo-radio.varo-has-checked.varo-shape-button {
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 7px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  background: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-button-radius);
+}
+
+.varo-radio.varo-shape-button.varo-checked-true {
+  font-weight: 700;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+  border-color: var(--varo-ui-primary);
+}
+
+.varo-radio.varo-shape-button::after {
+  border: 0;
+}

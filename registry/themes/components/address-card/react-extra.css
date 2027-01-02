@@ -1,0 +1,116 @@
+.varo-address-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--varo-ui-text);
+  overflow-wrap: anywhere;
+  background: var(--varo-ui-surface);
+  border: 1px solid var(--varo-ui-border);
+  border-radius: var(--varo-ui-radius);
+}
+
+.varo-address-card.varo-selected-true {
+  border-color: var(--varo-ui-primary);
+}
+
+.varo-address-card .varo-address-card__summary {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 172px;
+  gap: 8px;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.varo-address-card__select::after {
+  border: 0;
+}
+
+.varo-address-card.varo-disabled-true .varo-address-card__select {
+  color: var(--varo-ui-text-regular);
+  background: transparent;
+}
+
+.varo-address-card__info {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.varo-address-card__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.varo-address-card__name,
+.varo-address-card__placeholder {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.varo-address-card__phone {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.varo-address-card__default,
+.varo-address-card__selected {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-address-card__default {
+  padding: 1px 6px;
+  background: var(--varo-ui-primary-soft);
+  border-radius: 4px;
+}
+
+.varo-address-card__action,
+.varo-address-card__detail {
+  flex-basis: 100%;
+  min-width: 0;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-address-card__action {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-address-card .varo-button.varo-address-card__edit {
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  margin-left: auto;
+  white-space: normal;
+}
+
+.varo-address-card__edit .varo-button__label {
+  line-height: 1.4;
+}

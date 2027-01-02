@@ -1,0 +1,31 @@
+{
+  "name": "transition",
+  "type": "component",
+  "title": "VTransition",
+  "description": "WeChat React interruptible fade with timed enter and leave phases, reduced motion and optional unmounting.",
+  "docs": "/components/transition",
+  "exportName": "VTransition",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/transition/react.tsx",
+          "to": "src/components/ui/transition.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/transition/react.css",
+          "to": "src/styles/varo-transition.css"
+        }
+      ]
+    }
+  }
+}

@@ -258,6 +258,22 @@ describe('generated projection reconciliation', () => {
     await expect(sync(root, new Map([[keptPath, 'component\n']]), true)).resolves.toBe(0)
   })
 
+  it.each(['lib/retail.local.ts', 'components/ui/date-utils.local.ts', 'components/ui/calendar.tsx', 'components/blocks/local-summary.tsx', 'components/blocks/retail-receipt-local.tsx'])(
+    'does not claim a React playground neighbor: %s',
+    async (path) => {
+      const root = temporaryRoot()
+      const helper = path.startsWith('components/ui/') ? 'apps/playground-react/src/components/ui/date-utils.ts' : 'apps/playground-react/src/lib/retail.ts'
+      const block = 'apps/playground-react/src/components/blocks/retail-receipt.tsx'
+      const neighbor = `apps/playground-react/src/${path}`
+      await sync(root, new Map([[helper, 'contracts\n'], [block, 'receipt\n']]))
+      write(root, neighbor, 'authored\n')
+      await expect(sync(root, new Map([[neighbor, 'other source\n']]))).rejects.toThrow(/outside registry ownership/)
+      expect(read(root, helper)).toBe('contracts\n')
+      expect(read(root, block)).toBe('receipt\n')
+      expect(read(root, neighbor)).toBe('authored\n')
+    },
+  )
+
   it('relocates native Block ownership without claiming its authored subpackage neighbors', async () => {
     const root = temporaryRoot()
     const oldBlock = 'apps/playground-weapp/src/components/blocks/example.vue'

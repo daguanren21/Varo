@@ -1,0 +1,17 @@
+.varo-pagination__prev::after,
+.varo-pagination__page::after,
+.varo-pagination__next::after {
+  border: 0;
+}
+
+.varo-pagination .varo-disabled-true {
+  opacity: 0.45;
+}
+
+.varo-pagination__ellipsis {
+  --varo-pagination-ellipsis-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='4' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='20' cy='12' r='2'/%3E%3C/svg%3E");
+
+  height: 1em;
+  background-color: currentcolor;
+  mask: var(--varo-pagination-ellipsis-mask) center / contain no-repeat;
+}

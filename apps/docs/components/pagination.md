@@ -4,6 +4,34 @@
 
 <PlatformTabsDemo example="pagination" locale="zh" />
 
+## 微信 React {#weapp-react}
+
+按[微信 React 接入](/guide/installation#weapp-react)加载全局样式。`varo add --target weapp-react pagination` 会安装组件和 Hook。只需分页逻辑时，可单独安装 `varo add --target weapp-react hooks/use-pagination`，从 `src/hooks/use-pagination` 导入。npm 示例：
+
+```tsx
+import type { PaginationInstance } from '@varo-ui/react'
+import { VPagination } from '@varo-ui/react'
+import { Button } from '@weapp-vite/react'
+import { useRef, useState } from 'react'
+
+export function Results() {
+  const [page, setPage] = useState(1)
+  const pager = useRef<PaginationInstance>(null)
+  return (
+    <>
+      <VPagination ref={pager} pageCount={40} value={page} onChange={setPage} />
+      <Button disabled={page === 1} onTap={() => pager.current?.goTo(1)}>返回首页</Button>
+    </>
+  )
+}
+```
+
+自定义控件可从 `@varo-ui/react/hooks` 导入 `usePagination`，调用 `usePagination({ pageCount, defaultValue: 1 })`。它返回 `page`、`pageCount`、`canPrev`、`canNext`，以及与组件 ref 相同的稳定方法 `prev()`、`next()`、`goTo(page)`。页码从 1 开始。
+
+- `value` 由父组件控制，即使越界也不会被改写。省略 `value` 时，`defaultValue` 只初始化一次；页数缩减时自动回到有效范围，无可用页时为 `0`。这些调整不触发 `onChange`。
+- 组件和 Hook 共用同一套规则。`disabled` 或 `readOnly` 时不能翻页；当前页和无效目标会被忽略。`beforeChange(next, current)` 可返回布尔值或 `Promise<boolean>`。允许时才调用 `onChange(next)`；返回 `false`、抛错或 Promise 拒绝时调用 `onReject(next, error?)`。
+- 等待期间仍显示已接受的页码。新的有效请求、页数变化、切换受控模式或卸载会使旧请求失效。
+
 ## 基础用法
 
 ```vue

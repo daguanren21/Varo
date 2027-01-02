@@ -1,5 +1,25 @@
 {
   "name": "cascader",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/cascader/react.tsx",
+          "to": "src/components/ui/cascader.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/cascader/react.css",
+          "to": "src/styles/varo-cascader.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VCascader",
   "description": "Hierarchical option picker with controlled path selection.",

@@ -1,0 +1,31 @@
+{
+  "name": "picker-group",
+  "type": "component",
+  "title": "VPickerGroup",
+  "description": "Tabbed single- or multi-column WeChat React pickers with a shared draft, confirm and cancel.",
+  "docs": "/components/picker-group",
+  "exportName": "VPickerGroup",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "components/picker"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/picker-group/react.tsx",
+          "to": "src/components/ui/picker-group.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/picker-group/react.css",
+          "to": "src/styles/varo-picker-group.css"
+        }
+      ]
+    }
+  }
+}

@@ -5,6 +5,18 @@
   "description": "Injected date and time availability, controlled selection and application-owned booking and cancellation intents.",
   "docs": "/blocks/application-blocks#appointment-booking",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/button", "components/time-select"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/appointment-booking/react.tsx", "to": "src/components/blocks/appointment-booking.tsx" },
+        { "target": "weapp", "from": "registry/blocks/appointment-booking/appointment-booking-actions.ts", "to": "src/components/blocks/appointment-booking-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button"],

@@ -1,0 +1,28 @@
+.varo-input-otp .varo-input-otp__input {
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: none;
+  color: transparent;
+  caret-color: transparent;
+}
+
+.varo-input-otp__cells {
+  gap: clamp(4px, 2vw, 10px);
+  pointer-events: none;
+}
+
+.varo-input-otp .varo-input-otp__cell {
+  flex: 1 1 auto;
+  max-width: 56px;
+  max-height: 56px;
+  font-size: clamp(16px, 5vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+
+.varo-input-otp__cell--masked::before {
+  width: 0.45em;
+  height: 0.45em;
+  content: '';
+  background: currentcolor;
+  border-radius: 50%;
+}

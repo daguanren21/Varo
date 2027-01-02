@@ -4,6 +4,17 @@
   "title": "Order Filter",
   "description": "Order filtering panel with multi-status selection, amount range validation, active count, reset, and result feedback.",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/button", "components/checkbox", "components/input-number", "components/range", "components/tag"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/order-filter/react.tsx", "to": "src/components/blocks/order-filter.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "h5": ["vue"],

@@ -1,5 +1,30 @@
 {
   "name": "fixed-nav",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "utils/react-host", "components/icon", "components/drag"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/fixed-nav/react.tsx",
+          "to": "src/components/ui/fixed-nav.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/fixed-nav/fixed-nav.types.ts",
+          "to": "src/components/ui/fixed-nav.types.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/fixed-nav/react.css",
+          "to": "src/styles/varo-fixed-nav.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VFixedNav",
   "description": "Expandable floating navigation actions anchored to a viewport edge.",

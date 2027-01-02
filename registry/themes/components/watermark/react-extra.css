@@ -1,0 +1,4 @@
+/* Stretch the bounded tile set over at least four rows, even at the smallest spacing. */
+.varo-watermark__item {
+  min-width: calc(100% / var(--varo-watermark-columns));
+}

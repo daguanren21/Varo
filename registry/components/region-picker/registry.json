@@ -1,5 +1,35 @@
 {
   "name": "region-picker",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/region-picker/react.tsx",
+          "to": "src/components/ui/region-picker.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/region-picker/region-picker.shared.ts",
+          "to": "src/components/ui/region-picker.shared.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/region-picker/region-picker.types.ts",
+          "to": "src/components/ui/region-picker.types.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/region-picker/react.css",
+          "to": "src/styles/varo-region-picker.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VRegionPicker",
   "description": "Controlled hierarchical region picker with async root and child loading, retry states, breadcrumbs, confirmation, and coordinates.",

@@ -1,5 +1,30 @@
 {
   "name": "file-type",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/icon"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/file-type/react.tsx",
+          "to": "src/components/ui/file-type.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/file-type/file-type-utils.ts",
+          "to": "src/components/ui/file-type-utils.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/file-type/react.css",
+          "to": "src/styles/varo-file-type.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VFileType",
   "description": "Independent filename/MIME presentation with accessible file family icons and a pure deterministic classifier.",

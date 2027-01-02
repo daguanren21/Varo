@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { isWevuProfile } from '../apps/platform-smoke/scripts/project.mjs'
 import { getRegistryProfile, registryProfiles } from '../packages/registry/src/index.ts'
 
 const targets = process.argv.slice(2)
-const profiles = targets.length ? targets.map(getRegistryProfile) : Object.values(registryProfiles).filter(profile => profile.renderer === 'weapp')
-if (profiles.some(profile => profile.renderer !== 'weapp')) { throw new Error('The native matrix only accepts native Registry profiles.') }
+const profiles = targets.length ? targets.map(getRegistryProfile) : Object.values(registryProfiles).filter(isWevuProfile)
+if (profiles.some(profile => !isWevuProfile(profile))) { throw new Error('The native matrix only accepts Wevu Registry profiles.') }
 const failures = []
 for (const profile of profiles) {
   console.log(`\n=== ${profile.id}: compiler=${profile.compilerPlatform}, host=${profile.host} ===`)

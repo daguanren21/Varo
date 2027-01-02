@@ -76,7 +76,10 @@ describe('preview message file picker', () => {
     expect(fail).not.toHaveBeenCalled()
     files.forEach((file, index) => expect(createObjectURL).toHaveBeenNthCalledWith(index + 1, file))
     expect(revokeObjectURL).not.toHaveBeenCalled()
+    expect(picker.ownsImageUrl('blob:preview-1')).toBe(true)
+    expect(picker.ownsImageUrl('blob:preview-2')).toBe(false)
     picker.dispose()
+    expect(picker.ownsImageUrl('blob:preview-1')).toBe(false)
     expect(revokeObjectURL.mock.calls).toEqual([['blob:preview-0'], ['blob:preview-1'], ['blob:preview-2']])
   })
 

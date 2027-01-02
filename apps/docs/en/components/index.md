@@ -6,8 +6,8 @@ outline: false
 
 # Components
 
-Select a component to view its H5 interactive demo, native source, platform support evidence, usage, and API. Native tabs do not run live Vue mini programs, and previews of compiled components do not replace device validation.
+Filter source availability by H5, Wevu, or WeChat React, then select a component for usage and API details. The experimental `weapp-react` profile targets WeChat mini programs, not React DOM.
 
-Installation is allowed only when the component and all its dependencies admit the selected profile in their manifests. All six additional profiles are experimental. See [support boundaries](/en/guide/installation#install-profiles-and-support-boundaries).
+Installation requires the selected profile throughout the dependency graph. Compiled previews do not replace device validation. See [support boundaries](/en/guide/installation#install-profiles-and-support-boundaries).
 
 <ComponentCatalog locale="en" />

@@ -1,0 +1,47 @@
+.varo-region-picker__panel {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.varo-region-picker__header,
+.varo-region-picker__shortcuts,
+.varo-region-picker__breadcrumbs,
+.varo-region-picker__chevron {
+  flex-shrink: 0;
+}
+
+.varo-region-picker__options {
+  box-sizing: border-box;
+  min-height: min(220px, 32vh);
+}
+
+.varo-region-picker .varo-region-picker__cancel,
+.varo-region-picker .varo-region-picker__confirm,
+.varo-region-picker .varo-region-picker__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-region-picker .varo-region-picker__confirm,
+.varo-region-picker .varo-region-picker__breadcrumb.varo-active-true,
+.varo-region-picker .varo-region-picker__option.varo-selected-true {
+  color: var(--varo-ui-primary-text);
+}
+
+.varo-region-picker .varo-region-picker__confirm.varo-disabled-true,
+.varo-region-picker .varo-region-picker__option.varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+}
+
+.varo-region-picker button::after {
+  border: 0;
+}
+
+.varo-region-picker .varo-region-picker__shortcuts button:disabled {
+  color: var(--varo-ui-text-disabled);
+  background: var(--varo-ui-surface);
+}

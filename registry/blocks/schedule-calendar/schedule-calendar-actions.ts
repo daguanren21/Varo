@@ -48,7 +48,7 @@ export function scheduleConfigurationError(props: ScheduleCalendarProps): string
   if ((props.disabledDates ?? []).some(date => !isCalendarDate(date))) { return 'Schedule configuration rejected: invalid disabled date.' }
   const ids = new Set<string>()
   for (const event of props.events) {
-    if (!event.id || ids.has(event.id) || !event.label.trim() || !isCalendarDate(event.date)) { return 'Schedule configuration rejected: events need unique IDs, labels and valid ISO dates.' }
+    if (!event.id?.trim() || ids.has(event.id) || !event.label.trim() || !isCalendarDate(event.date)) { return 'Schedule configuration rejected: events need unique IDs, labels and valid ISO dates.' }
     ids.add(event.id)
   }
   return ''
@@ -65,8 +65,11 @@ export function scheduleDates(props: ScheduleCalendarProps): string[] {
 export function canSelectDate(props: ScheduleCalendarProps, date: string): boolean {
   return isCalendarDate(date) && date >= props.minDate && date <= props.maxDate && !(props.disabledDates ?? []).includes(date)
 }
+export function isScheduleEventAvailable(props: ScheduleCalendarProps, event: ScheduleEvent): boolean {
+  return event.available === true && !event.disabled && !event.busy && canSelectDate(props, event.date)
+}
 export function canChooseEvent(props: ScheduleCalendarProps, id: string): boolean {
+  if (props.loading || props.busy || props.disabled || id === props.selectedEventId || scheduleConfigurationError(props)) { return false }
   const event = props.events.find(item => item.id === id)
-  return !!event && event.available && !event.disabled && !event.busy && canSelectDate(props, event.date)
-    && scheduleDates(props).includes(event.date) && id !== props.selectedEventId
+  return !!event && isScheduleEventAvailable(props, event) && scheduleDates(props).includes(event.date)
 }

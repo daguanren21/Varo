@@ -1,0 +1,23 @@
+{
+  "name": "address-edit",
+  "type": "component",
+  "title": "VAddressEdit",
+  "description": "Controlled WeChat React delivery address editor with required fields, default address selection and explicit save, cancel and delete actions.",
+  "docs": "/components/address-edit",
+  "exportName": "VAddressEdit",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/input", "components/textarea", "components/checkbox", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/address-edit/react.tsx", "to": "src/components/ui/address-edit.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/address-edit/react.css", "to": "src/styles/varo-address-edit.css" }
+      ]
+    }
+  }
+}

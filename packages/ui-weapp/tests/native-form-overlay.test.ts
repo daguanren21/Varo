@@ -278,6 +278,24 @@ describe('native form and overlay accepted transitions', () => {
     expect(wrapper.findAll('.varo-input-otp__cell').map(cell => cell.text())).toEqual(['0', '1', '2', '3'])
   })
 
+  it('renders native OTP characters without splitting surrogate pairs', async () => {
+    const onComplete = vi.fn()
+    const wrapper = mount(VInputOtp, { props: { value: nativeUnset, length: 2, pattern: '[^-]', onComplete } })
+    const input = wrapper.get('input')
+    await input.trigger('input', { detail: { value: '𝟙' } })
+    expect(onComplete).not.toHaveBeenCalled()
+    const paste = '𝟙---𝟚'
+    const limit = Number(input.attributes('maxlength'))
+    expect(limit === -1 || limit >= paste.length).toBe(true)
+    await input.trigger('input', { detail: { value: paste } })
+    expect(input.element.value).toBe('𝟙𝟚')
+    expect(wrapper.findAll('.varo-input-otp__cell').map(cell => cell.text())).toEqual(['𝟙', '𝟚'])
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith('𝟙𝟚')
+    await input.trigger('input', { detail: { value: '' } })
+    expect(input.element.value).toBe('')
+    wrapper.unmount()
+  })
+
   it('interleaves native OTP separators between masked cells only', async () => {
     const wrapper = mount(VInputOtp, {
       props: {

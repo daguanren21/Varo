@@ -1,0 +1,31 @@
+{
+  "name": "date-time-picker",
+  "type": "component",
+  "title": "VDateTimePicker",
+  "description": "WeChat React local date and time picker with inclusive minute bounds, ordered range endpoints and explicit confirmation.",
+  "docs": "/components/date-time-picker",
+  "exportName": "VDateTimePicker",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "components/calendar", "components/picker", "components/time-field"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/date-time-picker/react.tsx",
+          "to": "src/components/ui/date-time-picker.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/date-time-picker/react.css",
+          "to": "src/styles/varo-date-time-picker.css"
+        }
+      ]
+    }
+  }
+}

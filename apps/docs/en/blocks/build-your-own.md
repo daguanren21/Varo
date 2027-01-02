@@ -1,10 +1,76 @@
 # Build Your Own Block
 
-Combine Base Kit components into a business block you can maintain locally, install through the CLI or contribute to Varo. The anonymized filter below is an **H5 Vue example** with no real APIs, credentials, private URLs or internal ticket IDs. Native use requires a Wevu SFC, native nodes and component JSON; changing the manifest target alone is insufficient.
+Combine Base Kit components into a business block you can maintain locally, install through the CLI or contribute to Varo. The anonymized filter below is an **H5 Vue example** with no real APIs, credentials, private URLs or internal ticket IDs.
+
+WeChat mini programs need their own implementation. Use a Wevu SFC, native nodes and component JSON for `weapp`, or TSX function components and Hooks for `weapp-react`. See [Product List and host plugin setup](/en/components/product-card#product-list). Changing the manifest target alone does not convert source.
 
 ## Installable Blocks
 
 <MiniProgramBlocksGallery locale="en" />
+
+## React on WeChat: Login Form {#login-form-react}
+
+`LoginForm` is an editable function component built with Hooks, not an export of `@varo-ui/react`. This page handles a local submit event only. It never verifies a password, contacts a service, logs input or persists it. Use only the fictional number `00000000000` and the sample text `demo`. Do not enter real information.
+
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react blocks/login-form utils/react-page
+```
+
+Follow the [Login Form setup](/en/guide/installation#weapp-react-login) to enable dynamic rendering and load styles. Native password masking and keyboard confirmation require `varoReactHosts()` imported from `./src/lib/varo-react-weapp-vite.ts` and registered once in the build configuration. The form and feedback share a fragment at the page root, so the default depth of 4 includes even the raw text (`#text`).
+
+Save this as `src/pages/login/view.tsx`:
+
+```tsx
+import { Text } from '@weapp-vite/react'
+import { useState } from 'react'
+import { LoginForm } from '../../components/blocks/login-form'
+
+const demoPhone = '00000000000'
+
+export function LoginDemo() {
+  const [status, setStatus] = useState<'idle' | 'retry' | 'help' | 'on' | 'off'>('idle')
+
+  return (
+    <>
+      <LoginForm
+        title="Login demo"
+        description="Use only the fictional number provided and the text demo. Do not enter real information."
+        initialPhone={demoPhone}
+        initialRemember={false}
+        submitText="Run demo"
+        error={status === 'retry' ? 'Restore the 11 zeros, enter demo again and retry.' : ''}
+        onSubmit={({ phone, remember }) => {
+          if (phone !== demoPhone) {
+            setStatus('retry')
+            return
+          }
+          setStatus(remember ? 'on' : 'off')
+        }}
+        onForgotPassword={() => setStatus('help')}
+      />
+      {status === 'help' && <Text>No recovery needed. Enter demo again.</Text>}
+      {status === 'on' && <Text>Demo complete: Remember me is on.</Text>}
+      {status === 'off' && <Text>Demo complete: Remember me is off.</Text>}
+    </>
+  )
+}
+```
+
+Register the [page entry](/en/guide/installation#weapp-react-page) in `src/pages/login/index.ts`. Keep `index.json` alongside it (`{}` is enough) and add `pages/login/index` to the application's `pages` list.
+
+```ts
+import { createReactPage } from '../../lib/varo-react-page'
+import { LoginDemo } from './view'
+
+Page(createReactPage(LoginDemo))
+```
+
+`src/components/blocks/login-form.tsx` exports `LoginForm` and the types `LoginFormProps` and `LoginCredentials` by name. All props are optional:
+
+- `initialPhone` defaults to `''` and `initialRemember` to `true`. Explicit `false` is respected. The form reads both only on mount. Change the React `key` to remount for a new identity. Ordinary rerenders preserve the draft.
+- The form controls two [VInput](/en/components/input#weapp-react) fields and a 记住我 (Remember me) `VSwitch`. The phone is text, trimmed only in the submitted value. `type="password"` masks the display but preserves every space. Submission requires `onSubmit`, a nonblank phone and a password other than the empty string.
+- Tapping the submit `VButton` or confirming in the current password field calls `onSubmit` with a fresh `LoginCredentials` object: `{ phone: string, password: string, remember: boolean }`. The 忘记密码？ (Forgot password?) button appears only with `onForgotPassword` and calls it without arguments. Both submission and recovery clear the password and discard queued input from the old password field, keeping the phone and switch. Internal `tap`, `input` and `change` events do not bubble out.
+- `disabled` or `loading` locks editing, the switch, submission and recovery. The page controls `loading` and `error`. On failure, show a message without input values, unlock the form and let the user re-enter the sample text to retry. Customize copy and appearance with `title`, `description`, `submitText` (default 登录) and `className`.
 
 ## 1. Understand the layers
 
@@ -234,7 +300,9 @@ Key fields:
 - `docs`: documentation route
 - `platforms`: explicit admission of additional profiles; the item and every transitive dependency must admit the profile, otherwise installation fails before writes without falling back to `weapp`
 
-Install profiles are `h5`, `weapp`, `alipay`, `tt`, `xhs`, `donut-android`, `donut-ios`, and `donut-ohos`. The last six remain experimental; see [support boundaries](/en/guide/installation#install-profiles-and-support-boundaries). Admission requires a target implementation and validation evidence. Native SFC consumers must load all installed `src/styles/*.css` globally, foundation first, following [Wevu Registry](/en/guide/shadcn-mode). Do not import global CSS locally.
+`h5` and `weapp` are stable. All other profiles, including `weapp-react`, are experimental; see [support boundaries](/en/guide/installation#install-profiles-and-support-boundaries). Admission requires a target implementation and validation evidence. Declare `weapp-react` in `platforms` and supply its source and dependencies in `variants.react`. It does not inherit the Wevu implementation.
+
+Wevu SFC consumers must load all installed `src/styles/*.css` globally, foundation first, following [Wevu Registry](/en/guide/shadcn-mode). Do not import global CSS locally.
 
 ## 8. Add bilingual documentation
 
@@ -314,7 +382,7 @@ The payload uses `registry:file`, inline `content`, and explicit `~/src/...` des
 
 Exports require valid UTF-8 contents; non-UTF-8 bytes fail explicitly instead of being silently replaced. `add` still copies binary assets byte-for-byte. Installation and export both reject destinations where a file is also another file's parent directory, including case-insensitive conflicts.
 
-Export each exact profile separately. `meta.varo.target` preserves the selected profile while files are selected by its renderer. External installers do not enforce the runtime or convert Vue to Wevu; consumers must separately install matching dependencies and the complete style setup. Programmatic CLI consumers must use `await resolveRegistryItems(...)`: both local and remote resolution return a Promise. Native compilation proves compiler/artifact behavior, not device or Donut host capability.
+Export each exact profile separately. `meta.varo.target` preserves the selected profile, and its source mappings determine which files are included. External installers do not enforce the runtime or convert frameworks; consumers must separately install matching dependencies and the complete style setup. Programmatic CLI consumers must use `await resolveRegistryItems(...)`: both local and remote resolution return a Promise. Native compilation proves compiler/artifact behavior, not device or Donut host capability.
 
 ## 10. Contribute to Varo
 
@@ -333,13 +401,13 @@ A contribution usually includes source, `registry.json`, tests, and bilingual do
 
 ## Troubleshooting
 
-| Symptom                           | Fix                                                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Missing dependency install        | Check `registryDependencies` spelling such as `components/select`                                                   |
-| Destination conflict              | Review the `to` path; default is no-clobber, force only when explicit                                               |
-| Hard to reuse                     | Move remote data/auth/analytics into a business wrapper                                                             |
-| Breaks on mini-program            | Provide real Wevu SFCs and native dependencies; check profile admission and global styles, not just the target name |
-| Unit tests pass but install fails | Reproduce with packed CLI + temp fixture; verify file mappings                                                      |
+| Symptom                           | Fix                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Missing dependency install        | Check `registryDependencies` spelling such as `components/select`                               |
+| Destination conflict              | Review the `to` path; default is no-clobber, force only when explicit                           |
+| Hard to reuse                     | Move remote data/auth/analytics into a business wrapper                                         |
+| Breaks on mini-program            | Provide Wevu SFCs or React TSX for the profile; check admission, dependencies and global styles |
+| Unit tests pass but install fails | Reproduce with packed CLI + temp fixture; verify file mappings                                  |
 
 ## Install existing blocks
 

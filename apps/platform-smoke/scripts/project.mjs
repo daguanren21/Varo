@@ -9,12 +9,16 @@ export const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const repoRoot = resolve(appRoot, '../..')
 export const fixtureItems = ['button', 'input', 'input-otp', 'form', 'checkbox', 'switch', 'drawer', 'card']
 
+export function isWevuProfile(profile) {
+  return profile.renderer === 'weapp' && !('variant' in profile)
+}
+
 export function getProject(target) {
-  if (!isRegistryTarget(target) || getRegistryProfile(target).renderer !== 'weapp') {
-    const targets = Object.values(registryProfiles).filter(profile => profile.renderer === 'weapp')
-    throw new Error(`Select one native Registry profile: ${targets.map(profile => profile.id).join(', ')}`)
+  const profile = isRegistryTarget(target) ? getRegistryProfile(target) : undefined
+  if (!profile || !isWevuProfile(profile)) {
+    const targets = Object.values(registryProfiles).filter(isWevuProfile)
+    throw new Error(`Select one Wevu Registry profile: ${targets.map(profile => profile.id).join(', ')}`)
   }
-  const profile = getRegistryProfile(target)
   const platform = getMiniProgramPlatformDescriptor(profile.compilerPlatform)
   const consumerRoot = resolve(appRoot, '.generated', profile.id)
   const ideRoot = resolve(consumerRoot, 'dist', profile.compilerPlatform)

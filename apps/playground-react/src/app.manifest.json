@@ -1,0 +1,4 @@
+{
+  "pages": ["pages/index/index", "pages/saved/index"],
+  "window": { "navigationBarTitleText": "行前清单" }
+}

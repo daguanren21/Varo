@@ -1,0 +1,23 @@
+.varo-avatar,
+.varo-avatar-group__more {
+  box-sizing: border-box;
+}
+
+.varo-avatar {
+  position: relative;
+}
+
+.varo-avatar__image {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.varo-avatar-group {
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}

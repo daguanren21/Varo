@@ -1,0 +1,44 @@
+.varo-dialog__content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 88vh;
+  padding: 20px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  box-shadow: var(--varo-ui-shadow-md);
+}
+
+.varo-dialog .varo-dialog__trigger,
+.varo-dialog .varo-dialog__close {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: var(--varo-ui-button-height-md);
+  padding: 0 16px;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--varo-ui-text);
+  background: var(--varo-ui-fill-light);
+  border: 0;
+  border-radius: var(--varo-ui-button-radius);
+}
+
+.varo-dialog .varo-dialog__trigger {
+  color: var(--varo-ui-primary-foreground);
+  background: var(--varo-ui-primary);
+}
+
+.varo-dialog__trigger::after {
+  border: 0;
+}
+
+.varo-dialog__trigger:disabled,
+.varo-dialog__close:disabled {
+  opacity: 0.5;
+}

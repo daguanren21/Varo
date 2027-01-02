@@ -1,0 +1,12 @@
+.varo-swiper,
+.varo-swiper__item {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.varo-swiper__item {
+  height: 100%;
+}

@@ -38,7 +38,7 @@ Examples use H5 component names from `@varo-ui/h5`. Bind state and implement the
 
 ## Events and slots
 
-No component events. The default slot replaces the built-in artwork. Common names include `check`, `close`, `search`, `info`, `loading`, `star`, and `chevronRight`.
+No component events. The default slot replaces the built-in artwork. Common names include `cart`, `check`, `close`, `search`, `info`, and `chevronRight`.
 
 ## Behavior and platform notes
 

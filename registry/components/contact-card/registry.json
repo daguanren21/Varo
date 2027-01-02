@@ -1,0 +1,23 @@
+{
+  "name": "contact-card",
+  "type": "component",
+  "title": "VContactCard",
+  "description": "Controlled WeChat React contact summary with caller-provided display fields and an optional detail action.",
+  "docs": "/components/contact-card",
+  "exportName": "VContactCard",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/avatar", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/contact-card/react.tsx", "to": "src/components/ui/contact-card.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/contact-card/react.css", "to": "src/styles/varo-contact-card.css" }
+      ]
+    }
+  }
+}

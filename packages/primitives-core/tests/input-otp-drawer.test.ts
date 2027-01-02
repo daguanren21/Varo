@@ -18,7 +18,6 @@ describe('input otp primitive', () => {
     expect(otp.attrs.input).toMatchObject({
       autocomplete: 'one-time-code',
       inputmode: 'numeric',
-      maxlength: 4,
     })
 
     expect(otp.events.input('123b4')).toBe(true)
@@ -26,6 +25,42 @@ describe('input otp primitive', () => {
     expect(otp.state.complete.value).toBe(true)
     expect(otp.attrs.root['data-state']).toBe('complete')
     expect(onComplete).toHaveBeenCalledWith('1234')
+  })
+
+  it('counts code points for the active cell and completion without moving the pattern cursor', () => {
+    const onComplete = vi.fn()
+    const pattern = /\p{Nd}/gu
+    pattern.lastIndex = 2
+    const otp = useInputOtpRoot({ length: ref(2), pattern: ref(pattern), onComplete })
+    expect(otp.events.input('𝟙')).toBe(true)
+    expect(otp.state.activeIndex.value).toBe(1)
+    expect(otp.state.complete.value).toBe(false)
+    expect(onComplete).not.toHaveBeenCalled()
+    const full = '𝟙𝟚'
+    expect(otp.events.input('𝟙-𝟚3')).toBe(true)
+    expect(otp.state.value.value).toBe(full)
+    expect(otp.state.complete.value).toBe(true)
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith(full)
+    expect(pattern.lastIndex).toBe(2)
+  })
+
+  it('compares edits with the constrained snapshot without writing to controlled state', () => {
+    const value = ref('12345')
+    const length = ref(6)
+    const pattern = ref('[0-9]')
+    const onValueChange = vi.fn()
+    const onComplete = vi.fn()
+    const otp = useInputOtpRoot({ value, length, pattern, onValueChange, onComplete })
+    expect(otp.state.value.value).toBe('12345')
+    length.value = 4
+    expect(otp.state.value.value).toBe('1234')
+    expect(otp.events.input('1234')).toBe(false)
+    pattern.value = '[2-4]'
+    expect(otp.state.value.value).toBe('234')
+    expect(otp.events.input('12345')).toBe(false)
+    expect(value.value).toBe('12345')
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(onComplete).not.toHaveBeenCalled()
   })
 
   it('keeps controlled values owned by the caller and blocks readonly changes', () => {

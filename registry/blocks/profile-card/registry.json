@@ -4,6 +4,17 @@
   "title": "Profile Card",
   "description": "User identity card with avatar, status, statistics, edit action, and extension content.",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/avatar", "components/badge", "components/button"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/profile-card/react.tsx", "to": "src/components/blocks/profile-card.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "h5": ["vue"],

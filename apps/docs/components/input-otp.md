@@ -45,6 +45,8 @@ const code = ref('')
 | `invalid`        | `boolean`              | `false`               | 非法状态             |
 | `readonly`       | `boolean`              | `false`               | 只读状态             |
 
+`pattern` 按 Unicode 码点过滤，每个通过的码点占一格。输入框、单元格与完成事件使用同一份过滤后且不超过 `length` 的值。改变 `length` 或 `pattern` 不会改写父组件的受控值，也不会触发完成事件。
+
 ## Events
 
 | Event          | Payload                          | 描述              |

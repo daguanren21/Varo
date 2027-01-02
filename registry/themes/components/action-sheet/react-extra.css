@@ -1,0 +1,19 @@
+.varo-action-sheet__action::after,
+.varo-action-sheet__cancel::after {
+  border: 0;
+}
+
+.varo-action-sheet .varo-action-sheet__action,
+.varo-action-sheet .varo-action-sheet__cancel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.varo-action-sheet__action.varo-disabled-true {
+  opacity: 0.5;
+}

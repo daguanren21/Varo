@@ -1,0 +1,124 @@
+.varo-calendar-card {
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.varo-calendar-card__nav,
+.varo-calendar-card__day,
+.varo-calendar__cancel,
+.varo-calendar__confirm {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.varo-calendar-card__nav::after,
+.varo-calendar-card__day::after,
+.varo-calendar__cancel::after,
+.varo-calendar__confirm::after {
+  border: 0;
+}
+
+.varo-calendar-card .varo-calendar-card__nav {
+  position: relative;
+  max-width: 44px;
+  height: 44px;
+  overflow: hidden;
+  font-size: 0;
+}
+
+.varo-calendar-card__days {
+  gap: 2px 0;
+}
+
+.varo-calendar-card__day.varo-in-range {
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+  border-radius: 0;
+}
+
+.varo-calendar-card__selection {
+  font-size: 13px;
+  color: var(--varo-ui-text-regular);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.varo-calendar-card__nav::before {
+  --varo-calendar-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 6 6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  pointer-events: none;
+  content: '';
+  background: currentcolor;
+  mask: var(--varo-calendar-arrow) center / contain no-repeat;
+}
+
+.varo-calendar-card__prev-year::before,
+.varo-calendar-card__next-year::before {
+  --varo-calendar-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 6 6 6-6 6m8-12 6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.varo-calendar-card__prev-month::before,
+.varo-calendar-card__prev-year::before {
+  transform: rotate(180deg);
+}
+
+.varo-calendar-card__weekday {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--varo-ui-text-regular);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.varo-calendar-card .varo-calendar-card__day {
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: auto;
+  font-size: 14px;
+}
+
+.varo-calendar__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.varo-calendar .varo-calendar__cancel,
+.varo-calendar .varo-calendar__confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border: 0;
+  border-radius: 999px;
+}
+
+.varo-calendar__cancel {
+  color: var(--varo-ui-text-regular);
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-calendar-card .varo-disabled-true {
+  color: var(--varo-ui-text-disabled);
+  background: transparent;
+}
+
+.varo-calendar-card .varo-active-true.varo-disabled-true,
+.varo-calendar .varo-calendar__confirm.varo-disabled-true {
+  background: var(--varo-ui-surface-muted);
+}

@@ -4,6 +4,17 @@
   "title": "Retail Category",
   "description": "Retail category block with wrapping navigation, product grid, tags, prices, selection, and separate cart actions.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["utils/retail", "blocks/product-list", "components/button", "components/checkbox", "components/empty"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-category/react.tsx", "to": "src/components/blocks/retail-category.tsx" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "weapp": ["wevu"]

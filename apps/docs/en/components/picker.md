@@ -35,3 +35,19 @@ Changing or replacing column data preserves each enabled draft selection, includ
 Until the user selects an option, new column data uses the parent's `value` to determine the selection. Parent `value` changes, cancellation, and closing or reopening the picker restore that value using the current columns. Cancel remains available even when confirmation is disabled.
 
 Use `confirmDisabled` for constraints spanning several columns. For example, [TimeField](/en/components/time-field) validates the complete `HH:mm` before confirming, in addition to the individual options. Valid selections retain the existing event payloads.
+
+## WeChat Mini Program React
+
+Install `picker` for `weapp-react` to get both `VPicker` and the embedded `VPickerView`. Import from `@varo-ui/react` or the installed `src/components/ui/picker` and load [global styles](/en/guide/installation#weapp-react).
+
+```tsx
+import { VPickerView } from '@varo-ui/react'
+
+export function Guests() {
+  return <VPickerView columns={[{ label: 'One', value: 1 }, { label: 'Two', value: 2 }]} defaultValue={1} />
+}
+```
+
+- Both take `columns`, `value` / `defaultValue`, `disabled`, `id`, `className` and `style`. A single column uses a string or number. Multiple columns use an ordered array. An unavailable value displays the first enabled choice in that column. Disabled and repeated taps emit nothing.
+- `VPickerView` is always visible with no toolbar. `onDraftChange({ value, option, columnIndex? })` reports a tap, including `undefined` for unavailable columns. When every column is valid, it immediately calls `onChange(value)`. Controlled views display the parent's value.
+- `VPicker` uses `visible` / `defaultVisible` and stages edits. Confirm calls `onChange(value)` only for a changed value, then `onConfirm({ value, option })`. Cancel calls `onCancel` and drops the draft. Both request `onVisibleChange(false)`. For one confirmation across tabs see [PickerGroup](/en/components/picker-group).

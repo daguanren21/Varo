@@ -1,5 +1,30 @@
 {
   "name": "signature",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/signature/react.tsx",
+          "to": "src/components/ui/signature.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/signature/signature-history.ts",
+          "to": "src/components/ui/signature-history.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/signature/react.css",
+          "to": "src/styles/varo-signature.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VSignature",
   "description": "Controlled signature pad with normalized strokes, undo/redo history, H5 pointer input, and native mini-program canvas input.",

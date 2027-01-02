@@ -1,0 +1,31 @@
+{
+  "name": "network-bar",
+  "type": "component",
+  "title": "VNetworkBar",
+  "description": "WeChat React offline notice with an optional action and a short recovery message, driven by visible-page network status.",
+  "docs": "/components/network-bar",
+  "exportName": "VNetworkBar",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-page", "utils/react-config", "components/notice-bar"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/network-bar/react.tsx",
+          "to": "src/components/ui/network-bar.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/network-bar/react.css",
+          "to": "src/styles/varo-network-bar.css"
+        }
+      ]
+    }
+  }
+}

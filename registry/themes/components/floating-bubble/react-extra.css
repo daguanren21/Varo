@@ -1,0 +1,14 @@
+.varo-drag.varo-floating-bubble {
+  position: fixed;
+  z-index: 30;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--varo-ui-primary-foreground);
+  text-align: center;
+  background: var(--varo-ui-primary);
+  border-radius: 50%;
+  box-shadow: var(--varo-ui-shadow-md);
+}

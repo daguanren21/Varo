@@ -2,13 +2,31 @@
 import type { ScheduleCalendarProps, ScheduleIntent } from './schedule-calendar-actions'
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
-import { canChooseEvent, canSelectDate, scheduleConfigurationError, scheduleDates, shiftCalendarDate } from './schedule-calendar-actions'
+import { canChooseEvent, canSelectDate, isScheduleEventAvailable, scheduleConfigurationError, scheduleDates, shiftCalendarDate } from './schedule-calendar-actions'
 
 const props = withDefaults(defineProps<ScheduleCalendarProps>(), { minDate: '', maxDate: '', viewDate: '', selectedDate: '', mode: 'day', events: () => [], disabledDates: () => [], selectedEventId: '', title: 'Schedule', loading: false, busy: false, disabled: false, error: '' })
 const emit = defineEmits<{ intent: [intent: ScheduleIntent] }>()
 const configurationError = computed(() => scheduleConfigurationError(props))
 const blocked = computed(() => props.loading || props.busy || props.disabled || !!configurationError.value)
-const days = computed(() => configurationError.value ? [] : scheduleDates(props).map(date => ({ date, selected: date === props.selectedDate, locked: blocked.value || date === props.selectedDate || !canSelectDate(props, date), label: `Choose date ${date}`, events: props.events.filter(event => event.date === date).map(event => ({ ...event, chooseLabel: `Choose ${event.label}`, selected: event.id === props.selectedEventId, locked: blocked.value || !canChooseEvent(props, event.id), availability: event.busy ? 'Pending' : event.available ? 'Available' : 'Unavailable' })) })))
+const days = computed(() => configurationError.value
+  ? []
+  : scheduleDates(props).map(date => ({
+      date,
+      selected: date === props.selectedDate,
+      locked: blocked.value || date === props.selectedDate || !canSelectDate(props, date),
+      label: `Choose date ${date}`,
+      events: props.events.filter(event => event.date === date).map((event) => {
+        const available = isScheduleEventAvailable(props, event)
+        const selected = event.id === props.selectedEventId
+        return {
+          ...event,
+          chooseLabel: `Choose ${event.label}`,
+          selected,
+          locked: blocked.value || selected || !available,
+          availability: event.busy ? 'Pending' : available ? 'Available' : 'Unavailable',
+        }
+      }),
+    })))
 const selectedUnavailable = computed(() => !configurationError.value && !canSelectDate(props, props.selectedDate))
 const previousDisabled = computed(() => blocked.value || props.viewDate === props.minDate)
 const nextDisabled = computed(() => blocked.value || props.viewDate === props.maxDate)

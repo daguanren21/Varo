@@ -1,5 +1,25 @@
 {
   "name": "safe-area",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/safe-area/react.tsx",
+          "to": "src/components/ui/safe-area.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/safe-area/react.css",
+          "to": "src/styles/varo-safe-area.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VSafeArea",
   "description": "Safe-area inset container for full-screen and bottom-action mobile layouts.",

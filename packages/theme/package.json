@@ -64,10 +64,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --dir . --passWithNoTests"
   },
-  "dependencies": {
+  "peerDependencies": {
     "vue": "^3.5.46"
   },
+  "peerDependenciesMeta": {
+    "vue": { "optional": true }
+  },
   "devDependencies": {
-    "vite": "8.4.5"
+    "vite": "8.4.5",
+    "vue": "^3.5.46"
   }
 }

@@ -57,6 +57,22 @@ async function fixture() {
 }
 
 describe('Registry tool filesystem boundary', () => {
+  it('lists and reads a React variant without advertising a default Wevu implementation', async () => {
+    const { tools, block, manifest } = await fixture()
+    const from = 'registry/blocks/sample/react.tsx'
+    const source = 'export const Sample = () => <View />\n'
+    writeFileSync(join(block, 'react.tsx'), source)
+    writeFileSync(join(block, 'registry.json'), JSON.stringify({
+      ...manifest,
+      platforms: ['weapp-react'],
+      variants: { react: { registryDependencies: [], files: [{ target: 'weapp', from, to: 'src/blocks/sample.tsx' }] } },
+    }))
+    const result = await tools.list(listSchema.parse({ target: 'weapp-react' }))
+    expect(result.blocks.map(item => item.id)).toEqual(['blocks/sample'])
+    expect((await tools.list(listSchema.parse({ target: 'weapp' }))).blocks).toEqual([])
+    expect((await tools.source({ name: 'blocks/sample', target: 'weapp-react', file: from })).content).toBe(source)
+  })
+
   it('derives catalog, profile filters, dependency sources and CLI conflicts from real files', async () => {
     const { root, tools } = await fixture()
     const catalog = await tools.list(listSchema.parse({ limit: 1 }))

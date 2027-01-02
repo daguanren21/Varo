@@ -2,15 +2,12 @@
 import type { OperationActionIntent, OperationRecord } from './mobile-operations-actions'
 import { computed } from 'wevu'
 import VButton from '../../../components/ui/v-button.vue'
-import { canRequestOperation } from './mobile-operations-actions'
+import { canRequestOperation, operationActions } from './mobile-operations-actions'
 
 defineOptions({ properties: { item: { type: null, value: null } } })
 const props = withDefaults(defineProps<{ item: OperationRecord | null, disabled?: boolean }>(), { item: null, disabled: false })
 const emit = defineEmits<{ action: [intent: OperationActionIntent], close: [] }>()
-const actions = computed(() => (props.item?.actions ?? []).map((grant) => {
-  const intent: OperationActionIntent = { type: 'action', id: props.item!.id, revision: props.item!.revision, actionId: grant.id, kind: grant.kind }
-  return { ...grant, intent, locked: !canRequestOperation(props.item ?? undefined, intent, props.disabled) }
-}))
+const actions = computed(() => props.item?.canView === true ? operationActions(props.item, props.disabled) : [])
 function request(intent: OperationActionIntent) {
   if (canRequestOperation(props.item ?? undefined, intent, props.disabled)) { emit('action', intent) }
 }
@@ -21,11 +18,11 @@ function request(intent: OperationActionIntent) {
     <view class="flex flex-wrap items-start justify-between gap-2">
       <text class="block break-words text-lg font-semibold">
         Record details
-      </text><VButton variant="ghost" @click="emit('close')">
+      </text><VButton variant="ghost" aria-label="Close details" @click="emit('close')">
         Close details
       </VButton>
     </view>
-    <view v-if="item" class="grid min-w-0 gap-3">
+    <view v-if="item && item.canView === true" class="grid min-w-0 gap-3">
       <text class="block break-words font-semibold">
         {{ item.title }}
       </text>
@@ -51,8 +48,8 @@ function request(intent: OperationActionIntent) {
         {{ item.error }}
       </text>
       <view class="grid gap-3">
-        <view v-for="action in actions" :key="action.id" class="grid gap-1">
-          <VButton variant="outline" :disabled="action.locked" @click="request(action.intent)">
+        <view v-for="action in actions" :key="action.key" class="grid gap-1">
+          <VButton variant="outline" :aria-label="action.label" :disabled="action.locked" @click="request(action.intent)">
             {{ action.label }}
           </VButton><text v-if="action.reason" class="block break-words text-xs text-[var(--varo-ui-text-regular)]">
             {{ action.reason }}

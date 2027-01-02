@@ -2,14 +2,11 @@
 import type { OperationActionIntent, OperationRecord } from './mobile-operations-actions'
 import { computed } from 'vue'
 import { VButton } from '../ui/button'
-import { canRequestOperation } from './mobile-operations-actions'
+import { canRequestOperation, operationActions } from './mobile-operations-actions'
 
 const props = withDefaults(defineProps<{ item: OperationRecord | null, disabled?: boolean }>(), { item: null, disabled: false })
 const emit = defineEmits<{ action: [intent: OperationActionIntent], close: [] }>()
-const actions = computed(() => (props.item?.actions ?? []).map((grant) => {
-  const intent: OperationActionIntent = { type: 'action', id: props.item!.id, revision: props.item!.revision, actionId: grant.id, kind: grant.kind }
-  return { ...grant, intent, locked: !canRequestOperation(props.item ?? undefined, intent, props.disabled) }
-}))
+const actions = computed(() => props.item?.canView === true ? operationActions(props.item, props.disabled) : [])
 function request(intent: OperationActionIntent) {
   if (canRequestOperation(props.item ?? undefined, intent, props.disabled)) { emit('action', intent) }
 }
@@ -24,7 +21,7 @@ function request(intent: OperationActionIntent) {
         Close details
       </VButton>
     </div>
-    <template v-if="item">
+    <template v-if="item && item.canView === true">
       <h4 class="m-0 break-words font-semibold">
         {{ item.title }}
       </h4>
@@ -50,7 +47,7 @@ function request(intent: OperationActionIntent) {
         {{ item.error }}
       </p>
       <div class="grid gap-3">
-        <div v-for="action in actions" :key="action.id" class="grid gap-1">
+        <div v-for="action in actions" :key="action.key" class="grid gap-1">
           <VButton variant="outline" :disabled="action.locked" @click="request(action.intent)">
             {{ action.label }}
           </VButton><p v-if="action.reason" class="m-0 break-words text-xs text-[var(--varo-ui-text-regular)]">

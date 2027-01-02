@@ -4,6 +4,38 @@
   "title": "Product List",
   "description": "Responsive product list with reusable item rows, empty state, inventory, pricing, selection, and cart actions.",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "components/button",
+        "components/cell",
+        "components/empty",
+        "components/product-card",
+        "components/space",
+        "components/tag"
+      ],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/blocks/product-list/react.tsx",
+          "to": "src/components/blocks/product-list.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/blocks/product-list/product-list-item.react.tsx",
+          "to": "src/components/blocks/product-list-item.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/blocks/product-list/product-list.types.ts",
+          "to": "src/components/blocks/product-list.types.ts"
+        }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": {
     "h5": ["vue"],

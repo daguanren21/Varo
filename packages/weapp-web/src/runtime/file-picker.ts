@@ -1,5 +1,6 @@
 export interface PreviewFilePicker {
   chooseMessageFile: (options: unknown) => void
+  ownsImageUrl: (url: string) => boolean
   dispose: () => void
 }
 
@@ -17,7 +18,7 @@ function callback(options: Record<string, unknown> | undefined, name: string, va
 }
 
 export function createPreviewFilePicker(): PreviewFilePicker {
-  const objectUrls = new Set<string>()
+  const objectUrls = new Map<string, PreviewFile['type']>()
   let pending: (() => void) | undefined
   let disposed = false
 
@@ -34,6 +35,7 @@ export function createPreviewFilePicker(): PreviewFilePicker {
   }
 
   return {
+    ownsImageUrl: url => objectUrls.get(url) === 'image',
     chooseMessageFile(value) {
       if (disposed) { return }
       const options = value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -105,7 +107,7 @@ export function createPreviewFilePicker(): PreviewFilePicker {
               throw new Error('selected file does not match extension')
             }
             const path = URL.createObjectURL(file)
-            objectUrls.add(path)
+            objectUrls.set(path, fileType)
             tempFiles.push({
               path,
               name: file.name,
@@ -141,7 +143,7 @@ export function createPreviewFilePicker(): PreviewFilePicker {
       if (disposed) { return }
       disposed = true
       pending?.()
-      for (const url of objectUrls) { URL.revokeObjectURL(url) }
+      for (const url of objectUrls.keys()) { URL.revokeObjectURL(url) }
       objectUrls.clear()
     },
   }

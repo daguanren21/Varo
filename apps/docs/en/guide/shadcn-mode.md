@@ -1,6 +1,75 @@
-# Wevu Registry Mode
+# Build your own library with the Registry
 
-The CLI copies native Wevu source for the selected profile into your project. Import and edit it from `src/components/ui/*`. See [Installation](/en/guide/installation#install-profiles-and-support-boundaries) for profiles and experimental support limits.
+**Start with the CLI when you want to own the design and source.** Copy editable files into your app, as with shadcn. Choose your own names, APIs, tokens and release cycle. `@varo-ui/headless` supplies behavior without a required skin. If you prefer ready-made controls without maintaining a library, choose a [styled package](/en/guide/installation): `@varo-ui/h5` for Vue 3 H5, `@varo-ui/weapp` for Wevu, or `@varo-ui/react` for React on WeChat.
+
+## Start with one branded component {#ui-kit}
+
+Choose one command in an existing project. `templates/ui-kit` does not depend on a styled package or replace your project configuration. Install the `Dependencies` and `Dev dependencies` reported by the CLI. Include items sharing files in a single `add` command.
+
+```bash
+# React on WeChat: functions and Hooks with dynamic templates
+pnpm dlx @varo-ui/cli add --target weapp-react templates/ui-kit utils/react-page
+
+# Vue SFC syntax on WeChat: Wevu runtime, no Vue DOM
+pnpm dlx @varo-ui/cli add --target weapp templates/ui-kit
+
+# Vue 3 in the browser
+pnpm dlx @varo-ui/cli add --target h5 templates/ui-kit
+```
+
+- Edit `primary`, `quiet` and `disabled` in `src/components/ui/brand.styles.ts` with [weapp-stylex](https://stylex.weapp.dev/styles/). Keep `stylex.create` maps out of page data.
+- Use Tailwind for layout, spacing and sizing in `brand-button.tsx` or `v-brand-button.vue`. The `cn` helper merges `className` last, so `px-6` replaces the default `px-4`. Avoid assigning the same property in both systems.
+- `src/ui-kit.css` is the global utilities entry. If you already use Tailwind, merge it into the existing entry, preserving source scanning, rather than generating utilities twice. There is no full Varo stylesheet to import. `--force` replaces local changes rather than merging them.
+
+### WeChat: React and Wevu
+
+Both use [weapp-tailwindcss](https://github.com/weapp-vite/weapp-vite/blob/main/website/integration/tailwindcss.md) for utilities and [weapp-stylex](https://stylex.weapp.dev/wevu/) for atomic WXSS. Merge the following into your `weapp-vite` config, choosing `react` for your target. Append to existing plugin arrays. Both StyleX registrations must share one instance.
+
+```ts
+import { resolve } from 'node:path'
+import { createStylex } from 'weapp-stylex/weapp-vite'
+import { defineConfig } from 'weapp-vite/config'
+
+const react = true // Set to false for Wevu
+const sx = createStylex()
+export default defineConfig({
+  plugins: sx.vitePlugins,
+  weapp: {
+    srcRoot: 'src',
+    platform: 'weapp',
+    ...(react
+      ? { react: { renderMode: 'dynamic' as const, compiler: false as const } }
+      : { vue: { enable: true }, styles: [{ source: 'ui-kit.css', include: 'app.vue' }] }),
+    compilerPlugins: [sx.compilerPlugin],
+    tailwindcss: {
+      appType: 'weapp-vite',
+      cssEntries: [resolve(import.meta.dirname, 'src/ui-kit.css')],
+      cssOptions: { cssPreflight: false, rem2rpx: true, cssRemoveActivePseudoClass: true },
+      ignoreCallExpressionIdentifiers: ['cn'],
+    },
+  },
+})
+```
+
+**React:** add `@import './ui-kit.css';` to `src/app.css`. Follow the [page registration guide](/en/guide/installation#weapp-react-page) and use this `src/pages/index/view.tsx`. The button merges the `className` from `stylex.props()` with utilities and also binds `style`.
+
+<<< ../../../../scripts/consumer-fixtures/ui-kit/view.tsx
+
+**Wevu:** `weapp.styles` above loads the entry globally. Keep `apply-shared`, recalculate `stylex.attrs()` with `computed`, and bind both `class` and `style`. Use this `src/pages/index/index.vue`:
+
+<<< ../../../../scripts/consumer-fixtures/ui-kit/index.vue
+
+### Vue 3 H5
+
+Browsers do not need mini-program escaping or rpx conversion. Pair `@tailwindcss/vite` with Web output from `weapp-stylex/compiler`. Import `./ui-kit.css` in `src/main.ts`. Vite configuration and `src/App.vue`:
+
+<<< ../../../../scripts/consumer-fixtures/ui-kit/vite.config.mjs
+
+<<< ../../../../scripts/consumer-fixtures/ui-kit/App.vue
+
+### Grow the local component into a library
+
+Extend `brand.styles.ts` and the button's `tone` union together. Reuse the same rules in other controls and keep renderer files separate when distributing your sources. To edit an existing Varo skin rather than starting with your own brand, use the following standard Wevu component setup.
 
 ## One-Time Wevu Project Setup
 

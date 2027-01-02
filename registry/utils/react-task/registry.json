@@ -1,0 +1,19 @@
+{
+  "name": "react-task",
+  "type": "util",
+  "title": "React transport cleanup",
+  "description": "Isolate synchronous and asynchronous abort failures from local cancellation and component teardown.",
+  "docs": "/guide/installation#weapp-react-hooks",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "registryDependencies": [],
+      "files": [
+        { "target": "weapp", "from": "registry/utils/react-task/abort.ts", "to": "src/lib/varo-abort.ts" }
+      ]
+    }
+  }
+}

@@ -5,12 +5,25 @@
   "description": "Bounded ISO calendar-date day/week lists with controlled navigation, date and available-slot selection.",
   "docs": "/blocks/data-workspace#schedule-calendar",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/button", "utils/date-utils"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/schedule-calendar/react.tsx", "to": "src/components/blocks/schedule-calendar.tsx" },
+        { "target": "weapp", "from": "registry/blocks/schedule-calendar/schedule-calendar-actions.ts", "to": "src/components/blocks/schedule-calendar-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button", "utils/date-utils"],
   "files": [
     { "target": "h5", "from": "registry/blocks/schedule-calendar/h5.vue", "to": "src/components/blocks/schedule-calendar.vue" },
     { "target": "weapp", "from": "registry/blocks/schedule-calendar/weapp-vite.vue", "to": "src/components/blocks/schedule-calendar.vue" },
+    { "target": "weapp", "from": "registry/blocks/schedule-calendar/schedule-choice.weapp-vite.vue", "to": "src/components/blocks/schedule-choice.vue" },
     { "target": "h5", "from": "registry/blocks/schedule-calendar/schedule-calendar-actions.ts", "to": "src/components/blocks/schedule-calendar-actions.ts" },
     { "target": "weapp", "from": "registry/blocks/schedule-calendar/schedule-calendar-actions.ts", "to": "src/components/blocks/schedule-calendar-actions.ts" }
   ]

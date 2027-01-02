@@ -1,0 +1,23 @@
+{
+  "name": "statistic",
+  "type": "component",
+  "title": "VStatistic",
+  "description": "WeChat React statistic for a number or preformatted text with optional units, description, tone and loading state.",
+  "docs": "/components/statistic",
+  "exportName": "VStatistic",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/statistic/react.tsx", "to": "src/components/ui/statistic.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/statistic/react.css", "to": "src/styles/varo-statistic.css" }
+      ]
+    }
+  }
+}

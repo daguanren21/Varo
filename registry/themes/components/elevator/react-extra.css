@@ -1,0 +1,67 @@
+.varo-elevator {
+  display: flex;
+  align-items: center;
+}
+
+.varo-elevator__content {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+.varo-elevator__group {
+  background: transparent;
+  border: 0;
+}
+
+.varo-elevator__title,
+.varo-elevator .varo-elevator__item,
+.varo-elevator .varo-elevator__index {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0 12px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.varo-elevator__title {
+  line-height: 36px;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-surface-muted);
+}
+
+.varo-elevator .varo-elevator__item {
+  line-height: 43px;
+  background: var(--varo-ui-surface);
+  border-radius: 0;
+}
+
+.varo-elevator__item::after,
+.varo-elevator__index::after {
+  border: 0;
+}
+
+.varo-elevator__indexes {
+  display: block;
+  flex: none;
+  width: 36px;
+  padding: 0;
+  background: var(--varo-ui-surface);
+  border-radius: 16px;
+}
+
+.varo-elevator .varo-elevator__index {
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 32px;
+}

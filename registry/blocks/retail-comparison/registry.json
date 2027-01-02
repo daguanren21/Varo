@@ -4,6 +4,24 @@
   "title": "Retail Comparison",
   "description": "Up to three mobile products compared field by field, with visible overflow recovery and guarded intents.",
   "targets": ["weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [
+        "utils/retail",
+        "components/button",
+        "components/empty",
+        "components/price",
+        "components/space"
+      ],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/retail-comparison/react.tsx", "to": "src/components/blocks/retail-comparison.tsx" },
+        { "target": "weapp", "from": "registry/blocks/retail-comparison/retail-comparison.types.ts", "to": "src/components/blocks/retail-comparison.types.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "weapp": ["wevu"] },
   "registryDependencies": ["utils/retail", "components/button", "components/empty"],

@@ -6,6 +6,6 @@ export function canNavigateOnboarding(steps: OnboardingStep[], position: number,
   const step = steps[position]
   if (blocked || !Number.isInteger(position) || !step) { return false }
   if (action === 'back') { return position > 0 }
-  if (!step.canContinue) { return false }
+  if (step.canContinue !== true) { return false }
   return action === 'next' ? position < steps.length - 1 : position === steps.length - 1
 }

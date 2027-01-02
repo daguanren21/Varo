@@ -1,6 +1,6 @@
 # Map 小程序地图
 
-`VMap` 是微信小程序原生 `<map>` 的类型化 Wevu 封装，统一尺寸、地图能力和事件命名。该组件仅支持 `weapp` target；业务接口、位置权限和地图 Context 仍由页面负责。
+`VMap` 封装微信小程序原生 `<map>`，支持 Wevu（`weapp`）及[配置原生宿主插件的 React](../guide/installation.md#weapp-react-hosts)（`weapp-react`）。业务接口、位置权限和地图 Context 由页面负责。下方示例使用 Wevu。
 
 ## 演示
 

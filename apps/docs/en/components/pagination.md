@@ -4,6 +4,34 @@
 
 <PlatformTabsDemo example="pagination" locale="en" />
 
+## React on WeChat {#weapp-react}
+
+Load global styles as described in [React on WeChat](/en/guide/installation#weapp-react). `varo add --target weapp-react pagination` installs the component and hook. For just the logic, run `varo add --target weapp-react hooks/use-pagination` and import from `src/hooks/use-pagination`. With npm:
+
+```tsx
+import type { PaginationInstance } from '@varo-ui/react'
+import { VPagination } from '@varo-ui/react'
+import { Button } from '@weapp-vite/react'
+import { useRef, useState } from 'react'
+
+export function Results() {
+  const [page, setPage] = useState(1)
+  const pager = useRef<PaginationInstance>(null)
+  return (
+    <>
+      <VPagination ref={pager} pageCount={40} value={page} onChange={setPage} />
+      <Button disabled={page === 1} onTap={() => pager.current?.goTo(1)}>First page</Button>
+    </>
+  )
+}
+```
+
+For custom controls, import `usePagination` from `@varo-ui/react/hooks` and call `usePagination({ pageCount, defaultValue: 1 })`. It returns `page`, `pageCount`, `canPrev`, `canNext` and the same stable methods as the component ref: `prev()`, `next()` and `goTo(page)`. Pages start at 1.
+
+- The parent owns `value`, even when it falls outside the page range. Without `value`, `defaultValue` initializes the page once. A shrinking page count clamps the local page, or sets it to `0` when no pages are available. These adjustments do not call `onChange`.
+- The component and hook ignore navigation when `disabled` or `readOnly`, and skip current or invalid targets. `beforeChange(next, current)` can return a boolean or `Promise<boolean>`. Only approval calls `onChange(next)`. A `false` result, thrown error or rejected promise calls `onReject(next, error?)`.
+- The last accepted page stays visible while approval is pending. A newer valid request, a page count change, switching controlled mode or unmounting invalidates the pending request.
+
 ## Basic Usage
 
 ```vue

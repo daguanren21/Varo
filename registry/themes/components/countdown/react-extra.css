@@ -1,0 +1,4 @@
+.varo-countdown {
+  font-variant-numeric: tabular-nums;
+  color: var(--varo-ui-text);
+}

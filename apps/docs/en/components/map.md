@@ -1,6 +1,6 @@
 # Map
 
-`VMap` is a typed Wevu wrapper around the native WeChat mini-program `<map>`, with consistent sizing, map capabilities, and event names. It supports only the `weapp` target. Application code handles remote APIs, location permissions, and Map Context usage.
+`VMap` wraps WeChat's native `<map>` for Wevu (`weapp`) and [React with the native host plugin](../guide/installation.md#weapp-react-hosts) (`weapp-react`). Application code owns remote APIs, location permissions, and Map Context usage. The examples below use Wevu.
 
 ## Demo
 

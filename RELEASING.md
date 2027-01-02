@@ -13,7 +13,7 @@ The workspace scanner requires the explicit `@pnpm/logger` development peer beca
 
 ## Release policy
 
-- Six user-facing `@varo-ui/*` packages ship as one fixed version; internal implementation packages are bundled and remain private.
+- Seven user-facing `@varo-ui/*` packages ship as one fixed version; internal implementation packages are bundled and remain private.
 - Stable releases are prepared from `main`.
 - The initial `1.0.0` publish is authenticated locally because npm trusted publishing cannot be configured before the package pages exist.
 - After that bootstrap publish, `.github/workflows/release.yml` publishes through GitHub Actions OIDC without `NPM_TOKEN`. The release job requires the [CI workflow](.github/workflows/ci.yml) to pass on the same commit, including for manual and recovery runs.
@@ -103,6 +103,7 @@ Packages:
 - `@varo-ui/headless`
 - `@varo-ui/theme`
 - `@varo-ui/h5`
+- `@varo-ui/react` (requires first-publish setup before OIDC publishing)
 - `@varo-ui/weapp`
 
 Private bundled implementation packages:

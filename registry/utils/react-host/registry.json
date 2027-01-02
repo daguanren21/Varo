@@ -1,0 +1,30 @@
+{
+  "name": "react-host",
+  "type": "util",
+  "title": "React native hosts",
+  "description": "Typed WeChat host elements and the separate weapp-vite dynamic template plugin.",
+  "docs": "/guide/installation#weapp-react-hosts",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/node", "@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/react-host/varo-react-host.ts",
+          "to": "src/lib/varo-react-host.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/utils/react-host/varo-react-weapp-vite.ts",
+          "to": "src/lib/varo-react-weapp-vite.ts"
+        }
+      ]
+    }
+  }
+}

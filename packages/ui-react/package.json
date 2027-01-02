@@ -1,0 +1,83 @@
+{
+  "name": "@varo-ui/react",
+  "type": "module",
+  "version": "3.1.0",
+  "description": "Varo function components and Hooks for React mini programs built with weapp-vite.",
+  "license": "MIT",
+  "homepage": "https://varo.weapp.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daguanren21/Varo.git",
+    "directory": "packages/ui-react"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.mts",
+      "import": "./dist/components/*.mjs"
+    },
+    "./styles/*.css": "./src/styles/*.css",
+    "./hooks": {
+      "types": "./dist/hooks/index.d.mts",
+      "import": "./dist/hooks/index.mjs"
+    },
+    "./hooks/use-*": {
+      "types": "./dist/hooks/use-*.d.mts",
+      "import": "./dist/hooks/use-*.mjs"
+    },
+    "./primitives": {
+      "types": "./dist/primitives.d.mts",
+      "import": "./dist/primitives.mjs"
+    },
+    "./page": {
+      "types": "./dist/page.d.mts",
+      "import": "./dist/page.mjs"
+    },
+    "./weapp-vite": {
+      "types": "./dist/weapp-vite.d.mts",
+      "import": "./dist/weapp-vite.mjs"
+    },
+    "./style.css": "./src/style.css"
+  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "files": ["dist", "src/style.css", "src/styles", "varo-robot-operate-card"],
+  "scripts": {
+    "build": "tsdown",
+    "clean": "rimraf dist",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config ../../vitest.config.ts --dir ."
+  },
+  "peerDependencies": {
+    "@weapp-vite/react": "^0.6.2",
+    "react": "^19.3.0",
+    "react-reconciler": "0.34.0",
+    "weapp-vite": ">=7.15.0 <8"
+  },
+  "peerDependenciesMeta": {
+    "weapp-vite": { "optional": true }
+  },
+  "dependencies": {
+    "@varo-ui/headless": "workspace:*",
+    "@varo-ui/theme": "workspace:*",
+    "@weapp-tailwindcss/merge": "^2.2.7",
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@weapp-vite/react": "0.6.2",
+    "miniprogram-api-typings": "^5.3.2",
+    "react": "19.3.1",
+    "react-reconciler": "0.34.0",
+    "weapp-vite": "7.15.0"
+  }
+}

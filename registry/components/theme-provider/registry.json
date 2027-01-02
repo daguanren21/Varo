@@ -1,5 +1,30 @@
 {
   "name": "theme-provider",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/theme", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/theme-provider/react.tsx",
+          "to": "src/components/ui/theme-provider.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/theme-provider/react-style.ts",
+          "to": "src/components/ui/theme-provider-style.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/theme-provider/react.css",
+          "to": "src/styles/varo-theme-provider.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VThemeProvider",
   "description": "Reactive Weapp page provider that binds Varo theme tokens as inherited CSS variables.",

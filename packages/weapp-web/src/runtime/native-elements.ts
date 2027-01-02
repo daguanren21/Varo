@@ -1,5 +1,7 @@
 import type { MiniProgramEnv } from 'glass-easel-miniprogram-adapter'
+import type { NativeSwiper } from './native-swiper.ts'
 import * as glassEasel from 'glass-easel'
+import { attachNativeSwiper } from './native-swiper.ts'
 import { loadTencentMapApi, tencentMapDemoKey, tencentRasterTileUrl } from './tencent-map.ts'
 
 // glass-easel StyleSegmentIndex.TEMP_EXTRA; ambient const enums are unusable with verbatimModuleSyntax.
@@ -18,11 +20,14 @@ type NativeTag
     | 'button'
     | 'input'
     | 'textarea'
+    | 'slider'
     | 'label'
     | 'navigator'
     | 'canvas'
     | 'image'
     | 'scroll-view'
+    | 'swiper'
+    | 'swiper-item'
     | 'rich-text'
     | 'map'
     | 'wechat-robot-chat'
@@ -43,6 +48,11 @@ interface TextControlState extends ManagedState {
   isTextarea: boolean
   lastLineHeight: number
   composing: boolean
+}
+
+interface SliderState extends ManagedState {
+  control: HTMLInputElement
+  reading: HTMLElement
 }
 
 interface HoverState extends ManagedState {
@@ -148,6 +158,7 @@ interface RichTextBuildContext {
 type RichTextTag = 'br' | 'code' | 'del' | 'em' | 'ins' | 'mark' | 'span' | 'strong' | 'sub' | 'sup'
 
 const textControlStates = new WeakMap<NativeComponent, TextControlState>()
+const sliderStates = new WeakMap<NativeComponent, SliderState>()
 const buttonStates = new WeakMap<NativeComponent, ButtonState>()
 const formStates = new WeakMap<NativeComponent, FormState>()
 const hoverStates = new WeakMap<NativeComponent, HoverState>()
@@ -687,9 +698,12 @@ function syncInputType(state: TextControlState, options: NativeElementRegistrati
   return unavailable
 }
 
-function syncEnterKeyHint(component: NativeComponent, control: HTMLInputElement | HTMLTextAreaElement) {
+function syncEnterKeyHint({ component, control, isTextarea }: TextControlState) {
   const confirmType = stringProperty(component, 'confirmType')
-  if (
+  if (isTextarea && confirmType === 'return') {
+    control.enterKeyHint = 'enter'
+  }
+  else if (
     confirmType === 'enter'
     || confirmType === 'done'
     || confirmType === 'go'
@@ -735,12 +749,14 @@ function syncTextControlConfig(
   }
   else { control.removeAttribute('maxlength') }
 
-  syncEnterKeyHint(component, control)
+  syncEnterKeyHint(state)
   host.dataset.nativeAutoHeight = String(state.isTextarea && booleanProperty(component, 'autoHeight'))
   resizeTextarea(state)
 
   reportUnsupportedProperty(state, options, component, 'confirmHold', 'Keeping the keyboard open after confirm')
-  reportUnsupportedProperty(state, options, component, 'cursorSpacing', 'WeChat cursor-spacing')
+  if (numberProperty(component, 'cursorSpacing', Number.NaN) !== 0) {
+    reportUnsupportedProperty(state, options, component, 'cursorSpacing', 'WeChat cursor-spacing')
+  }
   reportUnsupportedProperty(state, options, component, 'holdKeyboard', 'WeChat hold-keyboard')
   reportUnsupportedProperty(state, options, component, 'nickNameReview', 'WeChat nickname review')
   reportUnsupportedProperty(state, options, component, 'placeholderClass', 'WeChat placeholder-class')
@@ -872,11 +888,7 @@ function attachTextControl(
   addDomListener(state, control, 'focus', (event) => {
     event.stopImmediatePropagation()
     if (!isTextControlStateCurrent(state)) { return }
-    const detail = selectionDetail(control)
-    triggerTextControlEvent(state, 'focus', {
-      height: host.getBoundingClientRect().height,
-      value: detail.value,
-    }, event)
+    triggerTextControlEvent(state, 'focus', { value: control.value }, event)
   }, true)
   addDomListener(state, control, 'blur', (event) => {
     event.stopImmediatePropagation()
@@ -885,9 +897,11 @@ function attachTextControl(
   }, true)
   addDomListener(state, control, 'keydown', (event) => {
     if (!isTextControlStateCurrent(state) || !(event instanceof KeyboardEvent) || event.key !== 'Enter') { return }
-    if (state.isTextarea && event.shiftKey) { return }
-    const confirmType = stringProperty(component, 'confirmType')
-    if (state.isTextarea && !confirmType) { return }
+    if (event.isComposing || state.composing || control.disabled || control.readOnly) { return }
+    if (state.isTextarea) {
+      const confirmType = stringProperty(component, 'confirmType')
+      if (event.shiftKey || !confirmType || confirmType === 'return') { return }
+    }
     event.preventDefault()
     triggerTextControlEvent(state, 'confirm', { value: control.value }, event)
     if (booleanProperty(component, 'autoBlur')) { control.blur() }
@@ -1701,8 +1715,10 @@ function attachScroll(component: NativeComponent, options: NativeElementRegistra
   addDomListener(state, host, 'pointermove', (event) => {
     const pointer = event as PointerEvent
     if (state.refreshPointerId !== pointer.pointerId || state.refreshStartY === undefined) { return }
+    // A descendant such as a horizontal swiper may already own this gesture.
     if (
-      !booleanProperty(component, 'refresherEnabled')
+      event.defaultPrevented
+      || !booleanProperty(component, 'refresherEnabled')
       || booleanProperty(component, 'refresherTriggered')
       || host.scrollTop > 0
     ) {
@@ -1721,7 +1737,7 @@ function attachScroll(component: NativeComponent, options: NativeElementRegistra
     state.refreshDistance = Math.min(delta * 0.5, threshold * 1.5)
     host.dataset.nativeRefresherDistance = String(Math.round(state.refreshDistance))
     host.dataset.nativeRefresherState = state.refreshDistance >= threshold ? 'ready' : 'pulling'
-  }, true)
+  })
   addDomListener(state, host, 'pointerup', event => releaseScrollRefresh(state, event), true)
   addDomListener(state, host, 'pointercancel', event => cancelScrollRefresh(state, event), true)
   syncScrollConfig(state)
@@ -2285,6 +2301,73 @@ function registerTextControlDefinition(
     .general()
 }
 
+function registerSliderDefinition(
+  space: glassEasel.ComponentSpace,
+  template: glassEasel.template.ComponentTemplate,
+  options: NativeElementRegistrationOptions,
+) {
+  function sync(component: NativeComponent) {
+    const state = sliderStates.get(component)
+    if (!state) { return }
+    const { control, reading } = state
+    syncSemanticAttributes(component, control)
+    control.disabled = booleanProperty(component, 'disabled')
+    control.min = String(numberProperty(component, 'min'))
+    control.max = String(numberProperty(component, 'max', 100))
+    control.step = String(numberProperty(component, 'step', 1))
+    control.value = String(numberProperty(component, 'value'))
+    reading.hidden = !booleanProperty(component, 'showValue')
+    reading.textContent = control.value
+  }
+
+  return space
+    .define('slider')
+    .options({ ...componentOptions(), reflectToAttributes: false })
+    .definition({
+      properties: {
+        ...semanticProperties,
+        min: { type: Number, value: 0 },
+        max: { type: Number, value: 100 },
+        step: { type: Number, value: 1 },
+        value: { type: Number, value: 0 },
+        disabled: { type: Boolean, value: false },
+        showValue: { type: Boolean, value: false },
+      },
+      attached() {
+        const component = this.general()
+        const control = internalBackendElement(component)
+        const reading = component.getShadowRoot()?.getElementById('reading')?.getBackendElement()
+        if (!(control instanceof HTMLInputElement) || !(reading instanceof HTMLElement)) {
+          return reportBackendError(options, 'slider', 'input')
+        }
+        const state: SliderState = { control, reading, cleanups: [], reported: new Set() }
+        sliderStates.set(component, state)
+        sync(component)
+        for (const type of ['input', 'change']) {
+          addDomListener(state, control, type, (event) => {
+            event.stopImmediatePropagation()
+            if (control.disabled) { sync(component); return }
+            reading.textContent = control.value
+            component.triggerEvent(type === 'input' ? 'changing' : 'change', { value: control.valueAsNumber }, {
+              bubbles: false,
+              composed: false,
+              originalEvent: event,
+            })
+          }, true)
+        }
+      },
+      detached() {
+        const state = sliderStates.get(this.general())
+        if (state) { cleanState(state) }
+        sliderStates.delete(this.general())
+      },
+    })
+    .observer('**', function () { sync(this.general()) })
+    .template(template)
+    .registerComponent()
+    .general()
+}
+
 function registerLabelDefinition(
   space: glassEasel.ComponentSpace,
   template: glassEasel.template.ComponentTemplate,
@@ -2456,6 +2539,81 @@ function registerScrollDefinition(
     .general()
 }
 
+function registerSwiperDefinition(
+  space: glassEasel.ComponentSpace,
+  template: glassEasel.template.ComponentTemplate,
+  options: NativeElementRegistrationOptions,
+) {
+  const states = new WeakMap<NativeComponent, NativeSwiper>()
+
+  function config(component: NativeComponent, host: HTMLElement) {
+    syncSemanticAttributes(component, host)
+    return {
+      autoplay: booleanProperty(component, 'autoplay'),
+      circular: booleanProperty(component, 'circular'),
+      current: Math.trunc(numberProperty(component, 'current')),
+      duration: Math.max(0, numberProperty(component, 'duration', 500)),
+      indicatorDots: booleanProperty(component, 'indicatorDots'),
+      interval: Math.max(1, numberProperty(component, 'interval', 5000)),
+      vertical: booleanProperty(component, 'vertical'),
+    }
+  }
+
+  return space
+    .define('swiper')
+    .options(componentOptions())
+    .definition({
+      properties: {
+        ...semanticProperties,
+        autoplay: { type: Boolean, value: false },
+        circular: { type: Boolean, value: false },
+        current: { type: Number, value: 0 },
+        duration: { type: Number, value: 500 },
+        indicatorDots: { type: Boolean, value: false },
+        interval: { type: Number, value: 5000 },
+        vertical: { type: Boolean, value: false },
+      },
+      attached() {
+        const component = this.general()
+        const host = hostElement(component, 'swiper', options)
+        const track = internalBackendElement(component)
+        const dots = component.getShadowRoot()?.getElementById('dots')?.getBackendElement()
+        if (!host || !(track instanceof HTMLElement) || !(dots instanceof HTMLElement)) {
+          return reportBackendError(options, 'swiper', 'track and indicators')
+        }
+        states.set(component, attachNativeSwiper(component, host, track, dots, config(component, host)))
+      },
+      detached() {
+        const component = this.general()
+        states.get(component)?.detach()
+        states.delete(component)
+      },
+    })
+    .observer('**', function () {
+      const component = this.general()
+      const state = states.get(component)
+      if (state) { state.update(config(component, state.host)) }
+    })
+    .template(template)
+    .registerComponent()
+    .general()
+}
+
+function registerSwiperItemDefinition(space: glassEasel.ComponentSpace, template: glassEasel.template.ComponentTemplate) {
+  return space
+    .define('swiper-item')
+    .options(componentOptions())
+    .definition({
+      properties: {
+        ...semanticProperties,
+        itemId: { type: String, value: '' },
+      },
+    })
+    .template(template)
+    .registerComponent()
+    .general()
+}
+
 function registerRichTextDefinition(
   space: glassEasel.ComponentSpace,
   template: glassEasel.template.ComponentTemplate,
@@ -2579,11 +2737,14 @@ export function registerNativeElements(
     'button': registerButtonDefinition(space, templateFor(templates, 'button'), options),
     'input': registerTextControlDefinition(space, 'input', templateFor(templates, 'input'), options),
     'textarea': registerTextControlDefinition(space, 'textarea', templateFor(templates, 'textarea'), options),
+    'slider': registerSliderDefinition(space, templateFor(templates, 'slider'), options),
     'label': registerLabelDefinition(space, templateFor(templates, 'label'), options),
     'navigator': registerNavigatorDefinition(space, templateFor(templates, 'navigator'), options),
     'canvas': registerCanvasDefinition(space, templateFor(templates, 'canvas'), options),
     'image': registerImageDefinition(space, templateFor(templates, 'image'), options),
     'scroll-view': registerScrollDefinition(space, templateFor(templates, 'scroll-view'), options),
+    'swiper': registerSwiperDefinition(space, templateFor(templates, 'swiper'), options),
+    'swiper-item': registerSwiperItemDefinition(space, templateFor(templates, 'swiper-item')),
     'rich-text': registerRichTextDefinition(space, templateFor(templates, 'rich-text'), options),
     'map': registerMapDefinition(space, templateFor(templates, 'map'), options),
     'wechat-robot-chat': registerRobotChatDefinition(space, templateFor(templates, 'wechat-robot-chat'), options),

@@ -1,6 +1,25 @@
 {
   "name": "button",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/button/react.tsx",
+          "to": "src/components/ui/button.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/button/react.css",
+          "to": "src/styles/varo-button.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VButton",
   "description": "Mobile action control with solid, outline, ghost, and text variants, sizes, loading, disabled, icon, and block states.",

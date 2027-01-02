@@ -1,6 +1,6 @@
 # 移动运营工作台
 
-可编辑的移动工作台，适用于 CRM、AI Ops、Dev Ops、Agents、Analytics 和 Files。H5 使用 Vue，微信原生使用 Wevu。应用提供记录、字段、文案和权限，并处理业务决策；Block 不按领域标题选择业务 API。
+可编辑的移动工作台，适用于 CRM、AI Ops、Dev Ops、Agents、Analytics 和 Files。H5 使用 Vue，微信小程序可选 Wevu 或 [React](#mobile-operations-react)。应用提供记录、字段、文案和权限，并处理业务决策；Block 不按领域标题选择业务 API。
 
 ## 安装与职责
 
@@ -9,15 +9,13 @@ pnpm dlx @varo-ui/cli add --target h5 blocks/mobile-operations
 pnpm dlx @varo-ui/cli add --target weapp blocks/mobile-operations
 ```
 
-Manifest 仅准入稳定的 `h5` / `weapp`，实验原生平台需要单独准入。直接依赖为 Button、Input，以及它们声明的工具和样式依赖。CLI 报告 npm 依赖后，需要由应用另外安装。
+以上两条命令分别用于稳定的 `h5` 和 `weapp`，按目标选一条。实验性 `weapp-react` 请用[下方命令](#mobile-operations-react)。CLI 一并安装 `VButton`、`VInput` 和所需的工具与样式源码；请另行安装 CLI 列出的 npm 依赖。
 
-安装产物：
+从安装目录 `src/components/blocks/` 导入，不直接引用仓库 Registry：
 
-- `src/components/blocks/mobile-operations.vue`：受控筛选、有界列表、分页。
-- `src/components/blocks/mobile-operations-detail.vue`：详情字段与显式授权的操作，由工作台组合。
-- `src/components/blocks/mobile-operations-actions.ts`：跨目标纯类型、常量和当前记录守卫。
-
-从安装目录导入组件，不直接导入仓库 Registry。原生通过 `weapp.styles` 全局加载样式，不在组件局部 WXSS 导入全局 CSS 或使用 H5 renderer。两端各自渲染，没有共用渲染运行时。
+- H5 和 Wevu：`mobile-operations.vue` 组合 `mobile-operations-detail.vue`。Wevu 通过 `weapp.styles` 全局加载样式，不在组件局部 WXSS 中导入全局 CSS。
+- React：`mobile-operations.tsx` 具名导出 `MobileOperations`，已包含详情。
+- 三个目标共用 `mobile-operations-actions.ts` 中的类型、常量与纯校验函数，各自渲染。
 
 ## 完全受控的分页契约
 
@@ -38,7 +36,7 @@ Manifest 仅准入稳定的 `h5` / `weapp`，实验原生平台需要单独准�
 
 接受筛选时，同时提供新筛选、第 1 页数据和总数。示例在领域、筛选或分页变化时关闭详情；应用可采用其他策略，但 `selectedId` 必须属于当前页。记录消失或失去 `canView` 后显示不可用提示，仍可关闭，不自动改选其他记录。
 
-原生宿主 property metadata 将必需集合初始化为空数组，并为 `filters` 提供字段完整的空对象，避免父绑定前访问 null。应用仍需解析外部数据并传入完整、类型正确的属性。
+Wevu 的宿主 property metadata 将必需集合初始化为空数组，并为 `filters` 提供字段完整的空对象，避免父绑定前访问 null。应用仍需解析外部数据并传入完整、类型正确的属性。
 
 ## 记录与操作类型
 
@@ -72,11 +70,13 @@ interface OperationAction {
 
 ID 必须稳定。记录内容或授权变化时，递增非负整数 `revision`。字段值是应用提供的显示文本，单位与来源也由应用说明。未提供的指标不会显示为 0。长标题、摘要、字段与详情自然换行，不依赖 hover 获取完整内容。
 
-`allowed` 控制 UI 操作许可，不能替代鉴权。`completed` 阻止重复操作；禁用时仍显示 `reason`。记录缺失、禁用、忙碌、无查看许可或 revision 过期，以及操作缺失、未获许可、禁用或已完成时，均不能发出有效变更。激活时从**当前 props**重查记录与操作，核对捕获的 revision、操作 ID 和种类，防止旧对象绕过新授权。选择详情也检查 ID 和 revision。Block 不提前报告业务成功。
+只有 `canView === true` 才能查看详情，只有 `allowed === true` 才能请求对应操作。缺失授权不代表允许；没有操作时传 `actions: []`。不要把无权读取的数据下发给客户端。`completed` 阻止重复操作；禁用时仍可用 `reason` 说明原因。
+
+选择和操作都根据**当前页**重查记录 ID 和 `revision`。记录缺失、禁用、忙碌、失去查看权或版本过期时，旧请求无效。操作还必须属于当前选中的记录，匹配操作 ID 和种类，并且未禁用、未完成。UI 许可不替代业务鉴权，Block 不提前报告成功。
 
 ## 单一类型化事件
 
-两端均通过 `intent(OperationsIntent)` 发送**一个对象**：
+H5 和 Wevu 的 `@intent`、React 的 `onIntent` 都接收**一个对象**：
 
 ```ts
 type OperationsIntent
@@ -93,11 +93,13 @@ type OperationsIntent
     }
 ```
 
-相同筛选、当前页、当前选择、不可用选项和页码越界均不产生接受事件。加载、忙碌、禁用、错误、旧选择状态仍可关闭详情。记录级 `error` 用于应用拒绝原因，不会阻止仍有许可的修正操作；不可恢复错误应由应用收回相应操作许可。
+相同筛选、当前页、当前选择、不可用选项和页码越界不会触发变更。工作台的 `loading`、`busy`、`disabled` 或非空 `error` 会锁定筛选、分页、选择和操作。即使被锁定、配置有误或所选记录已失效，仍可请求 `close`；应用将 `selectedId` 设为 `''`。记录级 `busy` 只锁定该记录。记录级 `error` 可说明业务拒绝原因，不阻止仍获许可的修正操作；不可恢复时应收回相应许可。
 
-应用可复用 `canViewOperation`、`canRequestOperation`、`operationFilterChanged`、`operationsPageError` 纯函数。收到事件后重读权威记录，检查授权和业务规则；异步操作在 await 后、提交前再次检查，处理期间传入 busy。服务端必须独立执行安全检查。
+应用可用 `operationsIntentAllowed(props, intent)` 校验当前 `MobileOperationsProps` 下的请求，也可单独复用 `canViewOperation`、`canRequestOperation`、`operationFilterChanged` 和 `operationsPageError`。`canViewOperation` 返回布尔值；记录不存在、未授权或暂时锁定时都返回 `false`，不能据此判断记录是否存在。
 
-两端组合形式相同：
+收到请求后重读权威记录，检查授权和业务规则。异步处理期间设置 `busy`，在 `await` 后、提交前再次检查版本和授权。服务端必须独立鉴权。
+
+H5 和 Wevu 的绑定方式：
 
 ```vue
 <MobileOperations
@@ -114,9 +116,114 @@ type OperationsIntent
 
 `open` / `download` 只携带记录、操作标识及 revision，不提供 URL 字段、浏览器链接、自动下载、文件选择器或权限弹窗。应用宿主适配器解析获准文件句柄或 URL，报告实际处理中、成功或失败状态；未配置时说明缺少适配器，不能显示下载成功。
 
-## 六个完整本地场景
+## 微信小程序 React {#mobile-operations-react}
 
-集成入口：H5 `/?demo=operations`；原生 `/blocks-lab/operations/index`。示例持有 18 条内存记录，使用每页 2 条展示边界，重载后重置，不连接生产服务。
+```bash
+pnpm dlx @varo-ui/cli add --target weapp-react blocks/mobile-operations utils/react-page
+```
+
+按[工作台接入说明](/guide/installation#weapp-react-operations)启用动态渲染、安装依赖并加载全局样式。`MobileOperations` 只提供可编辑源码，不从 `@varo-ui/react` 导入。内置宿主支持这里用到的 `VInput` 和 `VButton`；直接放在页面根部时，默认[模板深度 4](/guide/installation#weapp-react-depth)（含原始文本 `#text`）即可，无需宿主插件。
+
+组件接受 `MobileOperationsProps & { onIntent?: (intent: OperationsIntent) => void }`。不处理请求就不会改变受控值。以下页面用 `useReducer` 在最新状态上检查请求，自己筛选和分页，只把当前页交给工作台。保存为 `src/pages/mobile-operations/view.tsx`：
+
+```tsx
+import type { MobileOperationsProps, OperationRecord, OperationsIntent } from '../../components/blocks/mobile-operations-actions'
+import { useReducer } from 'react'
+import { MobileOperations } from '../../components/blocks/mobile-operations'
+import { operationsIntentAllowed } from '../../components/blocks/mobile-operations-actions'
+
+const pageSize = 2
+const statuses = [
+  { id: '', label: '全部状态' },
+  { id: 'pending', label: '待审核' },
+  { id: 'approved', label: '已批准' },
+  { id: 'rejected', label: '已拒绝' },
+]
+const categories = [{ id: '', label: '全部类别' }, { id: 'gear', label: '装备' }, { id: 'food', label: '食品' }]
+const initial = {
+  filters: { search: '', status: '', category: '' },
+  page: 1,
+  selectedId: '',
+  records: [
+    { id: 'R-01', title: '帆布包', category: 'gear' },
+    { id: 'R-02', title: '坚果包', category: 'food' },
+    { id: 'R-03', title: '晴雨伞', category: 'gear' },
+  ].map<OperationRecord>(item => ({
+    ...item,
+    revision: 0,
+    canView: true,
+    status: 'pending',
+    statusLabel: '待审核',
+    summary: item.id,
+    detail: `申请补货：${item.title}`,
+    fields: [],
+    actions: [
+      { id: 'yes', kind: 'approve', label: '批准', allowed: true },
+      { id: 'no', kind: 'reject', label: '拒绝', allowed: true },
+    ],
+  })),
+}
+
+function pageProps({ records, filters, page, selectedId }: typeof initial): MobileOperationsProps {
+  const { status, category, search } = filters
+  const rows = records.filter(row => (!status || row.status === status)
+    && (!category || row.category === category)
+    && (row.title.includes(search) || row.summary.includes(search)))
+  const start = (page - 1) * pageSize
+  return {
+    filters,
+    statuses,
+    categories,
+    page,
+    pageSize,
+    selectedId,
+    items: rows.slice(start, start + pageSize),
+    total: rows.length,
+  }
+}
+
+function decide(state: typeof initial, intent: OperationsIntent) {
+  if (!operationsIntentAllowed(pageProps(state), intent)) { return state }
+  switch (intent.type) {
+    case 'filter': return { ...state, filters: intent.filters, page: 1, selectedId: '' }
+    case 'page': return { ...state, page: intent.page, selectedId: '' }
+    case 'select': return { ...state, selectedId: intent.id }
+    case 'close': return { ...state, selectedId: '' }
+  }
+  if (intent.kind !== 'approve' && intent.kind !== 'reject') { return state }
+  const approved = intent.kind === 'approve'
+  const records = state.records.map(row => row.id !== intent.id
+    ? row
+    : {
+        ...row,
+        revision: row.revision + 1,
+        status: approved ? 'approved' : 'rejected',
+        statusLabel: approved ? '已批准' : '已拒绝',
+        actions: row.actions.map(action => ({ ...action, allowed: false, completed: action.id === intent.actionId })),
+      })
+  return state.filters.status ? { ...state, records, page: 1, selectedId: '' } : { ...state, records }
+}
+
+export function MobileOperationsDemo() {
+  const [state, dispatch] = useReducer(decide, initial)
+  return <MobileOperations {...pageProps(state)} onIntent={dispatch} />
+}
+```
+
+按[页面入口](/guide/installation#weapp-react-page)在 `src/pages/mobile-operations/index.ts` 注册。同目录保留 `index.json`（可为 `{}`），在应用的 `pages` 中加入 `pages/mobile-operations/index`。
+
+```ts
+import { createReactPage } from '../../lib/varo-react-page'
+import { MobileOperationsDemo } from './view'
+
+Page(createReactPage(MobileOperationsDemo))
+```
+
+翻到第 2 页，查看「晴雨伞」，关闭再打开，点「批准」。列表与详情都变为「已批准」，版本从 0 增至 1，不能再批准或拒绝。选择「已批准」「装备」，搜索 `R-03`，第 1 页只剩这一条。若在「待审核」下做决定，记录会移出结果，页面回到第 1 页并关闭详情。示例只更新内存；另一种用法见[发货工作台](/guide/installation#weapp-react-operations)。
+
+## H5 与 Wevu 的六个本地场景
+
+集成入口：H5 `/?demo=operations`；Wevu `/blocks-lab/operations/index`。示例持有 18 条内存记录，使用每页 2 条展示边界，重载后重置，不连接生产服务。
 
 | 领域      | 特有字段与真实本地任务                                                                       | 应用拒绝与修正                                                                            |
 | --------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -133,7 +240,7 @@ type OperationsIntent
 
 ## 验证入口与目标差异
 
-配套用例：
+以上 H5 与 Wevu 场景的配套用例：
 
 - `apps/e2e/tests/h5/operations.e2e.ts`
 - `apps/e2e/tests/weapp-native/operations.e2e.ts`

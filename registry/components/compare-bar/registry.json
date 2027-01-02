@@ -1,0 +1,23 @@
+{
+  "name": "compare-bar",
+  "type": "component",
+  "title": "VCompareBar",
+  "description": "Controlled WeChat React comparison tray with removable selections, ordered action snapshots and count limits.",
+  "docs": "/components/compare-bar",
+  "exportName": "VCompareBar",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "components/button", "components/icon"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/compare-bar/react.tsx", "to": "src/components/ui/compare-bar.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/compare-bar/react.css", "to": "src/styles/varo-compare-bar.css" }
+      ]
+    }
+  }
+}

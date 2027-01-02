@@ -64,7 +64,7 @@ export default defineConfig({
     await cp(weappPreviewDir, join(outDir, 'weapp-preview'), { recursive: true })
   },
   markdown: {
-    languages: ['bash', 'css', 'json', 'ts', 'vue'],
+    languages: ['bash', 'css', 'json', 'ts', 'tsx', 'vue'],
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: docsAsset('/brand-assets/varo-symbol.svg') }],
@@ -201,7 +201,7 @@ export default defineConfig({
             text: '开始使用',
             items: [
               { text: '安装指南', link: '/guide/installation' },
-              { text: 'Wevu Registry', link: '/guide/shadcn-mode' },
+              { text: '自建组件库 · Registry', link: '/guide/shadcn-mode' },
               { text: '零售工程接入', link: '/guide/retail-starter' },
               { text: '主题配置', link: '/guide/theme' },
               { text: '色彩系统', link: '/guide/colors' },
@@ -448,7 +448,7 @@ export default defineConfig({
             text: 'Getting Started',
             items: [
               { text: 'Installation', link: '/en/guide/installation' },
-              { text: 'Wevu Registry', link: '/en/guide/shadcn-mode' },
+              { text: 'Build your own UI kit', link: '/en/guide/shadcn-mode' },
               { text: 'Retail Starter integration', link: '/en/guide/retail-starter' },
               { text: 'Theme', link: '/en/guide/theme' },
               { text: 'Color System', link: '/en/guide/colors' },

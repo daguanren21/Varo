@@ -1,0 +1,23 @@
+{
+  "name": "timeline",
+  "type": "component",
+  "title": "VTimeline",
+  "description": "Ordered WeChat React timeline with visible statuses, optional selection and independent custom actions.",
+  "docs": "/components/timeline",
+  "exportName": "VTimeline",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/timeline/react.tsx", "to": "src/components/ui/timeline.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/timeline/react.css", "to": "src/styles/varo-timeline.css" }
+      ]
+    }
+  }
+}

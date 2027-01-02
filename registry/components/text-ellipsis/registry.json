@@ -1,0 +1,31 @@
+{
+  "name": "text-ellipsis",
+  "type": "component",
+  "title": "VTextEllipsis",
+  "description": "WeChat React multiline text clamp with the full source text and a native disclosure button.",
+  "docs": "/components/text-ellipsis",
+  "exportName": "VTextEllipsis",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/text-ellipsis/react.tsx",
+          "to": "src/components/ui/text-ellipsis.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/text-ellipsis/react.css",
+          "to": "src/styles/varo-text-ellipsis.css"
+        }
+      ]
+    }
+  }
+}

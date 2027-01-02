@@ -1,0 +1,25 @@
+{
+  "name": "react-page",
+  "type": "util",
+  "title": "React page lifecycle",
+  "description": "Register a React function component as a WeChat page and observe route, lifecycle, window, keyboard, connectivity and native scroll events.",
+  "docs": "/guide/installation#weapp-react-page",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/react-page/varo-react-page.ts",
+          "to": "src/lib/varo-react-page.ts"
+        }
+      ]
+    }
+  }
+}

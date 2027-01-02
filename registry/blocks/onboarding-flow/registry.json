@@ -5,6 +5,18 @@
   "description": "Controlled bounded onboarding with back, next, finish and close intents.",
   "docs": "/blocks/application-blocks#onboarding-flow",
   "targets": ["h5", "weapp"],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["components/wizard"],
+      "files": [
+        { "target": "weapp", "from": "registry/blocks/onboarding-flow/react.tsx", "to": "src/components/blocks/onboarding-flow.tsx" },
+        { "target": "weapp", "from": "registry/blocks/onboarding-flow/onboarding-flow-actions.ts", "to": "src/components/blocks/onboarding-flow-actions.ts" }
+      ]
+    }
+  },
   "dependencies": [],
   "targetDependencies": { "h5": ["vue"], "weapp": ["wevu"] },
   "registryDependencies": ["components/button"],

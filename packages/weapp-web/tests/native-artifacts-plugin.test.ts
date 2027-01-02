@@ -64,6 +64,30 @@ describe('native artifact plugin', () => {
     expect(code).not.toMatch(/import __nativeAsset\d+ from .*?\.wxss/)
   })
 
+  it('inherits the app reach-bottom distance only on pages and preserves a zero override', async () => {
+    nativeRoot = await mkdtemp(join(tmpdir(), 'varo-weapp-web-'))
+    await writeMiniProgram(nativeRoot)
+    await writeFile(join(nativeRoot, 'app.json'), JSON.stringify({
+      pages: ['pages/index/index', 'pages/index/next'],
+      window: { onReachBottomDistance: 96 },
+    }))
+    await writeFile(join(nativeRoot, 'pages/index/next.json'), JSON.stringify({ onReachBottomDistance: 0 }))
+    await writeFile(join(nativeRoot, 'pages/index/next.js'), 'Page({})')
+    await writeFile(join(nativeRoot, 'pages/index/next.wxml'), '<view />')
+    const pages = { first: 'pages/index/index', next: 'pages/index/next' }
+    server = await createServer({
+      configFile: false,
+      root: nativeRoot,
+      plugins: [nativeArtifactsPlugin({ nativeBuildRoot: nativeRoot, pages })],
+      server: { middlewareMode: true },
+      logLevel: 'silent',
+    })
+    const { default: bundle } = await server.ssrLoadModule('virtual:varo-native-artifacts')
+    expect(bundle.components[pages.first].config.onReachBottomDistance).toBe(96)
+    expect(bundle.components[pages.next].config.onReachBottomDistance).toBe(0)
+    expect(bundle.components.__weapp_vite_app_shell.config.onReachBottomDistance).toBeUndefined()
+  })
+
   it('preserves filename data while bundling existing JavaScript asset candidates', async () => {
     nativeRoot = await mkdtemp(join(tmpdir(), 'varo-weapp-web-'))
     await writeMiniProgram(nativeRoot)

@@ -89,6 +89,10 @@ const visible = ref(false)
 | `default`   | Popup content                                               |
 | `closeIcon` | Custom close icon content that replaces the default `VIcon` |
 
+## WeChat React {#weapp-react}
+
+Control `VPopup` with `visible` or initialize it with `defaultVisible`. `PopupInstance` methods `open()`, `close()` and `toggle()` follow the same [approval rules](/en/guide/installation#weapp-react-change-guard) as taps. An approved close emits `onVisibleChange(false)` before `onClose()`. Prop updates emit neither event. `destroyOnClose` defaults to `true`; setting it to `false` keeps child state and subscriptions mounted while hidden.
+
 ::: info Primitives
 `PopupRoot` uses `usePopupRoot` to manage visibility, overlay clicks, and closing with `Escape`. UI packages expose the components with Varo styling.
 :::

@@ -31,6 +31,23 @@ accordion.api.toggle('details')
 
 This example connects an H5 application's reactivity. In native applications, import `computed` and `shallowRef` from `wevu` instead. Framework imports stay in the adapter or application. The shared `ReactiveRuntime`, `Ref`, and `MaybeRef` types are defined in `packages/shared` and re-exported by headless, so consumers can use them without importing private workspace packages.
 
+## Checkbox group selection
+
+Use `createCheckboxGroupSelection` to derive an immutable selection snapshot from current items and selected values. Recreate it when either input changes. Only commit returned arrays; `undefined` means no change or a rejected operation.
+
+```ts
+import { createCheckboxGroupSelection } from '@varo-ui/headless'
+
+const group = createCheckboxGroupSelection({
+  items: [{ value: 'a' }, { value: 'b', disabled: true }],
+  value: ['b', 'previous-page'],
+  max: 3
+})
+const next = group.toggleAll(true) // ['b', 'previous-page', 'a']
+```
+
+`toggle(value)`, `toggleAll(checked)` and `reverse()` preserve locked and off-page values. Limits count the full selection. The snapshot's `checked` and `indeterminate` describe only editable items on this page.
+
 ## Renderer migration
 
 - H5 render primitives and DOM behavior belong to `@varo-ui/h5/primitives`. The former headless `useBodyScrollLock` export has moved there; migrate its H5 callers rather than importing DOM functionality into neutral code.

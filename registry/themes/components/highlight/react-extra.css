@@ -1,0 +1,11 @@
+.varo-highlight {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.varo-highlight__mark {
+  font-weight: 650;
+  color: var(--varo-ui-primary-text);
+  background: var(--varo-ui-primary-soft);
+  border-radius: 3px;
+}

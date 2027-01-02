@@ -1,0 +1,26 @@
+.varo-list .varo-list__more,
+.varo-list .varo-list__retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 44px;
+  color: var(--varo-ui-primary-text);
+  background: transparent;
+  border: 0;
+}
+
+.varo-list__more::after,
+.varo-list__retry::after {
+  border: 0;
+}
+
+.varo-list__more:disabled,
+.varo-list__retry:disabled {
+  color: var(--varo-ui-text-disabled);
+}

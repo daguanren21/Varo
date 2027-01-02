@@ -1,5 +1,30 @@
 {
   "name": "time-field",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/picker"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/time-field/react.tsx",
+          "to": "src/components/ui/time-field.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/time-field/time-field-utils.ts",
+          "to": "src/components/ui/time-field-utils.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/time-field/react.css",
+          "to": "src/styles/varo-time-field.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VTimeField",
   "description": "Controlled HH:mm field with constrained hour/minute drafts, wrapping overnight ranges, clear, confirm and cancel.",

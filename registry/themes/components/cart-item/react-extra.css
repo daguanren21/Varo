@@ -1,0 +1,117 @@
+.varo-cart-item {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  row-gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--varo-ui-text);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--varo-ui-border-light);
+}
+
+.varo-cart-item__select .varo-checkbox__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.varo-cart-item .varo-cart-item__summary {
+  box-sizing: border-box;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+}
+
+.varo-cart-item__view::after {
+  border: 0;
+}
+
+.varo-cart-item__summary .varo-image {
+  flex: none;
+}
+
+.varo-cart-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.varo-cart-item__title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.varo-cart-item__description,
+.varo-cart-item__unit,
+.varo-cart-item__status {
+  font-size: 13px;
+  color: var(--varo-ui-text-regular);
+}
+
+.varo-cart-item__status {
+  color: var(--varo-ui-danger-text);
+}
+
+.varo-cart-item .varo-cart-item__remove,
+.varo-cart-item .varo-cart-item__correct {
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 6px;
+  white-space: normal;
+}
+
+.varo-cart-item .varo-button__label {
+  line-height: 1.4;
+}
+
+.varo-cart-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.varo-cart-item__total {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (min-width: 600px) {
+  .varo-cart-item {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 8px;
+  }
+
+  .varo-cart-item .varo-cart-item__summary {
+    flex: 1 1 160px;
+  }
+
+  .varo-cart-item__actions {
+    flex: 1 1 224px;
+    max-width: 300px;
+    margin-left: auto;
+  }
+}

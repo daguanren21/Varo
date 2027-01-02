@@ -1,5 +1,25 @@
 {
   "name": "popup",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "components/overlay"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/popup/react.tsx",
+          "to": "src/components/ui/popup.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/popup/react.css",
+          "to": "src/styles/varo-popup.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VPopup",
   "description": "Positioned overlay panel for sheets, drawers, and transient content.",

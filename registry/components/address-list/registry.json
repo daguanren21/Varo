@@ -1,0 +1,23 @@
+{
+  "name": "address-list",
+  "type": "component",
+  "title": "VAddressList",
+  "description": "Controlled WeChat React address list with independent selection, editing, addition and retry actions.",
+  "docs": "/components/address-list",
+  "exportName": "VAddressList",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/react-host", "components/address-card", "components/button", "components/empty"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/address-list/react.tsx", "to": "src/components/ui/address-list.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/address-list/react.css", "to": "src/styles/varo-address-list.css" }
+      ]
+    }
+  }
+}

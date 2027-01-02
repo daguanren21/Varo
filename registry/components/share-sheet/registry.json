@@ -1,0 +1,23 @@
+{
+  "name": "share-sheet",
+  "type": "component",
+  "title": "VShareSheet",
+  "description": "Controlled share actions with an explicit native WeChat share target and ordinary application callbacks.",
+  "docs": "/components/share-sheet",
+  "exportName": "VShareSheet",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config", "utils/react-host", "components/icon", "components/popup"],
+      "files": [
+        { "target": "weapp", "from": "registry/components/share-sheet/react.tsx", "to": "src/components/ui/share-sheet.tsx" },
+        { "target": "weapp", "from": "registry/themes/components/share-sheet/react.css", "to": "src/styles/varo-share-sheet.css" }
+      ]
+    }
+  }
+}

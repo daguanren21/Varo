@@ -1,5 +1,25 @@
 {
   "name": "navbar",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/navbar/react.tsx",
+          "to": "src/components/ui/navbar.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/navbar/react.css",
+          "to": "src/styles/varo-navbar.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VNavbar",
   "description": "Mobile navigation bar with title, leading, trailing, and fixed states.",

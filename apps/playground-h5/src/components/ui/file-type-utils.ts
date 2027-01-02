@@ -10,6 +10,7 @@ export interface FileTypeInfo {
   readonly source: 'filename' | 'mime' | 'unknown'
 }
 
+const hasOwn = Object.prototype.hasOwnProperty
 const extensions: Readonly<Record<string, FileTypeFamily>> = {
   'pdf': 'pdf',
   'doc': 'document',
@@ -187,12 +188,12 @@ export function classifyFileType(filename = '', mimeType = ''): FileTypeInfo {
 
   const dot = name.lastIndexOf('.')
   const extension = dot > 0 ? name.slice(dot + 1) : ''
-  if (Object.hasOwn(extensions, extension)) {
+  if (hasOwn.call(extensions, extension)) {
     return info(extensions[extension], extension.toUpperCase(), 'filename', extension)
   }
 
   const mime = mimeType.split(';', 1)[0].trim().toLowerCase()
-  if (Object.hasOwn(mimeExtensions, mime)) {
+  if (hasOwn.call(mimeExtensions, mime)) {
     const matched = mimeExtensions[mime]
     return info(extensions[matched], matched.toUpperCase(), 'mime')
   }

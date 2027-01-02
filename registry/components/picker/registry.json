@@ -1,5 +1,35 @@
 {
   "name": "picker",
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings", "weapp-vite"],
+      "registryDependencies": ["themes/base", "utils/cn", "utils/primitives", "utils/react-config"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/components/picker/react.tsx",
+          "to": "src/components/ui/picker.tsx"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/picker/react-selection.ts",
+          "to": "src/components/ui/picker-selection.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/components/picker/react-field.ts",
+          "to": "src/components/ui/picker-field.ts"
+        },
+        {
+          "target": "weapp",
+          "from": "registry/themes/components/picker/react.css",
+          "to": "src/styles/varo-picker.css"
+        }
+      ]
+    }
+  },
   "type": "component",
   "title": "VPicker",
   "description": "Single- and multi-column mobile picker with draft selection, controlled values, confirm, and cancel.",

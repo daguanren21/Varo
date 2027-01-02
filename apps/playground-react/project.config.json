@@ -1,0 +1,6 @@
+{
+  "projectname": "varo-playground-react",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "dist/",
+  "setting": { "es6": true }
+}

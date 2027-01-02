@@ -8,6 +8,27 @@ Cell 和 CellGroup 的布局、分组边框、行分隔线与文字样式随组�
 
 默认行高至少为 54px，`size="large"` 为 68px；`center` 控制垂直居中，`descTextAlign` 控制右侧描述的对齐。颜色、边框和阴影使用 `--varo-ui-*` 主题变量，`roundRadius` 作用于当前行的圆角。
 
+## 微信小程序 React {#weapp-react}
+
+`varo add --target weapp-react cell` 将 `VCell` 和 `VCellGroup` 安装到 `src/components/ui/cell.tsx`。加载[全局样式](/guide/installation#weapp-react)后，普通文字分组无需编译扩展。npm 用法：
+
+```tsx
+import { VCell, VCellGroup } from '@varo-ui/react'
+
+export function Trip({ choose }: { choose: () => void }) {
+  return (
+    <VCellGroup title="同行信息" desc="2 人">
+      <VCell title="出发城市" subTitle="浙江省" desc="杭州" isLink onClick={choose} />
+      <VCell title="出行方式" desc="高铁" />
+    </VCellGroup>
+  )
+}
+```
+
+`title`、`desc` 接受 React 节点，均未传时不渲染组头。`divider={false}` 隐藏相邻行的分隔线。`className`、`style`、`id` 作用于分组根节点。`isLink` 仅显示箭头，跳转由应用处理。
+
+分组占一层原生 `view`。在 `desc` 中放置按钮或在卡片内嵌套分组时，可通过[增加动态模板深度](/guide/installation#weapp-react-depth)保留深层内容。
+
 ## 基础用法
 
 ```vue

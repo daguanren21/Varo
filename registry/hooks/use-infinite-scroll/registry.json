@@ -1,0 +1,26 @@
+{
+  "name": "use-infinite-scroll",
+  "type": "hook",
+  "title": "React infinite scroll",
+  "description": "Load cursor pages on demand, retry failures and refresh the list without accepting late pages.",
+  "docs": "/guide/installation#weapp-react-hooks",
+  "exportName": "useInfiniteScroll",
+  "targets": [],
+  "registryDependencies": [],
+  "files": [],
+  "platforms": ["weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["react"],
+      "devDependencies": ["@types/react"],
+      "registryDependencies": ["hooks/use-request"],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/hooks/use-infinite-scroll/react.ts",
+          "to": "src/hooks/use-infinite-scroll.ts"
+        }
+      ]
+    }
+  }
+}

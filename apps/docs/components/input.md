@@ -4,6 +4,43 @@
 
 <PlatformTabsDemo example="input" locale="zh" />
 
+## 微信小程序 React {#weapp-react}
+
+普通输入不需要宿主扩展。下面的键盘与长度设置需要注册 [varoReactHosts()](/guide/installation#weapp-react-hosts)。用 `varo add --target weapp-react input` 安装后从 `src/components/ui/input` 导入，或使用 npm 入口：
+
+```tsx
+import { VInput } from '@varo-ui/react'
+import { useState } from 'react'
+
+export function ItemName({ save }: { save: (name: string) => void }) {
+  const [name, setName] = useState('')
+  return (
+    <VInput
+      label="物品名称"
+      ariaLabel="物品名称"
+      value={name}
+      onChange={setName}
+      maxLength={24}
+      showWordLimit
+      clearable
+      confirmType="done"
+      onConfirm={() => {
+        if (name.trim()) { save(name.trim()) }
+      }}
+    />
+  )
+}
+```
+
+- `value` / `defaultValue` 选择受控或非受控用法。`onChange` 接收字符串，`onInput`、`onFocus`、`onBlur`、`onClear`、`onConfirm` 接收含 `detail` 的小程序宿主事件。`disabled`、`readOnly` 会阻止编辑、清除和键盘确认。
+- `confirmType` 可选 `done`、`search`、`send`、`next`、`go`。`autoFocus` 请求初始聚焦，`focus` 用于后续焦点切换。键盘外观与聚焦行为由微信决定。
+- `adjustPosition` 默认 `true`，键盘弹出时由微信自动上推页面。`cursorSpacing` 是光标与键盘的期望距离，传非负有限数，单位 px，默认 `0`。`confirmHold` 请求确认后保留键盘，`holdKeyboard` 请求聚焦时点击其他区域不收起键盘，均默认 `false`。
+- `onKeyboardHeightChange(event)` 接收微信控件原始事件，`event.detail` 包含 `height` 和 `duration`。同一高度可能上报多次，不会触发 `onChange`。页面布局请使用 [useKeyboardHeight](/guide/installation#weapp-react-keyboard)，避免与自动上推重复计算。实际避让效果需在手机上检查。
+- `maxLength` 限制用户编辑；`showWordLimit` 与 `VTextarea` 一样按 UTF-16 单元计数，不会截断代理对。`0` 不接受新字符，`-1` 不限长。验证失败可用 `invalid` 和 `errorMessage`。
+- `password` 或 `type="password"` 设置原生掩码，仅改变显示，不会加密输入。不要在日志或持久化状态中保存敏感值。
+
+密码掩码需要 [varoReactHosts()](/guide/installation#weapp-react-login)。参见[登录表单演练](/blocks/build-your-own#login-form-react)，了解提交或查看找回帮助后如何清空密码。
+
 ## 基础用法
 
 ```vue

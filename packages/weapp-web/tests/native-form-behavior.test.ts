@@ -14,6 +14,7 @@ interface Instance {
   setData: (data: Record<string, unknown>) => void
 }
 interface FormEvent {
+  type: string
   detail: unknown
 }
 interface ObservedFormEvent {
@@ -53,6 +54,7 @@ afterEach(() => {
 
 async function mountFormFixture(behaviorLocation: 'component' | 'behavior' = 'component', insideForm = true) {
   const events: ObservedFormEvent[] = []
+  const textEvents: FormEvent[] = []
   const lifetimes: string[] = []
   const errors: unknown[] = []
   let taps = 0
@@ -61,8 +63,18 @@ async function mountFormFixture(behaviorLocation: 'component' | 'behavior' = 'co
   const templates = compileTemplates({
     'pages/form': `
       <form-shell form-id="profile" prevent-reset="{{preventReset}}">
-        <input name="customer" value="Ada" />
-        <textarea name="note" value="Hello" />
+        <input name="customer" value="Ada" bindconfirm="recordTextEvent" />
+        <textarea
+          name="note"
+          value="Hello"
+          confirm-type="{{confirmType}}"
+          confirm-hold="{{confirmHold}}"
+          hold-keyboard="{{holdKeyboard}}"
+          cursor-spacing="{{cursorSpacing}}"
+          bindconfirm="recordTextEvent"
+          bindfocus="recordTextEvent"
+          bindkeyboardheightchange="recordTextEvent"
+        />
         <input name="ignored" value="secret" disabled="{{true}}" />
         <input value="unnamed" />
         ${insideForm ? action : ''}
@@ -118,6 +130,10 @@ async function mountFormFixture(behaviorLocation: 'component' | 'behavior' = 'co
             cancel: false,
             target: '',
             preventReset: false,
+            confirmType: '',
+            confirmHold: false,
+            holdKeyboard: false,
+            cursorSpacing: 0,
             buttonHidden: false,
             buttonSemantics: {
               role: null,
@@ -129,6 +145,9 @@ async function mountFormFixture(behaviorLocation: 'component' | 'behavior' = 'co
               readonly: null,
               tabindex: null,
             },
+          },
+          methods: {
+            recordTextEvent({ type, detail }: FormEvent) { textEvents.push({ type, detail }) },
           },
           lifetimes: { created(this: Instance) { instances.page = this } },
         })
@@ -205,7 +224,7 @@ async function mountFormFixture(behaviorLocation: 'component' | 'behavior' = 'co
       errors: errors.map(String),
     })}`)
   }
-  return { button, forms, input, textarea, mount, events, errors, lifetimes, close, instance, getTaps: () => taps }
+  return { button, forms, input, textarea, mount, events, textEvents, errors, lifetimes, close, instance, getTaps: () => taps }
 }
 
 function pointerActivate(button: HTMLElement, click = true) {
@@ -246,6 +265,63 @@ function touchActivate(button: HTMLButtonElement) {
   }))
   button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
 }
+
+describe('native text control keyboard behavior', () => {
+  it('leaves textarea newlines to the browser but confirms action keys outside Shift and composition', async () => {
+    const { textarea, instance, textEvents, errors } = await mountFormFixture()
+    const enter = (init: KeyboardEventInit = {}) => textarea.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    }))
+
+    expect(textarea.hasAttribute('enterkeyhint')).toBe(false)
+    expect(enter()).toBe(true)
+    instance.setData({ confirmType: 'return' })
+    expect(textarea.enterKeyHint).toBe('enter')
+    expect(enter()).toBe(true)
+
+    instance.setData({ confirmType: 'send' })
+    expect(textarea.enterKeyHint).toBe('send')
+    expect(enter({ shiftKey: true })).toBe(true)
+    expect(enter({ isComposing: true })).toBe(true)
+    textarea.dispatchEvent(new CompositionEvent('compositionstart'))
+    expect(enter()).toBe(true)
+    textarea.dispatchEvent(new CompositionEvent('compositionend'))
+    expect(textEvents).toEqual([])
+
+    textarea.value = 'First line\nSecond line'
+    expect(enter()).toBe(false)
+    instance.setData({ confirmType: 'return' })
+    expect(enter()).toBe(true)
+    expect(textEvents).toEqual([{ type: 'confirm', detail: { value: 'First line\nSecond line' } }])
+    expect(errors).toEqual([])
+  })
+
+  it('still confirms a single-line input without a confirm type', async () => {
+    const { input, textEvents } = await mountFormFixture()
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    input.dispatchEvent(enter)
+    expect(enter.defaultPrevented).toBe(true)
+    expect(textEvents).toEqual([{ type: 'confirm', detail: { value: 'Ada' } }])
+  })
+
+  it('reports only requested keyboard options and never substitutes control height for keyboard height', async () => {
+    const { textarea, instance, textEvents, errors } = await mountFormFixture()
+    textarea.focus()
+    expect(textEvents).toEqual([{ type: 'focus', detail: { value: 'Hello' } }])
+    instance.setData({ cursorSpacing: '0' })
+    expect(errors).toEqual([])
+
+    instance.setData({ confirmHold: true, holdKeyboard: true, cursorSpacing: 24 })
+    expect(errors.map(String)).toEqual(expect.arrayContaining([
+      expect.stringContaining('Keeping the keyboard open after confirm'),
+      expect.stringContaining('WeChat hold-keyboard'),
+      expect.stringContaining('WeChat cursor-spacing'),
+    ]))
+  })
+})
 
 describe('native form-field-button behavior', () => {
   it.each(['component', 'behavior'] as const)('submits real form values through a %s declaration without replacing ordinary behaviors', async (location) => {

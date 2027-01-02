@@ -1,6 +1,20 @@
 {
   "name": "primitives",
-  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos"],
+  "platforms": ["alipay", "tt", "xhs", "donut-android", "donut-ios", "donut-ohos", "weapp-react"],
+  "variants": {
+    "react": {
+      "dependencies": ["@varo-ui/headless", "@weapp-vite/react", "react", "react-reconciler"],
+      "devDependencies": ["@types/react", "miniprogram-api-typings"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "target": "weapp",
+          "from": "registry/utils/primitives/react.ts",
+          "to": "src/lib/varo-primitives.ts"
+        }
+      ]
+    }
+  },
   "type": "util",
   "title": "Platform Primitives Adapter",
   "description": "Target-specific adapter that gives copied components one stable primitives import path.",
