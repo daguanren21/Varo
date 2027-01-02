@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { registryProfiles } from '@varo/registry'
+import { registryProfiles } from '@varo/registry/source'
 import { afterEach, describe, expect, it } from 'vitest'
 import { installRegistryItems } from '../src/index'
 
